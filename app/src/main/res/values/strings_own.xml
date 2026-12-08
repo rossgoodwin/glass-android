@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The glass outside the app: the widget, the screensaver, the live wallpaper. Drafts for the author: docs/words/own.md. -->
+<resources>
+    <string name="widget_name">Glass</string>
+    <string name="widget_description">The glass for where you are, redrawn every thirty minutes with north at the top. It reads the place Glass keeps on this phone, and sends nothing.</string>
+    <string name="widget_glass">The glass, north at the top</string>
+    <string name="dream_name">Glass</string>
+    <string name="dream_description">The glass while your phone charges, with north at the top. It dims, and it sends nothing.</string>
+    <string name="wallpaper_name">Glass</string>
+    <string name="wallpaper_description">The glass behind your apps, turning with the compass. It rests when your phone is still, and stops under Battery Saver. It sends nothing.</string>
+</resources>

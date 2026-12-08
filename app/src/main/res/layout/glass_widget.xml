@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget: the still of the glass, centered, as large as the widget's shorter side. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/glass"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_gravity="center" android:scaleType="fitCenter"
+        android:contentDescription="@string/widget_glass" />
+</FrameLayout>
