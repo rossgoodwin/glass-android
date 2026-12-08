@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Runes: the keyboard, its settings, the ledger and sharing. The words are Glass for iOS's, key for key (dots turned
+     to underscores); anything changed or new is listed in docs/words/runes.md as a draft for the author. -->
+<resources>
+    <string name="rune_intro_line">This is what I think your rune looks like. Why don\'t you change it for me?</string>
+    <string name="rune_corner">Your rune</string>
+    <string name="rune_corner_hint">Opens the rune keyboard.</string>
+    <string name="rune_corner_hint_ledger">Opens your runes.</string>
+
+    <string name="rune_key">Rune, lines: %1$d</string>
+    <string name="rune_key_ring">Ring</string>
+    <string name="rune_key_dot">Dot</string>
+    <string name="rune_keys_delete">Delete</string>
+    <string name="rune_keys_settings">Keyboard settings</string>
+    <string name="rune_keys_shuffle">New runes</string>
+    <string name="rune_keys_like">more like these</string>
+    <string name="rune_keys_done">done</string>
+
+    <string name="rune_set_title">Rune Keyboard</string>
+    <string name="rune_set_done">Done</string>
+    <string name="rune_set_ends">Line ends</string>
+    <string name="rune_ends_angled">Angled</string>
+    <string name="rune_ends_square">Square</string>
+    <string name="rune_ends_round">Round</string>
+    <string name="rune_ends_mix">Mixed</string>
+    <string name="rune_set_weight">Weight</string>
+    <string name="rune_set_dance">Keys dance to Listen</string>
+    <string name="rune_set_draws">Runes on the keys</string>
+    <string name="rune_set_fewest">Fewest lines: %1$d</string>
+    <string name="rune_set_most">Most lines: %1$d</string>
+    <string name="rune_set_grid">Grid</string>
+    <string name="rune_set_angles">Angles</string>
+    <string name="rune_angles_any">Any</string>
+    <string name="rune_angles_45">45°</string>
+    <string name="rune_angles_square">90°</string>
+    <string name="rune_set_joined">Joined</string>
+    <string name="rune_set_curves">Curves</string>
+    <string name="rune_set_ring">Rings</string>
+    <string name="rune_set_dot">Dots</string>
+    <string name="rune_set_mirror">Mirror</string>
+    <string name="rune_set_reset">Use your rune\'s own settings</string>
+
+    <string name="rune_dance_line">The keys dance to what Listen hears.</string>
+    <string name="rune_dance_off">Turn off</string>
+    <string name="rune_dance_keep">Keep dancing</string>
+
+    <string name="rune_ledger_title">Your runes</string>
+    <string name="rune_ledger_done">Done</string>
+    <string name="rune_ledger_keyboard">Rune keyboard</string>
+    <string name="rune_ledger_share">Share your runes</string>
+    <string name="rune_ledger_whole">Kept whole</string>
+    <string name="rune_ledger_part">Kept in part</string>
+    <string name="rune_ledger_of">Stands for %1$d runes</string>
+
+    <string name="rune_tally_title">What your runes share</string>
+    <string name="rune_tally_kept">Kept</string>
+    <string name="rune_tally_keys">On the keys</string>
+    <string name="rune_tally_lines">Lines per rune</string>
+    <string name="rune_tally_diagonal">A diagonal line</string>
+    <string name="rune_tally_joined">All lines joined</string>
+    <string name="rune_tally_ring">A ring</string>
+    <string name="rune_tally_dot">A dot</string>
+    <string name="rune_tally_curve">A curve</string>
+    <string name="rune_tally_none">None</string>
+    <string name="rune_tally_noisy">With only %1$d kept, these figures are mostly noise. They start to mean something around twenty.</string>
+    <string name="rune_tally_note">Compared with the keys in front of you. Keys drawn as \"more like these\" will look like your runes already, so compare against New runes.</string>
+    <string name="rune_tally_whole">These count the %1$d runes Glass keeps whole, your latest.</string>
+    <string name="rune_tally_partial">Older runes wear down as you type. Glass keeps parts of them, standing for %1$d more, back to your first.</string>
+    <string name="rune_tally_room">Everything you\'ve typed is still kept whole.</string>
+
+    <string name="rune_share_title">Runes</string>
+    <string name="rune_share_text_head">Runes from Glass</string>
+    <string name="rune_share_text_rune">My rune: %1$s</string>
+    <string name="rune_share_text_tally">What my runes share:</string>
+    <string name="rune_share_text_codes">My runes as Glass writes them, oldest first:</string>
+</resources>
