@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The apple's introduction: the words of Glass for iOS, key for key (dots to underscores). docs/words/apple.md lists
+     what differs. -->
+<resources>
+    <string name="apple_intro_line1">This apple is yours. It loses a bite every day, whether you open Glass or not.</string>
+    <string name="apple_intro_line2">On the seventh day only the core is left, and you\'ll see what\'s been waiting behind it.</string>
+    <string name="apple_intro_line3">From here on it stays in the middle of the glass, much smaller than this.</string>
+    <string name="apple_intro_day">Day %d</string>
+    <string name="apple_intro_ask">Continue</string>
+    <string name="apple_intro_whole">An apple, whole</string>
+    <plurals name="apple_intro_bitten">
+        <item quantity="one">An apple with %d bite taken</item>
+        <item quantity="other">An apple with %d bites taken</item>
+    </plurals>
+    <string name="apple_intro_core">An apple core</string>
+</resources>

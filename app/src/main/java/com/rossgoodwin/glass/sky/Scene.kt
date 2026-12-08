@@ -37,6 +37,10 @@ class Scene(@JvmField var lat: Double?, @JvmField var lon: Double?) {
     /** WS.DR: the sphere's radius on the 1000-unit glass. The traditional chart's ring goes round the outside of the
      *  dome, so the dome narrows to 232 to give it room; the hoop stays inside (buildWS). */
     @JvmField var DR = 272.0
+    /** How much sky the glass shows, as the sky test sized it (core's GoatTier, by its place in the list): 0 the card
+     *  alone, 1 the Sun and the Moon, 2 the planets and the zodiac, 3 the galaxy, 4 the nearest galaxies, 5 everything
+     *  (the default: a scene nobody sized draws it all). Picture and Galaxy skip the layers past it. */
+    @JvmField var tier = 5
 
     /** The zodiac's settings from the page's record (S.birth.date, S.zodiac, S.wheel, S.houses). */
     fun chart(birth: Boolean, zodiac: String?, wheel: String?, houses: String?) {

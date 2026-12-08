@@ -538,11 +538,12 @@ class Galaxy {
 
         // the plane's far half, under everything else of the galaxy's and under the bodies (#mw-p0)
         box = sc.clock.reserve(); bk = k
-        plane(c, P, R, false, sc.you.r)
+        val T = sc.tier   // the sky test's tier (Scene.tier): a layer past it isn't drawn, and its name stands nowhere
+        if (T >= 3) plane(c, P, R, false, sc.you.r)
 
         // the Sun's path, where no zodiac draws it (#mw-e0, #mw-e1: .dot)
         val ea = a.ecl; val eb = b.ecl
-        if (ea != null && eb != null) {
+        if (T >= 2 && ea != null && eb != null) {
             val low = if (Sky.lerpV(ea[0][18], eb[0][18], t)[2] < 0) 0 else 1
             for (i in 0 until 2) {
                 val path = Path()
@@ -552,7 +553,7 @@ class Galaxy {
         }
 
         // the swarm (.mwz), under the band's dots: near, a filled dot; far, a hollow one; under the ground, fainter; all smaller and fainter than the band's fainter step
-        for (i in Z.indices) {
+        if (T >= 4) for (i in Z.indices) {
             val v = mul(m, Z[i]); val q = P.at(v, R)
             val fr = if (farZ[i]) q[2] < 0.03 else q[2] < -0.03; farZ[i] = fr
             val r = (SW_R * k).toFloat(); val op = (if (v[2] < 0) 0.24f else 0.42f) * dimA
@@ -561,7 +562,7 @@ class Galaxy {
         }
 
         // the dots (.mwd): near, a filled dot; far, a hollow one; under the ground, fainter; the brighter steps larger and stronger
-        for (i in V.indices) {
+        if (T >= 3) for (i in V.indices) {
             val v = mul(m, V[i]); val q = P.at(v, R)
             val fr = if (far[i]) q[2] < 0.03 else q[2] < -0.03; far[i] = fr
             val br = LEV[i] >= 3; val r = (GAL_R[if (br) 1 else 0] * k).toFloat(); val under = v[2] < 0
@@ -581,7 +582,7 @@ class Galaxy {
         fun op(j: Int) = if (at3[j][2] >= 0) 1f else (Z_LOW + 0.2).toFloat()
         val dash = floatArrayOf(1.3f, 1.9f)
 
-        c.drawCircle(q3[1][0].toFloat(), q3[1][1].toFloat(), (4 * k).toFloat(), pen(op(1) * (if (farM[1]) 0.6f else 1f), 1.1f, floatArrayOf(0.1f, 2.4f)))
+        if (T >= 3) c.drawCircle(q3[1][0].toFloat(), q3[1][1].toFloat(), (4 * k).toFloat(), pen(op(1) * (if (farM[1]) 0.6f else 1f), 1.1f, floatArrayOf(0.1f, 2.4f)))
 
         // the nearest galaxies: the two hairlines, then each one's mark where it has a black hole, M32's just clear of M31*'s ring along the true direction from one to the other
         val br = (0.5 + 0.5 * sc.breath()).toFloat()   // ws-breath-o: the ring's strength, from a half to full
@@ -589,7 +590,7 @@ class Galaxy {
         val upG = BooleanArray(NGX.size + 1) { mul(m, NG_G[it])[2] >= 0 }
         for (i in qg.indices) farG[i] = if (farG[i]) qg[i][2] < 0.03 else qg[i][2] < -0.03
         fun opG(i: Int) = if (upG[i]) 1f else (Z_LOW + 0.2).toFloat()
-        for (i in NGX.indices) {
+        if (T >= 4) for (i in NGX.indices) {
             val el = NG_EL[i] ?: continue
             val path = Path()
             for (n in el.indices) { val w = P.at(mul(m, el[n]), R); if (n == 0) path.moveTo(w[0].toFloat(), w[1].toFloat()) else path.lineTo(w[0].toFloat(), w[1].toFloat()) }
@@ -601,12 +602,13 @@ class Galaxy {
         igDraw(c, sc, P, R, m, k, dimA.toDouble(), phone, ms)
 
         for (i in NGX.indices) {
+            if (T < 4) { sc.labels.marks[Labels.NG + i].on = false; continue }
             val s = bhScale(NGX[i])
             if (s > 0) bhMark(c, qg[i][0], qg[i][1], s, k, opG(i), farG[i], NGX[i].cand, br)
             val lm = sc.labels.marks[Labels.NG + i]
             lm.X = qg[i][0]; lm.Y = qg[i][1]; lm.r = max(3.0, (BH_R + 5.6) * k * s); lm.far = farG[i]; lm.depth = qg[i][2]; lm.on = true
         }
-        run {
+        if (T >= 4) run {
             val j = NGX.size; val s31 = bhScale(NGX[M31]); val s32 = bhScale(M32)
             var x = qg[j][0]; var y = qg[j][1]
             var dx = x - qg[M31][0]; var dy = y - qg[M31][1]; var dl = sqrt(dx * dx + dy * dy); val need = BH_R * k * s31 + BH_R * k * s32 + M32_GAP * k
@@ -614,13 +616,14 @@ class Galaxy {
             bhMark(c, x, y, s32, k, opG(j), farG[j], false, br)
         }
 
-        bhMark(c, q3[0][0], q3[0][1], 1.0, k, op(0), farM[0], false, br)
+        if (T >= 3) bhMark(c, q3[0][0], q3[0][1], 1.0, k, op(0), farM[0], false, br)
 
         gc.X = q3[0][0]; gc.Y = q3[0][1]; gc.r = (BH_R + 5.6) * k; gc.far = farM[0]; gc.depth = q3[0][2]; gc.on = true
         nm.X = q3[2][0]; nm.Y = q3[2][1]; nm.r = 3.0; nm.far = farM[2]; nm.depth = q3[2][2]; nm.on = true
         val pn = sc.labels.marks[Labels.PN]
         pn.X = q3[3][0]; pn.Y = q3[3][1]; pn.r = 0.0; pn.far = farM[3]; pn.depth = q3[3][2]; pn.on = true
         dw.X = q3[4][0]; dw.Y = q3[4][1]; dw.r = 3.0; dw.far = farM[4]; dw.depth = q3[4][2]; dw.on = Z.isNotEmpty()
+        if (T < 3) { gc.on = false; nm.on = false; pn.on = false }; if (T < 4) dw.on = false
         if (lab > 0.003f) for ((mk, j) in listOf(gc to 0, nm to 2, pn to 3, dw to 4)) {
             if (!mk.on) continue
             word.textSize = if (phone) 21f else 11f; word.letterSpacing = if (phone) 0.06f else 0.12f; word.textAlign = Paint.Align.CENTER
@@ -639,7 +642,7 @@ class Galaxy {
             if (ni >= 0 && ni < IG.size) wordAt(c, word, IG[ni].name, igNX[ni].toFloat(), igNY[ni].toFloat(), farIgN[ni], phone, Picture.TEXT_A * lab * (if (igNUp[ni]) 1f else (Z_LOW + 0.2).toFloat()))
         }
         if (lab > 0.003f) for (i in NGX.indices) {   // the five galaxies' names, as the three above
-            val mk = sc.labels.marks[Labels.NG + i]
+            val mk = sc.labels.marks[Labels.NG + i]; if (!mk.on) continue
             word.textSize = if (phone) 21f else 11f; word.letterSpacing = if (phone) 0.06f else 0.12f; word.textAlign = Paint.Align.CENTER
             val x = (mk.X + mk.ox).toFloat(); val y = (mk.Y + mk.oy).toFloat(); val tx = (mk.word ?: "").uppercase(); val al = Picture.TEXT_A * lab * opG(i)
             if (mk.far) { word.style = Paint.Style.STROKE; word.strokeWidth = if (phone) 1.1f else 0.7f } else word.style = Paint.Style.FILL
@@ -701,10 +704,10 @@ class Galaxy {
         val low = Z_LOW + 0.2
         // the circle: steady by day
         if (record) { strokesSeen.clear(); for (l in seatsSeen) l.clear() }
-        SG_LINES?.let { for (L in it) igStrokes(c, P, R, m, L, IG_SG_W, IG_SG_O, false, k, -1) }
+        if (sc.tier >= 5) SG_LINES?.let { for (L in it) igStrokes(c, P, R, m, L, IG_SG_W, IG_SG_O, false, k, -1) }
         val hs = ArrayList<IgHit>(IG.size)
         val nearW = arrayOfNulls<Path>(8)
-        for (o in IG) {
+        if (sc.tier >= 5) for (o in IG) {
             val V = mul(m, o.g); val q = P.at(V, R); val op = dim * o.q; val h = IgHit(o, q[0], q[1], 0.0, null)
             val pts = o.pts
             if (pts != null) {
@@ -755,13 +758,13 @@ class Galaxy {
         hits = hs
         // the circle's name: at its seat, which only pickIg changes; a seat, so a house's number needn't give way to it
         val sgm = sc.labels.marks[Labels.SG]; val ss = SG_SEATS
-        if (ss != null) {
+        if (ss != null && sc.tier >= 5) {
             val sv = mul(m, ss[sgSeat]); val sq = P.at(sv, R); farSg = if (farSg) sq[2] < 0.03 else sq[2] < -0.03
             sgm.X = sq[0]; sgm.Y = sq[1]; sgm.r = 3.0; sgm.far = farSg; sgm.depth = sq[2]; sgUp = sv[2] >= 0; sgm.on = true
         } else sgm.on = false
         // the heading: a flight path marker (a ring, two wings, a tail), steady by day, fainter under the ground, dashed and thinner on the far side. A seat too (the author, 2026-11-29): a house's number doesn't give way to it
         val hdm = sc.labels.marks[Labels.HD]; val hd = HEAD
-        if (hd != null) {
+        if (hd != null && sc.tier >= 5) {
             val hv = mul(m, hd); val hq = P.at(hv, R); farHd = if (farHd) hq[2] < 0.03 else hq[2] < -0.03
             val ho = (if (hv[2] >= 0) 1.0 else low).toFloat()
             val r2 = (3 * k).toFloat(); val wd = if (farHd) (if (phone) 1.2f else 0.8f) else (if (phone) 1.65f else 1.1f)
@@ -775,7 +778,7 @@ class Galaxy {
         } else hdm.on = false
         // the solar apex: the same marker at AP_K of its size and AP_O of its strength, by the heading's rules; a seat too
         val apm = sc.labels.marks[Labels.AP]; val ap = APEX
-        if (ap != null) {
+        if (ap != null && sc.tier >= 3) {
             val av = mul(m, ap); val aq = P.at(av, R); farAp = if (farAp) aq[2] < 0.03 else aq[2] < -0.03
             val ao = ((if (av[2] >= 0) 1.0 else low) * AP_O).toFloat()
             val r3 = (3 * k * AP_K).toFloat(); val wd = if (farAp) (if (phone) 1.2f else 0.8f) else (if (phone) 1.65f else 1.1f)
