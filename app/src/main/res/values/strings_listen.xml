@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Listen and the visualizer. The iOS words, with the platform's words adapted; every line that differs from iOS is a
+     draft for the author, listed in docs/words/listen.md. -->
+<resources>
+    <string name="listen_button">Listen</string>
+    <string name="listen_on">On</string>
+    <string name="listen_off">Off</string>
+    <string name="listen_card_title">Listen</string>
+    <string name="listen_songs">Music by N. Hell</string>
+    <string name="listen_room">The microphone</string>
+    <string name="listen_card_line">Listen draws a graph on the glass to music: N. Hell\'s, which comes with Glass, or whatever your microphone hears. Its lines run from instrument to instrument and across the sphere, quicker as the sound gets louder.</string>
+    <string name="listen_card_story">The first time I watched the graph draw itself to music, I kept watching until the phone\'s battery gave out. The lines ran from one instrument to the next, quicker as the song got louder, and my eyes went along with them. Afterwards, with the music off, I seemed to read the glass faster than I had before. Maybe that was only practice, or a story I like because I like the graph. I let it run whenever I play something.</string>
+    <string name="listen_card_more">What Glass reads and keeps</string>
+    <string name="listen_card_account">N. Hell\'s music comes with Glass and plays from inside it. While it plays, Glass reads the music itself, not your microphone, into the same four numbers as below, and keeps none of it. Android isn\'t asked for anything. Music from another app stops while it plays, as it would for any music app.\n\nWith the microphone, Glass reads it about 20 times a second. Each time it turns the last fiftieth of a second of sound into four numbers: how loud the lows, the low middles, the high middles and the highs are. Glass holds no more than a fraction of a second of sound in memory at once, and each piece is gone once it has become numbers. The four numbers set the graph\'s pace and the weight of its lines, and on a beat your rune traces itself again. With the rune keyboard up, the lows and the low middles also set its keys dancing, unless you\'ve turned that off. Nothing heard moves the sky or changes an instrument\'s reading. Glass never records sound or writes any of it down, and sends nothing anywhere; it has no server to send it to.\n\nListen stops when you turn it off, when the glass leaves the screen and when Glass goes to the background. While the microphone is on, Android shows its green indicator. If you leave Listen on, it picks up again the next time the glass is on the screen. It pauses in Battery Saver.\n\nMusic from another app keeps playing while Glass listens to the microphone. With headphones on, the microphone hears the room and not your music, so the graph follows the room. Glass never reads what the phone itself plays.\n\nThe microphone is on the declaration with everything else Glass reads. Glass keeps nothing from it. What it keeps is that you\'ve seen this card, whether Listen is on and which of the two it draws to, and the declaration can delete that too.</string>
+    <string name="listen_card_next">Android will ask for the microphone next.</string>
+    <string name="listen_card_not">Not now</string>
+    <string name="listen_card_ask">Continue</string>
+    <string name="listen_refused">The microphone is off for Glass. You can turn it on in Settings.</string>
+    <string name="listen_refused_open">Open Settings</string>
+    <string name="listen_failed">No sound came through this time.</string>
+    <string name="listen_paused_big">Battery Saver on</string>
+    <string name="listen_paused_small">Listen paused</string>
+</resources>
