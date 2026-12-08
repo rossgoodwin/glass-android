@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The fare screen's words. The iOS app's approved words, with the store's name changed where it is a fact about
+     the store. Every string that differs from iOS, or is new, is a draft for the author: docs/words/fares.md. -->
+<resources>
+    <string name="fares_title">Fares</string>
+    <string name="fares_lede">Glass opens while you hold a pass. Every pass opens every gate in the terminal.</string>
+    <string name="fares_timed">Timed glass</string>
+    <string name="fares_untimed">Untimed glass</string>
+    <string name="fares_timed_note">A pass bought while another runs starts when that one ends.</string>
+    <string name="fares_untimed_note">Forever opens everything Glass has now and everything it adds later.</string>
+    <string name="fares_pass_hours6">Six hours</string>
+    <string name="fares_pass_day">One day</string>
+    <string name="fares_pass_week">One week</string>
+    <string name="fares_pass_month">One month</string>
+    <string name="fares_pass_year">One year</string>
+    <string name="fares_pass_forever">Forever</string>
+    <string name="fares_perDay">%1$s a day</string>
+    <string name="fares_forever_perDay">The same as two years</string>
+    <string name="fares_restore">Restore Purchases</string>
+    <string name="fares_asterisk">No data leaves your phone.*</string>
+    <string name="fares_asterisk_note">*Except what Glass has to ask for, and none of it says who you are. A pass goes through Google Play, and from then on you\'re dealing with Google, on their side of the wall; to show these prices and check which passes you hold, Glass asks Google Play each time it opens. While the glass is on screen, Glass sends your location, rounded to about a kilometer, to MET Norway\'s weather service for Wind, Air and Cloud. For the Sea, Kp, the news tone and the chatter it asks the board at board.rossgoodwin.com, which hands every Glass the same copy and gets nothing from Glass; your phone finds its own sea in that copy, so your location stays put. The board sees only your phone\'s internet address, as any website does, and keeps none of it. The declaration lists every one of these.</string>
+    <string name="fares_declaration">Declaration</string>
+    <string name="fares_ended_title">Your pass has ended</string>
+    <string name="fares_ended">Everything Glass keeps is still on your phone, where you left it. A new pass picks up from there.</string>
+    <string name="fares_pending">Waiting for approval. The pass\'s time counts from your request.</string>
+    <string name="fares_failed">The purchase didn\'t go through. Try again, or come back later.</string>
+    <string name="fares_noPrices">Google Play\'s prices didn\'t come through this time.</string>
+    <string name="fares_retry">Try Again</string>
+    <string name="fares_restore_none">Google Play has no passes for Glass on this Google Account.</string>
+    <string name="fares_held">You hold this pass now. You can buy it again when it ends. Any other pass adds to it today.</string>
+</resources>
