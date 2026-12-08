@@ -20,6 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -117,11 +119,11 @@ class MainActivity : ComponentActivity() {
         intro = AppleIntro.due(AppleBook.record(book))
         look = Look(book); fold = FoldWatcher(this); listen = Listen.of(this); runes = RuneKeys.of(this)
         look.calm = glass.scene.glass.calm; fold.calm = glass.scene.glass.calm
-        look.onRedraw = { glass.frames(); glass.invalidate() }
+        look.onRedraw = { inks(); glass.frames(); glass.invalidate() }
         glass.moving = { look.moving }
         fold.onTent = { look.turn() }
         fold.onChange = { glass.invalidate() }
-        glass.scene.extra = listen.visualizer
+        glass.scene.extra = listen.visualizer; inks()
         listen.onChange = { glass.frames(); if (listen.listening) runes.dance(listen.levels()[0], listen.levels()[1]) }
         runes.onChanged = { glass.read() }
         glass.onRune = { if (!runes.met) wanting = wanting + Layer.RUNE_CARD else keys = true }
@@ -132,6 +134,18 @@ class MainActivity : ComponentActivity() {
     /** Nothing reaches Play before "I understand". */
     private fun boardStore() {
         store.start()
+        Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
+    }
+
+    /** Listen's graph takes the glass's ink, as the look stands. */
+    private fun inks() {
+        val v = listen.visualizer
+        val p = Picture.palette
+        v.ink = p.cur; v.accent = p.acc; v.textA = p.textA.toFloat(); v.mono = Picture.mono
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
     }
 
@@ -164,7 +178,7 @@ class MainActivity : ComponentActivity() {
             if (intro) AppleIntroScreen(
                 onWarm = { AppleIntro.thisOpen = true; under = true },
                 onDone = { intro = false; cards() },
-                modifier = Modifier.zIndex(Layers.z(Layer.SCREEN)))
+                modifier = Modifier.zIndex(Layers.z(Layer.SCREEN)).pointerInput(Unit) { detectTapGestures { } })   // no tap reaches the glass warming underneath
             else {
                 // the gear's corner: it comes up with the glyphs on a touch and fades with them
                 val up = System.currentTimeMillis() - touchedAt < 7000 || settings
@@ -200,7 +214,7 @@ class MainActivity : ComponentActivity() {
                     androidx.activity.compose.BackHandler { faresSheet = false }
                     FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true)
                 }
-                SettingsHost(
+                Box(Modifier.zIndex(Layers.z(Layer.SCREEN))) { SettingsHost(
                     open = settings, brightly = look.brightly,
                     onMode = { look.set(if (it) Mode.BRIGHTLY else Mode.DARKLY) },
                     onClose = { settings = false },
@@ -208,14 +222,14 @@ class MainActivity : ComponentActivity() {
                     purchasesRead = store.read,
                     onForgot = { forgot(it) },
                     extra = {
-                        ListenRow()
+                        ListenRow(Modifier.padding(horizontal = 8.dp))
                         SettingsRow(stringResource(R.string.rune_ledger_title), onClick = { settings = false; ledger = true })
                         SettingsRow(stringResource(R.string.settings_fares), onClick = { settings = false; faresSheet = true })
                         SettingsRow(stringResource(R.string.settings_goat), onClick = { settings = false; retake = true }, note = stringResource(R.string.settings_goat_note))
                         SettingsRow(stringResource(R.string.settings_place), onClick = { settings = false; wanting = wanting + Layer.PLACE_CARD })
                         SettingsRow(stringResource(R.string.settings_wallpaper), onClick = { openWallpaperPicker(this@MainActivity) })
                     },
-                )
+                ) }
             }
         }
     }
@@ -253,7 +267,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume(); resumed = true
         if (risk) { store.resume(); boarding.sync(store.access) }
-        look.start()
+        look.start(); inks()
         if (risk && sky != null && (!intro || under)) { glass.resume(); listen.shown(true); startHub(); fixPlace(); cards() }
     }
     override fun onPause() { resumed = false; listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
