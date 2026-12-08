@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The eight instruments' names and what TalkBack says for each: the words of Glass for iOS, as approved there. -->
+    <string name="pressure_card_title">Pressure</string>
+    <string name="pressure_voice_value">%1$d hectopascals</string>
+    <string name="pressure_voice_rising">rising</string>
+    <string name="pressure_voice_falling">falling</string>
+    <string name="pressure_voice_steady">steady</string>
+    <string name="pressure_voice_empty">No reading</string>
+
+    <string name="weather_wind">Wind</string>
+    <string name="weather_temp">Air</string>
+    <string name="weather_cloud">Cloud</string>
+    <string name="weather_voice_wind">From %1$d degrees, %2$d knots</string>
+    <string name="weather_voice_temp">%1$d degrees Celsius</string>
+    <string name="weather_voice_cloud">%1$d percent</string>
+    <string name="weather_voice_empty">No reading</string>
+
+    <string name="sea_card_title">Sea</string>
+    <string name="sea_voice_rising">Rising</string>
+    <string name="sea_voice_falling">Falling</string>
+    <string name="sea_voice_empty">No reading</string>
+
+    <string name="board_kp">Kp</string>
+    <string name="board_tone">News tone</string>
+    <string name="board_hush">Chatter</string>
+    <string name="board_voice_kp">%1$s</string>
+    <string name="board_voice_tone_up">Plus %1$s</string>
+    <string name="board_voice_tone_down">Minus %1$s</string>
+    <string name="board_voice_tone_even">Zero</string>
+    <string name="board_voice_chatter">%1$d posts a second</string>
+    <string name="board_voice_empty">No reading</string>
+</resources>

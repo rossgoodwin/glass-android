@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Location card: the ask before Android's own prompt. Drafts for the author where they differ from the
+         words of Glass for iOS (docs/words/place.md). -->
+    <string name="place_card_title">Location</string>
+    <string name="place_card_line">Glass draws the sky as it stands over you, from where this phone is, turns the compass to true north, and asks MET Norway for the weather there. Android will ask for your location next.</string>
+    <string name="place_card_more">What Glass reads and keeps</string>
+    <string name="place_card_account">When the glass comes on screen, Glass asks Android for your approximate location, once. Android gives it to within a couple of kilometers, and Glass rounds it to about a kilometer before keeping it. Glass draws the sky for that place and moves it only once you\'ve gone 5 kilometers, since a new place starts the sky over. The same place turns the compass from magnetic to true north, and picks the Sea\'s nearest forecast place, on this phone.\n\nOne use of it leaves the phone: for Wind, Air and Cloud, Glass sends the rounded place to MET Norway, Norway\'s weather service, while the glass is on screen and no more than once every 15 minutes. MET Norway\'s answer also gives the height of the ground there, which brings the barometer\'s reading to sea level. Glass has no server, so nothing goes anywhere else.\n\nGlass keeps the rounded place on this phone, so the sky is ready the next time you open it. It\'s on the declaration, where you can delete it. Android works out where you are, as it does for every app, and may use Google\'s services to do it (that part is between you and Google).\n\nWithout your location, the Sun, the Moon and everything past them wait for a place, the compass runs on magnetic north, and Wind, Air, Cloud and the Sea stay empty.</string>
+    <string name="place_card_ask">Continue</string>
+    <string name="place_card_not">Not now</string>
+    <string name="place_card_refused">Location is off for Glass, so the Sun, the Moon and everything past them wait for a place. You can turn it on in Settings.</string>
+    <string name="place_card_settings">Open Settings</string>
+</resources>
