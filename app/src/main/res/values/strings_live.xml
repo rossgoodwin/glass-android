@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The boarding pass's words. The iOS app's approved words where the thing is the same thing; the card's account is
+     rewritten for a notification. Every string that differs from iOS, or is new, is a draft for the author:
+     docs/words/live.md. -->
+<resources>
+    <string name="live_channel">Boarding pass</string>
+    <string name="live_channel_about">Your pass\'s time left, in its last eight hours.</string>
+    <string name="live_card_title">Your boarding pass</string>
+    <string name="live_card_line">While your pass has eight hours or less to run, Glass shows its time left in your notifications, beside the Moon\'s phase.</string>
+    <string name="live_card_more">What Glass reads and keeps</string>
+    <string name="live_card_account">Glass puts your boarding pass in your notifications, where it stays until your pass ends. Android counts the time down by itself. No update reaches it from outside the phone; Glass has no server to send one from.\n\nWhile it shows, Android holds two things for Glass: when your pass ends, and the Moon\'s phase. Glass works out the phase on the phone and sets it again each time you open it. Android may also show the pass on a paired watch; Glass sends it nowhere itself.\n\nA pass with more than eight hours left shows the first time you open Glass in its last eight. Untimed glass has no time left, so it gets none. Swipe it away and it stays away for that pass; a pass bought on top brings it back. Settings, Apps, Glass, Notifications turns it off altogether.\n\nIt\'s all on the declaration, which can delete it: that you\'ve seen this card, and the end of any pass you swiped away.</string>
+    <string name="live_card_next">Android will ask whether Glass may send notifications.</string>
+    <string name="live_card_ask">Continue</string>
+    <string name="live_pass">Gate closes in</string>
+    <string name="live_moon_new">New Moon</string>
+    <string name="live_moon_waxingCrescent">Waxing crescent Moon</string>
+    <string name="live_moon_firstQuarter">First quarter Moon</string>
+    <string name="live_moon_waxingGibbous">Waxing gibbous Moon</string>
+    <string name="live_moon_full">Full Moon</string>
+    <string name="live_moon_waningGibbous">Waning gibbous Moon</string>
+    <string name="live_moon_lastQuarter">Last quarter Moon</string>
+    <string name="live_moon_waningCrescent">Waning crescent Moon</string>
+</resources>

@@ -26,9 +26,11 @@ class NoBatteryWeightTest {
         assertTrue("run from the app module", main.isDirectory && glassKt.isFile)
         val battery = Regex("BatteryManager|ACTION_BATTERY_CHANGED|BATTERY_STATS|EXTRA_LEVEL|BATTERY_PROPERTY")
         val sets = Regex("\\.level\\s*=(?!=)")   // glass.level = ..., scene.glass.level = ...
+        // the wallpaper may read the battery for one thing only: to stop drawing when it is low (it sets no level)
+        val rests = { f: File -> f.path.contains("/wallpaper/") }
         val hits = ArrayList<String>()
         main.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "java", "xml") && it.canonicalFile != glassKt.canonicalFile }.forEach { f ->
-            f.readLines().forEachIndexed { i, l -> if (battery.containsMatchIn(l) || (f.extension != "xml" && sets.containsMatchIn(l))) hits.add("${f.path}:${i + 1}: ${l.trim().take(120)}") }
+            f.readLines().forEachIndexed { i, l -> if ((battery.containsMatchIn(l) && !rests(f)) || (f.extension != "xml" && sets.containsMatchIn(l))) hits.add("${f.path}:${i + 1}: ${l.trim().take(120)}") }
         }
         assertTrue("the balls' weight never follows the battery; these lines read it or set a level:\n" + hits.joinToString("\n"), hits.isEmpty())
         // and Glass.kt itself never reaches for the battery: its level is a plain field nothing fills
