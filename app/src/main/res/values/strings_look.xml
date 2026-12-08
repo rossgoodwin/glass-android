@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brightly's tile in Quick Settings: its name, and what it does (the tile service's description). -->
+    <string name="brightly_control">Brightly</string>
+    <string name="brightly_control_description">Opens Glass in Brightly, or back in Darkly.</string>
+</resources>

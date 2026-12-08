@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import com.rossgoodwin.glass.core.look.Palette
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -26,7 +27,8 @@ import kotlin.math.sqrt
  *
  * Everything is drawn in the page's own units: a 1000-unit square set in the middle of the screen as the page's SVG is
  * (viewBox 0 0 1000 1000, preserveAspectRatio meet), so a figure in the page's ui.js or styles.css means the same
- * here. The colours are the glass's dark look (--w-* in styles.css), since the wallpaper is always dark.
+ * here. The colours come from one palette (core's Palette): Darkly, the night look (--w-* in styles.css), Brightly,
+ * the day look (paper and ink), and every share between while one eases into the other. tone() reads it at each draw.
  *
  * Step 2 of the port's map: the central sphere (skyDraw): the glass and its shading, the sun's light on it, the
  * rim and the window, the rings and ribs with the far side dashed (sphLines), the compass card's breath and letters, the
@@ -44,9 +46,15 @@ import kotlin.math.sqrt
  * wants to print a line; the wallpaper always passes null.
  */
 object Picture {
-    /** --w-bg, --w-text, --w-line, --w-faint, --w-acc and currentColor in the page's styles.css (the dark look). */
-    @JvmField val NIGHT: Int = Color.rgb(0x0D, 0x0C, 0x0B)
-    @JvmField val BLUE: Int = Color.rgb(0x0A, 0x0E, 0x30)
+    /**
+     * The glass's look: Darkly at `brightly` 0, Brightly at 1, and between while one eases into the other (Look sets
+     * it). Its `dark` is the night ground (NIGHT, or BLUE for Pilot blue). Every colour below is read from it at the
+     * start of each draw (tone), and at 0 each is the night look's own figure, so Darkly's picture is unchanged.
+     */
+    @JvmField val palette = Palette()
+    /** --w-bg, --w-text, --w-line, --w-faint, --w-acc and currentColor in the page's styles.css, as the palette has them now. */
+    @JvmField val NIGHT: Int = Palette.NIGHT
+    @JvmField val BLUE: Int = Palette.BLUE
     @JvmField var GROUND: Int = NIGHT
     /**
      * Pilot blue (the author, 2026-11-29; .ws.blue in the page's styles.css): the night ground midnight blue, with a satin
@@ -70,13 +78,20 @@ object Picture {
         satinP.shader.setLocalMatrix(satinM)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), satinP)
     }
-    @JvmField val TEXT: Int = Color.argb((0.72 * 255).toInt(), 217, 205, 184)
-    @JvmField val CUR = Color.rgb(217, 205, 184)
-    @JvmField val ACC = Color.rgb(0xD9, 0xA0, 0x66)
-    const val LINE_A = 0.46f
-    const val FAINT_A = 0.16f
-    /** --w-text's strength: 0.72, or 0.78 in the mirror (.ws.mirror). Set at each draw. */
-    @JvmField var TEXT_A = 0.72f
+    @JvmField var CUR = Palette.CUR
+    @JvmField var ACC = Palette.ACC
+    @JvmField var LINE_A = Palette.LINE_A
+    @JvmField var FAINT_A = Palette.FAINT_A
+    /** --w-text's strength: 0.72 (0.7 in Brightly), or 0.78 in the mirror (.ws.mirror). Set at each draw. */
+    @JvmField var TEXT_A = Palette.TEXT_A
+    /** .sk-s1's strength: the glass thickening at its rim (0.1; 0.07 in Brightly). */
+    @JvmField var LIMB_A = Palette.LIMB_A
+    /** The palette's colours as they stand now, for this draw. */
+    fun tone() {
+        val p = palette
+        GROUND = p.ground; CUR = p.cur; ACC = p.acc
+        LINE_A = p.lineA; FAINT_A = p.faintA; TEXT_A = p.textA; LIMB_A = p.limbA
+    }
     /** The mirror's look is on for this draw (.ws.mirror): Mirror or AR pressed, whether or not a picture has come. */
     @JvmField var mirror = false
     /** .skg's strength: the glass over the sphere's edge, every instrument and the moon. */
@@ -121,10 +136,11 @@ object Picture {
     fun phone(w: Int, h: Int, dens: Float) = w / dens <= 600 && h > w
 
     @JvmStatic fun draw(c: Canvas, w: Int, h: Int, f: Frame) {
+        palette.mirror = f.scene?.lens?.on == true; tone()
         c.drawColor(GROUND)
         val sc = f.scene
         if (satin) satinDraw(c, w, h, sc)
-        mirror = sc?.lens?.on == true; TEXT_A = if (mirror) 0.78f else 0.72f
+        mirror = palette.mirror
         if (sc != null) glassDraw(c, w, h, sc, f.time)
         if (sc != null) {   // with no place yet the glass, its lines and the card still draw, as the page's do; the bodies wait for a place (Scene.sky)
             val s = min(w, h) / 1000f
@@ -141,7 +157,7 @@ object Picture {
             msgDraw(c, sc, w, h, f)
         }
         val msg = f.status ?: return
-        ink.color = TEXT
+        ink.color = col(CUR, TEXT_A)
         ink.textSize = 11f * f.dens
         c.drawText(msg, w / 2f, h - 120f * f.dens, ink)
     }
@@ -214,15 +230,25 @@ object Picture {
 
         // the glass thickening toward its edge
         fl.reset(); fl.isAntiAlias = true
-        fl.shader = RadialGradient(500f, 500f, DR.toFloat(), intArrayOf(col(CUR, 0f), col(CUR, 0f), col(CUR, 0.1f * skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+        fl.shader = RadialGradient(500f, 500f, DR.toFloat(), intArrayOf(col(CUR, 0f), col(CUR, 0f), col(CUR, LIMB_A * skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(500f, 500f, DR.toFloat(), fl); fl.shader = null
-        // the sun's light on it, weaker with the sun on the far side; none in the mirror
+        // the sun's light on it, weaker with the sun on the far side; none in the mirror. Darkly a glow where the Sun
+        // stands; Brightly a shade that deepens away from it (twice the glass's radius, clear to 0.12 of the way out,
+        // 0.08 at its edge); between, each at its share
         val sv = if (mirror) null else sky?.v?.get(0)
         if (sv != null) {
             val sp = P.at(sv, DR); val so = 0.45 + 0.55 * ease((sp[2] + 0.2) / 0.6); val lr = Math.round(DR * 0.62).toFloat()
             c.save(); c.clipPath(Path().apply { addCircle(500f, 500f, DR.toFloat(), Path.Direction.CW) })
-            fl.shader = RadialGradient(sp[0].toFloat(), sp[1].toFloat(), lr, intArrayOf(col(CUR, (0.12 * so).toFloat()), col(CUR, 0f)), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
-            c.drawCircle(sp[0].toFloat(), sp[1].toFloat(), lr, fl); fl.shader = null
+            val glow = palette.glow; val shade = palette.shade
+            if (glow > 0) {
+                fl.shader = RadialGradient(sp[0].toFloat(), sp[1].toFloat(), lr, intArrayOf(col(CUR, (Palette.GLOW_A * so * glow).toFloat()), col(CUR, 0f)), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+                c.drawCircle(sp[0].toFloat(), sp[1].toFloat(), lr, fl); fl.shader = null
+            }
+            if (shade > 0) {
+                val sr = (DR * 2).toFloat()
+                fl.shader = RadialGradient(sp[0].toFloat(), sp[1].toFloat(), sr, intArrayOf(col(CUR, 0f), col(CUR, 0f), col(CUR, (Palette.SHADE_A * so * shade).toFloat())), floatArrayOf(0f, Palette.SHADE_FROM, 1f), Shader.TileMode.CLAMP)
+                c.drawCircle(sp[0].toFloat(), sp[1].toFloat(), sr, fl); fl.shader = null
+            }
             c.restore()
         }
         // the outline, coming up with the lean, and the window it sits behind (skWindow)
@@ -330,7 +356,7 @@ object Picture {
                     fl.shader = RadialGradient(0f, 0f, max(0.01f, o.r), intArrayOf(col(ACC, 0.85f * a), col(ACC, 0.42f * a), col(ACC, 0f)), floatArrayOf(0f, 0.37f, 1f), Shader.TileMode.CLAMP)
                     c.drawPath(o.path, fl); fl.shader = null }
                 Ink.SKG -> { fl.reset(); fl.isAntiAlias = true
-                    fl.shader = RadialGradient(0f, 0f, max(0.01f, o.r), intArrayOf(col(CUR, 0f), col(CUR, 0f), col(CUR, 0.1f * op * skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+                    fl.shader = RadialGradient(0f, 0f, max(0.01f, o.r), intArrayOf(col(CUR, 0f), col(CUR, 0f), col(CUR, LIMB_A * op * skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
                     c.drawPath(o.path, fl); fl.shader = null }
                 else -> {
                     val s = STYLE.getValue(o.ink)

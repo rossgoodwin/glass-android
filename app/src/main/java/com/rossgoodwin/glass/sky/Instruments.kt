@@ -346,7 +346,7 @@ class Instruments {
     private fun body(c: Canvas, s: St, P: Proj, f: Double, M: Mat, now: Long, css: Double) {
         val r = R.toFloat()
         fl.reset(); fl.isAntiAlias = true
-        fl.shader = RadialGradient(0f, 0f, r, intArrayOf(Picture.col(Picture.CUR, 0f), Picture.col(Picture.CUR, 0f), Picture.col(Picture.CUR, 0.1f * Picture.skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+        fl.shader = RadialGradient(0f, 0f, r, intArrayOf(Picture.col(Picture.CUR, 0f), Picture.col(Picture.CUR, 0f), Picture.col(Picture.CUR, Picture.LIMB_A * Picture.skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(0f, 0f, r, fl); fl.shader = null
         Picture.window(c, 0.0, 0.0, R)
         when (s.g.kind) {
