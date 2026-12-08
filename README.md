@@ -11,3 +11,11 @@ This is the native Android app, built in the open. It follows Glass for iOS.
 - Not for navigation.
 
 `docs/PLAN.md` has the plan and where it stands. `CLAUDE.md` has the rules sessions work by.
+
+<p>
+<img src="docs/pictures/glass-darkly.png" width="240" alt="The glass in Darkly: the sky over New York with eight instruments around it">
+<img src="docs/pictures/listen-brightly.png" width="240" alt="The glass in Brightly with Listen drawing its graph to a song">
+<img src="docs/pictures/pick-a-sky.png" width="240" alt="Six skies to choose from, each a small live glass">
+</p>
+
+From the emulator, 2026-12-08. Music in the app is by N. Hell.

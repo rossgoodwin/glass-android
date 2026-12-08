@@ -9,7 +9,7 @@ Read `docs/PLAN.md` before any work. `docs/PORT.md` maps what was ported and fro
 
 - The voice guide and the author's private plan live in the private iOS repo. Words a user reads follow that guide:
   reuse the iOS app's approved words wherever the screen is the same screen, and mark every new or changed word as a
-  draft for the author in `docs/WORDS.md`.
+  draft for the author in `docs/words/`.
 - No secret, key, keystore or token, ever. Signing keys come from the environment.
 - Nothing about the author's other projects.
 
