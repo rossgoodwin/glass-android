@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The declaration's words. A row's three are named after its id in core's Declaration.rows: declaration_<id>,
+  declaration_<id>_drives and, for a kept row, declaration_<id>_after. Drafts and changes from the iOS words are
+  listed in docs/words/declaration.md.
+-->
+<resources>
+    <string name="declaration_title">Declaration</string>
+    <string name="declaration_back">Back</string>
+    <string name="declaration_select">Select</string>
+    <string name="declaration_done">Done</string>
+    <string name="declaration_delete">Delete</string>
+    <string name="declaration_delete_ticked">Delete</string>
+    <string name="declaration_cancel">Cancel</string>
+    <string name="declaration_confirm">Delete from this phone?</string>
+
+    <string name="declaration_kept">Kept on this phone</string>
+    <string name="declaration_kept_note">Glass sends none of these anywhere. Your phone\'s backups include them, as they include every app\'s settings.</string>
+    <string name="declaration_read">Read, kept nowhere</string>
+    <string name="declaration_read_note">Glass reads these while it runs and keeps none of it.</string>
+    <string name="declaration_sent">Sent off this phone</string>
+    <string name="declaration_sent_note">Glass sends these only while the glass is on screen, and keeps none of what it sends.</string>
+    <string name="declaration_googles">Kept by Google</string>
+    <string name="declaration_googles_note">Google keeps your purchase history, and Glass can\'t delete it. To see it, open Google Play, tap your picture, then Payments &amp; subscriptions, Budget &amp; history. You\'re on Google\'s side of the wall here.</string>
+    <string name="declaration_nothing">Nothing kept</string>
+    <string name="declaration_nowhere">Kept nowhere</string>
+
+    <string name="declaration_covered">Not found yet</string>
+    <string name="declaration_covered_drives">Something you haven\'t come across yet.</string>
+    <string name="declaration_covered_after">It starts over.</string>
+
+    <!-- kept on this phone -->
+    <string name="declaration_risk">Risk screen</string>
+    <string name="declaration_risk_drives">The version you accepted and the day you accepted it.</string>
+    <string name="declaration_risk_after">The risk screen comes back the next time you open Glass.</string>
+    <string name="declaration_sky">Your sky</string>
+    <string name="declaration_sky_drives">The sky you chose.</string>
+    <string name="declaration_sky_after">Glass goes back to its first sky.</string>
+    <string name="declaration_place">Your place</string>
+    <string name="declaration_place_drives">Where you were when Glass last looked, rounded to about a kilometer, and when. The glass draws its sky for it.</string>
+    <string name="declaration_place_after">Glass looks for where you are again the next time you open it.</string>
+    <string name="declaration_apple">The apple</string>
+    <string name="declaration_apple_drives">The first day you opened Glass, and the latest.</string>
+    <string name="declaration_apple_after">The apple starts whole again the next time you open Glass.</string>
+    <string name="declaration_runeSeed">Your starting rune</string>
+    <string name="declaration_runeSeed_drives">The number your rune grew from.</string>
+    <string name="declaration_runeSeed_after">Glass picks a new starting rune the next time you open it.</string>
+    <string name="declaration_runes">Runes you kept</string>
+    <string name="declaration_runes_drives">Each rune you kept moves your rune a little toward it. The rune keyboard\'s settings are kept with them.</string>
+    <string name="declaration_runes_after">Your rune goes back to its starting rune, and the keyboard goes back to its first settings.</string>
+    <string name="declaration_mode">Darkly or Brightly</string>
+    <string name="declaration_mode_drives">Which look the glass is in.</string>
+    <string name="declaration_mode_after">Glass goes back to Darkly.</string>
+    <string name="declaration_pressure">Pressure</string>
+    <string name="declaration_pressure_drives">Sea-level pressure every five minutes for the last three hours, for the arrow beside the figure. Never your location or altitude.</string>
+    <string name="declaration_pressure_after">The arrow goes until Glass has read three more hours.</string>
+
+    <!-- read, kept nowhere -->
+    <string name="declaration_motion">Motion</string>
+    <string name="declaration_motion_drives">Which way the phone faces and how it leans turn the compass and tilt the glass. A shake moves the balls.</string>
+    <string name="declaration_hinge">Hinge</string>
+    <string name="declaration_hinge_drives">How far the phone is open. The sky widens as it unfolds.</string>
+    <string name="declaration_barometer">Barometer</string>
+    <string name="declaration_barometer_drives">The air pressure where your phone is, while the glass is on screen. Pressure shows it at sea level.</string>
+    <string name="declaration_location">Location</string>
+    <string name="declaration_location_drives">Where you are, for the sky the glass draws and the compass\'s true north; your altitude, to bring the barometer\'s reading to sea level; the Sea\'s nearest forecast place, found on this phone in the board\'s copy (Board, below); and, rounded to about a kilometer, the weather Glass asks for (Weather, below). Glass keeps only the rounded place (Your place, above).</string>
+    <string name="declaration_microphone">Microphone</string>
+    <string name="declaration_microphone_drives">What your microphone hears, turned into four loudness numbers about 20 times a second while Listen uses it. They set the graph\'s pace, the rune\'s dance and the keys\' dance, and nothing else. Glass keeps none of it.</string>
+    <string name="declaration_camera">Camera</string>
+    <string name="declaration_camera_drives">What your camera sees, drawn behind the glass while the camera is on. Glass keeps none of it.</string>
+
+    <!-- sent off this phone -->
+    <string name="declaration_weather">Weather</string>
+    <string name="declaration_weather_drives">Your location, rounded to about a kilometer, goes to MET Norway, Norway\'s weather service, at api.met.no for Wind, Air and Cloud, and nothing else of yours goes with it. MET Norway sees your phone\'s internet address, as any website does. Glass asks only while the glass is on screen, holds the answer in memory and writes none of it down.</string>
+    <string name="declaration_board">Board</string>
+    <string name="declaration_board_drives">For the Sea, Kp, the news tone and the chatter, Glass asks its board at board.rossgoodwin.com, which reads them once for every Glass: the sea as NOAA\'s forecast for about 1,700 places, the same copy for every phone, from which your phone picks the place nearest you itself. The request carries nothing of yours, your location included. The board sees your phone\'s internet address, as any website does, and keeps no record of the request. Glass asks while the glass is on screen, no more often than the board changes, and holds the answers in memory without writing them down.</string>
+
+    <!-- kept by Google -->
+    <string name="declaration_purchases">Purchase history</string>
+    <string name="declaration_purchases_drives">Which passes you bought, when, and whether any was refunded. Glass reads it each time it opens and whenever Google Play reports a change, and works out from it how long your glass runs.</string>
+    <string name="declaration_purchases_count">%1$d read</string>
+</resources>
