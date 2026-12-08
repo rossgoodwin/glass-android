@@ -217,7 +217,7 @@ object Picture {
         fl.shader = RadialGradient(500f, 500f, DR.toFloat(), intArrayOf(col(CUR, 0f), col(CUR, 0f), col(CUR, 0.1f * skg())), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(500f, 500f, DR.toFloat(), fl); fl.shader = null
         // the sun's light on it, weaker with the sun on the far side; none in the mirror
-        val sv = if (mirror) null else sky?.v?.get(0)
+        val sv = if (mirror || sc.tier < 1) null else sky?.v?.get(0)
         if (sv != null) {
             val sp = P.at(sv, DR); val so = 0.45 + 0.55 * ease((sp[2] + 0.2) / 0.6); val lr = Math.round(DR * 0.62).toFloat()
             c.save(); c.clipPath(Path().apply { addCircle(500f, 500f, DR.toFloat(), Path.Direction.CW) })
@@ -238,10 +238,11 @@ object Picture {
         sc.you.draw(G.big.tx, G.big.ty, G.uzs)
         sc.you.paint(c, f.time)
 
-        if (sky == null) { sc.galaxy.planeNear(c, P, DR, sc.you.r, lab, phone, word); return }
+        if (sky == null) { if (sc.tier >= 3) sc.galaxy.planeNear(c, P, DR, sc.you.r, lab, phone, word); return }
         // each body: where it stands, how deep, which side; the line down to the card; then the body and its glyph
         val marks = sc.labels.marks
         for (j in Sky.PL.indices) {
+            if (sc.tier < 2 && (sc.tier < 1 || j > 1)) { marks[j].on = false; continue }   // a body past the tier: the Sun and the Moon come at 1, the planets at 2
             val v = sky.v[j]; val fr = sky.fr[j]; val b = P.at(v, DR); val up = v[2] >= 0; val m = marks[j]
             val deep = 0.66 + 0.34 * ease((b[2] + 1) / 2)
             val op = ((if (up) 1 + 0.3 * min(0.0, b[2] - v[2] * P.cos) else Z_LOW + 0.2) * deep).toFloat()
@@ -272,7 +273,7 @@ object Picture {
             c.restore()
         }
         // the galaxy's plane, its near half, over the bodies (#ws-mwn; galPlaneDraw), and its name
-        sc.galaxy.planeNear(c, P, DR, sc.you.r, lab, phone, word)
+        if (sc.tier >= 3) sc.galaxy.planeNear(c, P, DR, sc.you.r, lab, phone, word)
         sc.layout(f.time, phone, labSize, letter, glyph, DR)
     }
 
@@ -284,7 +285,7 @@ object Picture {
      */
     private fun zodiacDraw(c: Canvas, sc: Scene, sky: SkyAt?, P: Proj, f: Frame, phone: Boolean, lab: Float, labSize: Float) {
         val Z = sc.zodiac; val marks = sc.labels.marks; val n = Sky.PL.size; val DR = sc.DR
-        if (!Z.at(f.time, sc.lat, sc.lon)) { for (k in 0 until n) marks[n + k].on = false; return }
+        if (sc.tier < 2 || !Z.at(f.time, sc.lat, sc.lon)) { for (k in 0 until n) marks[n + k].on = false; return }
         if (sky != null) for (j in 0 until n) { val b = P.at(sky.v[j], DR); val m = marks[j]; m.X = b[0]; m.Y = b[1]; m.r = sky.fr[j].ext; m.on = true }
         val fz = if (phone) 20.0 else 13.0; val hf = fz * 0.78
         val letters = (0 until 4).map { val a = it * 90 * RAD; sc.glass.rot(500 + (DR + 16) * sin(a), 500 - (DR + 16) * cos(a)) }
