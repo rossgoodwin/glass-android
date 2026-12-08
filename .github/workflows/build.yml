@@ -9,6 +9,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+      - name: The Android platform the app compiles against
+        run: yes | "$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null || true
       - run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug
