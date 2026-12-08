@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings sheet's words. Drafts and changes from the iOS words are listed in docs/words/settings.md. -->
+<resources>
+    <string name="settings_button">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_done">Done</string>
+    <string name="settings_risk">Not for navigation</string>
+    <string name="settings_declaration">Declaration</string>
+    <string name="settings_mode">Darkly or Brightly</string>
+    <string name="settings_mode_darkly">Darkly</string>
+    <string name="settings_mode_brightly">Brightly</string>
+</resources>

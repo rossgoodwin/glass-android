@@ -1,0 +1,121 @@
+package com.rossgoodwin.glass.core.declaration
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/* The declaration's list held to its own rules. The app's DeclarationTest holds the app's code and its store to it. */
+class DeclarationTest {
+    private fun row(id: String) = Declaration.row(id)!!
+
+    // ---------------------------------------------------------------- the list itself
+    @Test fun everyKeyHasExactlyOneRow() {
+        val keys = Declaration.rows.flatMap { it.keys }
+        assertEquals(keys.size, keys.toSet().size, "a key sits on two rows: $keys")
+        val ids = Declaration.rows.map { it.id }
+        assertEquals(ids.size, ids.toSet().size, "two rows share an id: $ids")
+    }
+
+    @Test fun onlyRecordsTheAppKeepsHaveKeysAndDeletes() {
+        for (r in Declaration.rows) when (r.kind) {
+            Kind.KEPT -> { assertTrue(r.keys.isNotEmpty(), "${r.id} keeps something"); assertTrue(r.deletable); assertNotNull(r.after) }
+            Kind.READ, Kind.SENT, Kind.GOOGLES -> {
+                assertTrue(r.keys.isEmpty(), "${r.id} is kept nowhere on the phone"); assertFalse(r.deletable)
+                assertNull(r.after, "${r.id} has nothing to delete"); assertNull(r.afterKey(Found.all))
+            }
+        }
+        assertEquals(listOf("purchases"), Declaration.rows(Kind.GOOGLES).map { it.id }, "Google's: the purchase history")
+        assertEquals(setOf("motion", "hinge", "barometer", "location", "microphone", "camera"), Declaration.rows(Kind.READ).map { it.id }.toSet())
+        assertEquals(listOf("weather", "board"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
+    }
+
+    @Test fun theRowsAreInTheScreensOrder() {
+        val order = listOf(Kind.KEPT, Kind.READ, Kind.SENT, Kind.GOOGLES)
+        assertEquals(Declaration.rows.map { it.kind }, Declaration.rows.map { it.kind }.sortedBy { order.indexOf(it) })
+    }
+
+    @Test fun theRowsHoldWhatThePlanSays() {
+        assertEquals(setOf("risk"), Declaration.keys(listOf(row("risk"))))
+        assertEquals(setOf("place"), Declaration.keys(listOf(row("place"))), "the place, rounded before it is kept")
+        assertEquals(setOf("first"), Declaration.keys(listOf(row("apple"))))
+        assertEquals(setOf("rune.seed", "glass.runes"), Declaration.keys(listOf(row("runeSeed"), row("runes"))))
+        assertEquals(setOf("mode"), Declaration.keys(listOf(row("mode"))))
+        assertEquals(setOf("pressure"), Declaration.keys(listOf(row("pressure"))))
+        assertEquals(setOf("sky"), Declaration.keys(listOf(row("sky"))))
+        assertTrue(Declaration.keys(Declaration.rows(Kind.READ) + Declaration.rows(Kind.SENT) + Declaration.rows(Kind.GOOGLES)).isEmpty())
+        assertNull(Declaration.row("nothing"))
+    }
+
+    @Test fun aRowsWordsAreNamedAfterItUnlessItSaysOtherwise() {
+        val r = DeclarationRow("widget", Kind.KEPT, listOf("widget.sky"))
+        assertEquals(listOf("declaration_widget", "declaration_widget_drives", "declaration_widget_after"), listOf(r.title, r.drives, r.after))
+        assertNull(DeclarationRow("compass", Kind.READ).after)
+        val named = DeclarationRow("a", Kind.KEPT, listOf("a"), title = "t", drives = "d", after = "x")
+        assertEquals(listOf("t", "d", "x"), listOf(named.titleKey(Found()), named.drivesKey(Found()), named.afterKey(Found())))
+    }
+
+    // ---------------------------------------------------------------- covered until found
+    @Test fun hiddenThingsStayCoveredUntilFound() {
+        val none = Found()
+        assertTrue(row("apple").covered(none))
+        for (id in listOf("runeSeed", "runes")) assertTrue(row(id).covered(none), id)
+        for (id in listOf("risk", "sky", "place", "mode", "pressure", "motion", "hinge", "barometer", "location", "weather", "board", "purchases"))
+            assertFalse(row(id).covered(none), "$id is in plain view")
+
+        assertFalse(row("apple").covered(Found(core = true)))
+        assertTrue(row("apple").covered(Found(rune = true)), "only the core uncovers the apple")
+        for (id in listOf("runeSeed", "runes")) { assertFalse(row(id).covered(Found(rune = true))); assertTrue(row(id).covered(Found(core = true))) }
+        for (r in Declaration.rows) assertFalse(r.covered(Found.all))
+    }
+
+    @Test fun aCoveredRowSaysNothingOfWhatItHides() {
+        val none = Found()
+        val covered = Declaration.rows.filter { it.covered(none) }
+        assertTrue(covered.isNotEmpty())
+        for (r in covered) {
+            assertEquals("declaration_covered", r.titleKey(none))
+            assertEquals("declaration_covered_drives", r.drivesKey(none))
+            assertEquals("declaration_covered_after", r.afterKey(none))
+            assertTrue(r.deletable, "a covered row still has its delete")
+        }
+        val apple = row("apple")
+        assertEquals(listOf("declaration_apple", "declaration_apple_drives", "declaration_apple_after"),
+            listOf(apple.titleKey(Found.all), apple.drivesKey(Found.all), apple.afterKey(Found.all)))
+    }
+
+    // ---------------------------------------------------------------- sizes
+    @Test fun sizes() {
+        val v = mapOf("a" to StoredValue.Text("solarSystem"), "b" to StoredValue.Text("score"), "c" to StoredValue.Number, "d" to StoredValue.Data(42))
+        val three = DeclarationRow("three", Kind.KEPT, listOf("a", "b", "c"))
+        assertEquals(11 + 5 + 8, Declaration.size(three, v))
+        assertEquals(42, Declaration.size(DeclarationRow("d", Kind.KEPT, listOf("d")), v))
+        assertEquals(0, Declaration.size(row("risk"), v))
+        assertTrue(Declaration.holds(three, v))
+        assertFalse(Declaration.holds(row("apple"), v))
+        assertEquals(0, Declaration.size(row("motion"), v))
+        assertEquals(2, StoredValue.Text("é").bytes, "bytes, not letters")
+    }
+
+    // ---------------------------------------------------------------- what goes out
+    @Test fun theCallsAreTheWeatherAndTheBoardsTwo() {
+        assertEquals(listOf(
+            "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+            "https://board.rossgoodwin.com/board",
+            "https://board.rossgoodwin.com/sea",
+        ), Declaration.calls)
+        for (c in Declaration.calls) assertTrue(c.startsWith("https://"), "$c goes encrypted")
+    }
+
+    @Test fun onlyTheCallsAreAllowed() {
+        for (c in Declaration.calls) assertTrue(Declaration.allows(c))
+        assertTrue(Declaration.allows("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=40.71&lon=-74.01"))
+        for (a in listOf(
+            "https://board.rossgoodwin.com/", "https://board.rossgoodwin.com/boards", "https://board.rossgoodwin.com/sea/1",
+            "http://board.rossgoodwin.com/board", "https://api.met.no/weatherapi/locationforecast/2.0/complete",
+            "https://api.met.no", "https://example.com", "https://", "",
+        )) assertFalse(Declaration.allows(a), a)
+    }
+}

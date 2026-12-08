@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The risk screen's words: the iOS app's, as they are. Grave on purpose. -->
+<resources>
+    <string name="risk_title">Not for navigation.</string>
+    <string name="risk_body">Any reading in Glass can be wrong or out of date. Never steer by Glass or stake your safety on it.</string>
+    <string name="risk_own">You use Glass at your own risk.</string>
+    <string name="risk_accept">I understand</string>
+</resources>
