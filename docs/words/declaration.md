@@ -52,3 +52,6 @@ Drafts for the author. Every string here differs from the iOS words or is new; e
   Location card, the songs, runes you share, Siri.
 - The weather's words say only what is sure today. How often Glass asks belongs in them once the weather is built.
 - The words for the hinge, the microphone and the camera describe features whose Android side may still change.
+
+| `declaration_live_drives` | Your pass's time left and the Moon on the Lock Screen. While it shows, iOS holds when the pass ends, the Moon's phase, and which way its lit side turns, worked out from where you are. Glass keeps whether you've seen the boarding pass card, and the end of any pass you swiped away. | Your pass's time left, in a notification. While it shows, Android holds when the pass ends and the Moon's phase. Glass keeps whether you've seen the boarding pass card, and the end of any pass whose notification you swiped away. |
+| `declaration_live_after` | Any boarding pass on the Lock Screen goes away now. The card comes back before the next one shows. | Any boarding pass in your notifications goes away now. The card comes back before the next one shows. |

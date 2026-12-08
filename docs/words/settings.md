@@ -8,3 +8,6 @@ Drafts for the author. `settings_button`, `settings_title`, `settings_done`, `se
 | `settings_mode` | (none: the look isn't in the iOS sheet; the words are iOS's `declaration.mode`) | Darkly or Brightly |
 | `settings_mode_darkly` | (none) | Darkly |
 | `settings_mode_brightly` | (none) | Brightly |
+
+| `settings_place` | (new) | Location |
+| `settings_wallpaper` | (new) | Set as wallpaper |

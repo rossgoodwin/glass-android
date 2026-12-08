@@ -79,4 +79,7 @@
     <string name="declaration_purchases">Purchase history</string>
     <string name="declaration_purchases_drives">Which passes you bought, when, and whether any was refunded. Glass reads it each time it opens and whenever Google Play reports a change, and works out from it how long your glass runs.</string>
     <string name="declaration_purchases_count">%1$d read</string>
+    <string name="declaration_live">Boarding pass</string>
+    <string name="declaration_live_drives">Your pass\'s time left, in a notification. While it shows, Android holds when the pass ends and the Moon\'s phase. Glass keeps whether you\'ve seen the boarding pass card, and the end of any pass whose notification you swiped away.</string>
+    <string name="declaration_live_after">Any boarding pass in your notifications goes away now. The card comes back before the next one shows.</string>
 </resources>

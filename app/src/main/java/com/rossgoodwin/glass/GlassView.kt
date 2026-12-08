@@ -35,6 +35,11 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
     private var lastFrame = 0L
     private var absSeen = false
 
+    /** The apple at the middle of the glass: how many bites are gone, or null for no apple yet. */
+    var apple: Int? = null
+        set(v) { if (field != v) { field = v; invalidate() } }
+    private val fruit = com.rossgoodwin.glass.apple.GlassFruit()
+
     /** A double tap that missed every button, for the app's chrome. */
     var onDoubleTap: (() -> Unit)? = null
     /** Any touch, so the chrome can come up with the glyphs. */
@@ -42,6 +47,7 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
 
     init {
         fonts(c)
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO   // the drawing is hidden; the instruments speak through their own elements
         scene.instruments.whole = true
         scene.glass.calm = try { android.provider.Settings.Global.getFloat(c.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f } catch (e: Exception) { false }
         scene.cal.calm = scene.glass.calm; scene.instruments.calm = scene.glass.calm
@@ -136,13 +142,14 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
     }
     private val slow = Runnable { frames() }
     private fun skyLater() { main.removeCallbacks(skyStep); if (shown) main.postDelayed(skyStep, SKY_MS) }
-    private val skyStep = Runnable { if (shown) { frames(); skyLater() } }
+    private val skyStep = Runnable { if (shown) { if (apple != null) apple = com.rossgoodwin.glass.apple.AppleBook.opened(book); frames(); skyLater() } }
 
     override fun onDraw(c: Canvas) {
         if (width == 0 || height == 0) return
         val now = System.currentTimeMillis()
         scene.loop(now, scene.looping(shown))
         Picture.draw(c, width, height, Picture.Frame(now, resources.displayMetrics.density, null, scene))
+        apple?.let { fruit.draw(c, width, height, resources.displayMetrics.density, it, scene) }
     }
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { scene.labels.placed = false; frames() }
 

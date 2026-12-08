@@ -21,6 +21,9 @@ class Book(c: Context) {
         const val FIRST = "first"               // the first day opened, and the latest (the apple)
         const val SKY = "sky"                   // the sky chosen
         const val PRESSURE = "pressure"         // three hours of sea-level pressure
+        const val PLACE_ASKED = "place.asked"   // that the Location card was seen
+        const val LIVE_GONE = "live.gone"       // the end of a pass whose boarding pass was swiped away
+        const val LIVE_CARD = "live.card"       // that the boarding pass card was seen
         @Volatile private var one: Book? = null
         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
     }

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Glass</string>
+    <!-- Settings rows the features add. The first three are the iOS words; the last two are drafts (docs/words/settings.md). -->
+    <string name="settings_fares">Fares</string>
+    <string name="settings_goat">Retake the test</string>
+    <string name="settings_goat_note">The sky this test picks replaces the one you have now, even a smaller one. Until you\'ve opened Glass on seven different days, your rune starts over with it.</string>
+    <string name="settings_place">Location</string>
+    <string name="settings_wallpaper">Set as wallpaper</string>
 </resources>
