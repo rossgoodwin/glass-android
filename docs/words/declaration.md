@@ -55,3 +55,6 @@ Drafts for the author. Every string here differs from the iOS words or is new; e
 
 | `declaration_live_drives` | Your pass's time left and the Moon on the Lock Screen. While it shows, iOS holds when the pass ends, the Moon's phase, and which way its lit side turns, worked out from where you are. Glass keeps whether you've seen the boarding pass card, and the end of any pass you swiped away. | Your pass's time left, in a notification. While it shows, Android holds when the pass ends and the Moon's phase. Glass keeps whether you've seen the boarding pass card, and the end of any pass whose notification you swiped away. |
 | `declaration_live_after` | Any boarding pass on the Lock Screen goes away now. The card comes back before the next one shows. | Any boarding pass in your notifications goes away now. The card comes back before the next one shows. |
+| `declaration_listen` | (new: iOS keeps nothing for Listen) | Listen |
+| `declaration_listen_drives` | (new) | Whether Listen is on, whether you've seen its card, and whether it draws to the songs or the microphone. Nothing it hears is kept. |
+| `declaration_listen_after` | (new) | Listen goes off, and its card comes back the next time you turn it on. |

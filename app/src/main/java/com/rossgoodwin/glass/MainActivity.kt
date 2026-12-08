@@ -56,6 +56,19 @@ import com.rossgoodwin.glass.risk.RiskScreen
 import com.rossgoodwin.glass.settings.SettingsHost
 import com.rossgoodwin.glass.settings.SettingsRow
 import com.rossgoodwin.glass.ui.GlassTheme
+import com.rossgoodwin.glass.fold.FoldWatcher
+import com.rossgoodwin.glass.listen.Listen
+import com.rossgoodwin.glass.listen.ListenCard
+import com.rossgoodwin.glass.listen.ListenNote
+import com.rossgoodwin.glass.listen.ListenPaused
+import com.rossgoodwin.glass.listen.ListenRow
+import com.rossgoodwin.glass.look.Look
+import com.rossgoodwin.glass.core.look.Mode
+import com.rossgoodwin.glass.runes.RuneIntroCard
+import com.rossgoodwin.glass.runes.RuneKeys
+import com.rossgoodwin.glass.runes.RuneKeysPanel
+import com.rossgoodwin.glass.runes.RuneLedgerScreen
+import com.rossgoodwin.glass.sky.Picture
 import com.rossgoodwin.glass.wallpaper.openWallpaperPicker
 import com.rossgoodwin.glass.widget.GlassWidgetProvider
 import com.rossgoodwin.glass.widget.Still
@@ -77,7 +90,12 @@ class MainActivity : ComponentActivity() {
     private var sky by mutableStateOf<GoatTier?>(null)      // the sky the test chose, or null: the test is due
     private var intro by mutableStateOf(false)              // the apple's introduction is due
     private var under by mutableStateOf(false)              // the glass is built under the introduction
-    private var brightly by mutableStateOf(false)
+    private lateinit var look: Look
+    private lateinit var fold: FoldWatcher
+    private lateinit var listen: Listen
+    private lateinit var runes: RuneKeys
+    private var keys by mutableStateOf(false)               // the rune keyboard is open
+    private var ledger by mutableStateOf(false)
     private var settings by mutableStateOf(false)
     private var retake by mutableStateOf(false)
     private var faresSheet by mutableStateOf(false)
@@ -97,9 +115,18 @@ class MainActivity : ComponentActivity() {
         risk = !RiskBook.of(this).mustShow()
         sky = GoatBook.record(book).sky
         intro = AppleIntro.due(AppleBook.record(book))
-        brightly = book.prefs.getString(Book.MODE, "darkly") == "brightly"
+        look = Look(book); fold = FoldWatcher(this); listen = Listen.of(this); runes = RuneKeys.of(this)
+        look.calm = glass.scene.glass.calm; fold.calm = glass.scene.glass.calm
+        look.onRedraw = { glass.frames(); glass.invalidate() }
+        glass.moving = { look.moving }
+        fold.onTent = { look.turn() }
+        fold.onChange = { glass.invalidate() }
+        glass.scene.extra = listen.visualizer
+        listen.onChange = { glass.frames(); if (listen.listening) runes.dance(listen.levels()[0], listen.levels()[1]) }
+        runes.onChanged = { glass.read() }
+        glass.onRune = { if (!runes.met) wanting = wanting + Layer.RUNE_CARD else keys = true }
         if (risk) boardStore()
-        setContent { GlassTheme(brightly) { Flow() } }
+        setContent { GlassTheme(look.brightly) { Flow() } }
     }
 
     /** Nothing reaches Play before "I understand". */
@@ -154,8 +181,16 @@ class MainActivity : ComponentActivity() {
                         onDone = { wanting = wanting - Layer.PLACE_CARD; fixPlace(); cards() },
                         refused = !place.allowed() && PlaceBook.asked(book),
                         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)))
+                    Layer.RUNE_CARD -> RuneIntroCard(onDone = { wanting = wanting - Layer.RUNE_CARD }, modifier = Modifier.zIndex(Layers.z(Layer.RUNE_CARD)))
                     else -> {}
                 }
+                if (keys) RuneKeysPanel(onDone = { keys = false }, modifier = Modifier.zIndex(Layers.z(Layer.KEYBOARD)))
+                if (ledger) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
+                    RuneLedgerScreen(onKeyboard = { ledger = false; keys = true }, onDone = { ledger = false })
+                }
+                if (listen.card) ListenCard(onDone = {}, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LISTEN_CARD)))
+                if (listen.paused) ListenPaused(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp).zIndex(Layers.z(Layer.NOTICE)))
+                if (listen.note) ListenNote(Modifier.align(Alignment.Center).zIndex(Layers.z(Layer.NOTICE)))
                 BoardingPassHost(boarding, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LIVE_CARD)))
 
                 if (retake) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
@@ -166,13 +201,15 @@ class MainActivity : ComponentActivity() {
                     FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true)
                 }
                 SettingsHost(
-                    open = settings, brightly = brightly,
-                    onMode = { brightly = it; book.prefs.edit().putString(Book.MODE, if (it) "brightly" else "darkly").apply() },
+                    open = settings, brightly = look.brightly,
+                    onMode = { look.set(if (it) Mode.BRIGHTLY else Mode.DARKLY) },
                     onClose = { settings = false },
                     found = Found(core = AppleBook.taken(book) >= 6, rune = true),
                     purchasesRead = store.read,
                     onForgot = { forgot(it) },
                     extra = {
+                        ListenRow()
+                        SettingsRow(stringResource(R.string.rune_ledger_title), onClick = { settings = false; ledger = true })
                         SettingsRow(stringResource(R.string.settings_fares), onClick = { settings = false; faresSheet = true })
                         SettingsRow(stringResource(R.string.settings_goat), onClick = { settings = false; retake = true }, note = stringResource(R.string.settings_goat_note))
                         SettingsRow(stringResource(R.string.settings_place), onClick = { settings = false; wanting = wanting + Layer.PLACE_CARD })
@@ -195,7 +232,7 @@ class MainActivity : ComponentActivity() {
         glass.scene.labels.placed = false
         glass.apple = AppleBook.opened(book)
         glass.read()
-        if (resumed) { glass.resume(); startHub(); fixPlace(); cards() }
+        if (resumed) { glass.resume(); listen.shown(true); startHub(); fixPlace(); cards() }
     }
     private fun startHub() {
         hub.start { r -> glass.readings(r); Still.readings(this, r); lines = InstrumentWords.lines(this, hub.latest) }
@@ -204,7 +241,8 @@ class MainActivity : ComponentActivity() {
 
     /** The declaration deleted these rows: each starts over. */
     private fun forgot(ids: Set<String>) {
-        if ("mode" in ids) brightly = false
+        if ("listen" in ids) listen.forget()
+        if ("runes" in ids || "runeSeed" in ids) runes.reload()
         if ("pressure" in ids) hub.forgot()
         if ("live" in ids) boarding.forget()
         if ("sky" in ids) { sky = null }
@@ -215,9 +253,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume(); resumed = true
         if (risk) { store.resume(); boarding.sync(store.access) }
-        if (risk && sky != null && (!intro || under)) { glass.resume(); startHub(); fixPlace(); cards() }
+        look.start()
+        if (risk && sky != null && (!intro || under)) { glass.resume(); listen.shown(true); startHub(); fixPlace(); cards() }
     }
-    override fun onPause() { resumed = false; hub.stop(); place.cancel(); glass.pause(); super.onPause() }
+    override fun onPause() { resumed = false; listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
     override fun onStop() { AppleIntro.thisOpen = false; super.onStop() }
     override fun onDestroy() { store.end(); super.onDestroy() }
 }

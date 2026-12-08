@@ -40,6 +40,11 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
         set(v) { if (field != v) { field = v; invalidate() } }
     private val fruit = com.rossgoodwin.glass.apple.GlassFruit()
 
+    /** Something outside the scene still wants frames (the look easing, the crease moving). */
+    var moving: (() -> Boolean)? = null
+    /** A tap at the middle, on the rune. */
+    var onRune: (() -> Unit)? = null
+
     /** A double tap that missed every button, for the app's chrome. */
     var onDoubleTap: (() -> Unit)? = null
     /** Any touch, so the chrome can come up with the glyphs. */
@@ -69,9 +74,10 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
         shown = true; motion.start(this)
         if (!motion.tilts) { scene.glass.tilt(90.0); scene.glass.settle() }
         if (scene.glass.aim == null && !motion.compass) scene.glass.aim = 0.0
+        scene.extra?.shown(true)
         frames(); skyLater()
     }
-    fun pause() { shown = false; motion.stop(); stopFrames(); main.removeCallbacksAndMessages(null) }
+    fun pause() { scene.extra?.shown(false); shown = false; motion.stop(); stopFrames(); main.removeCallbacksAndMessages(null) }
 
     // ---------------------------------------------------------------- the phone's readings
     override fun sensed(screen: Int, abs: DoubleArray?, rel: DoubleArray?, lin: FloatArray?, gyro: DoubleArray?) {
@@ -91,6 +97,7 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
             val u = screen * RAD; val cu = kotlin.math.cos(u); val su = kotlin.math.sin(u)
             G.shake(lin[0] * cu - lin[1] * su, lin[0] * su + lin[1] * cu)
         }
+        scene.extra?.sensed(lin, gyro)
         scene.cal.gyro(gyro, now, System.currentTimeMillis())
         frames()
     }
@@ -106,7 +113,9 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
                 scene.touched(now); point(e.x, e.y); frames(); fadeLater()
             }
             MotionEvent.ACTION_UP -> if (now - downAt < 300) {
-                if (now - lastTap < 350) { lastTap = 0; onDoubleTap?.invoke() } else lastTap = now
+                val s = kotlin.math.min(width, height) / 1000.0
+                if (kotlin.math.hypot(e.x - width / 2.0, e.y - height / 2.0) < 60 * s) onRune?.invoke()
+                else if (now - lastTap < 350) { lastTap = 0; onDoubleTap?.invoke() } else lastTap = now
             }
         }
         return true
@@ -134,7 +143,7 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
         val rest = scene.glass.step(dt)
         invalidate()
         val now = System.currentTimeMillis()
-        if (!rest || scene.labMoving(now) || scene.farMoving(now) || scene.zodiac.moving(now) || scene.buttons.moving(now)) { framing = true; Choreographer.getInstance().postFrameCallback(tick) }
+        if (!rest || scene.labMoving(now) || scene.farMoving(now) || scene.zodiac.moving(now) || scene.buttons.moving(now) || scene.extra?.moving(now) == true || scene.extra?.fading(now) == true || moving?.invoke() == true) { framing = true; Choreographer.getInstance().postFrameCallback(tick) }
         else {
             lastFrame = 0L
             if (scene.cal.moving(now) || scene.you.moving(now) || scene.clock.moving(now, scene.labShowing(now)) || scene.instruments.moving(now) || scene.zodiac.fading(now) || scene.looping(true)) { main.removeCallbacks(slow); main.postDelayed(slow, SLOW_MS) }

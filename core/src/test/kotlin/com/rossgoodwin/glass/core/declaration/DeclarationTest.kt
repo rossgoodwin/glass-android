@@ -42,7 +42,7 @@ class DeclarationTest {
         assertEquals(setOf("place", "place.asked"), Declaration.keys(listOf(row("place"))), "the place, rounded before it is kept, and that its card was seen")
         assertEquals(setOf("live.gone", "live.card"), Declaration.keys(listOf(row("live"))))
         assertEquals(setOf("first"), Declaration.keys(listOf(row("apple"))))
-        assertEquals(setOf("rune.seed", "glass.runes"), Declaration.keys(listOf(row("runeSeed"), row("runes"))))
+        assertEquals(setOf("rune.seed", "rune.met", "glass.runes"), Declaration.keys(listOf(row("runeSeed"), row("runes"))))
         assertEquals(setOf("mode"), Declaration.keys(listOf(row("mode"))))
         assertEquals(setOf("pressure"), Declaration.keys(listOf(row("pressure"))))
         assertEquals(setOf("sky"), Declaration.keys(listOf(row("sky"))))

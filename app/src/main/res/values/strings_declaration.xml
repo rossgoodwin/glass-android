@@ -82,4 +82,7 @@
     <string name="declaration_live">Boarding pass</string>
     <string name="declaration_live_drives">Your pass\'s time left, in a notification. While it shows, Android holds when the pass ends and the Moon\'s phase. Glass keeps whether you\'ve seen the boarding pass card, and the end of any pass whose notification you swiped away.</string>
     <string name="declaration_live_after">Any boarding pass in your notifications goes away now. The card comes back before the next one shows.</string>
+    <string name="declaration_listen">Listen</string>
+    <string name="declaration_listen_drives">Whether Listen is on, whether you\'ve seen its card, and whether it draws to the songs or the microphone. Nothing it hears is kept.</string>
+    <string name="declaration_listen_after">Listen goes off, and its card comes back the next time you turn it on.</string>
 </resources>

@@ -105,10 +105,11 @@ object Declaration {
         DeclarationRow("sky", Kind.KEPT, listOf("sky")),
         DeclarationRow("place", Kind.KEPT, listOf("place", "place.asked")),
         DeclarationRow("apple", Kind.KEPT, listOf("first"), cover = Cover.CORE),
-        DeclarationRow("runeSeed", Kind.KEPT, listOf("rune.seed"), cover = Cover.RUNE),
+        DeclarationRow("runeSeed", Kind.KEPT, listOf("rune.seed", "rune.met"), cover = Cover.RUNE),
         DeclarationRow("runes", Kind.KEPT, listOf("glass.runes"), cover = Cover.RUNE),
         DeclarationRow("mode", Kind.KEPT, listOf("mode")),
         DeclarationRow("pressure", Kind.KEPT, listOf("pressure")),
+        DeclarationRow("listen", Kind.KEPT, listOf("listen")),
         DeclarationRow("live", Kind.KEPT, listOf("live.gone", "live.card")),
         // read on the phone, kept nowhere
         DeclarationRow("motion", Kind.READ),

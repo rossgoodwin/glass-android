@@ -24,6 +24,8 @@ class Book(c: Context) {
         const val PLACE_ASKED = "place.asked"   // that the Location card was seen
         const val LIVE_GONE = "live.gone"       // the end of a pass whose boarding pass was swiped away
         const val LIVE_CARD = "live.card"       // that the boarding pass card was seen
+        const val LISTEN = "listen"             // Listen on or off, its card seen, the songs or the microphone
+        const val RUNE_MET = "rune.met"         // that the rune's introduction was seen
         @Volatile private var one: Book? = null
         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
     }
