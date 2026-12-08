@@ -18,7 +18,7 @@ the app around it follows Glass for iOS, whose rules and arithmetic are ported i
 | Purchases | Play Billing, read on the device | No server |
 | The battery's weight on the balls | Dropped, as on iOS | The compass rules the glass |
 | The live wallpaper | Kept, off until the user sets it | Android's one thing iOS can't do |
-| The emergency songs | After 1.0 | Needs a push service; a decision for the author |
+| The emergency songs | After 1.0; the files wait in `siren/` | Needs a push service |
 
 ## Gates
 
@@ -41,7 +41,8 @@ finish, by hand. Nothing here has run on a real phone yet.
 7. **Sound.** N. Hell's twelve pieces, Listen (the songs or the microphone), the graph over the glass.
    *Done; the songs walked. The microphone not walked.*
 8. **Android's own.** The widget, the screensaver, a Quick Settings tile for Brightly, the live wallpaper, the looks
-   following the light, foldables. *Built and unit-tested; none walked. Brightly from settings walked.*
+   following the light, foldables. *Built and unit-tested. Brightly from settings and the wallpaper's preview walked;
+   the rest not.*
 9. **Play.** The listing, Data safety from the declaration, the content rating, test tracks. *Not started; it is
    the author's.* Nothing goes to any track without the author's word.
 
@@ -50,15 +51,18 @@ finish, by hand. Nothing here has run on a real phone yet.
 - Lines (the story gate), the Pilot's notes, the camera sky, the tuning panel for Beta builds.
 - The emergency songs and anything needing a push service.
 
+### Settled by the author, 2026-12-08
+
+- **The words** are approved as they stood (see `docs/words/README.md`). None names Apple or its products.
+- **Passes** stay unconsumed: a different pass stacks behind the one running; the same pass can be bought again
+  once it has run out.
+- **The apple** stays for 1.0. It may become a pear on Android later.
+- **Listen stays on** between opens. Nothing the microphone hears is stored.
+- **The emergency songs** may be public: they are in `siren/`, outside the app, for a later release.
+- **The live wallpaper** is in, as a quiet row at the end of settings. It is not what the app is for.
+
 ### Waiting on the author
 
-- **Every word.** Each feature's strings are in `docs/words/`, the iOS words where the screen is the same screen
-  and new ones marked as drafts. None is approved for Android yet.
-- **Buying the same timed pass twice.** Passes are one-time products left unconsumed, so Play itself restores them
-  on a new phone with no server. The cost: a pass can't be bought again while it still counts. Consuming them
-  would allow that and lose the restore.
-- **The apple.** Kept from iOS as it is. On Google's store another fruit, or none, may suit better.
-- **Listen stays on** between opens here; on iOS it starts off each time.
 - **The Play Console**: the app, the six products (`glass.hours6`, `glass.day`, `glass.week`, `glass.month`,
   `glass.year`, `glass.forever`) and their prices, an upload key.
 
