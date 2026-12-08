@@ -30,10 +30,17 @@ class FirewallTest {
         "com.rossgoodwin.glass.Book", "com.rossgoodwin.glass.R", "com.rossgoodwin.glass.ui.GlassCard",
     )
 
+    /** The code alone: comments and the insides of strings taken out, by hand (a pattern overflows on the long tables). */
     private fun code(text: String): String {
-        var s = Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL).replace(text, " ")
-        s = Regex("\"(\\\\.|[^\"\\\\])*\"").replace(s, "\"\"")
-        return s.lines().joinToString("\n") { it.substringBefore("//") }
+        val o = StringBuilder(); var i = 0; val n = text.length
+        while (i < n) {
+            val c = text[i]
+            if (c == '/' && i + 1 < n && text[i + 1] == '*') { val e = text.indexOf("*/", i + 2); i = if (e < 0) n else e + 2; o.append(' ') }
+            else if (c == '/' && i + 1 < n && text[i + 1] == '/') { val e = text.indexOf('\n', i); i = if (e < 0) n else e }
+            else if (c == '"') { i++; while (i < n && text[i] != '"') { if (text[i] == '\\') i++; i++ }; i++; o.append("\"\"") }
+            else { o.append(c); i++ }
+        }
+        return o.toString()
     }
 
     private fun files(): List<File> {
