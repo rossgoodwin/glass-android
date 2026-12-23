@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -105,7 +106,9 @@ class TransitAheadView(context: Context, val deck: TransitDeck) : View(context) 
 
     init {
         deck.rotation = { display?.rotation ?: 0 }
-        isClickable = true
+        // a picture, with nothing of its own to press: TalkBack passes over it to the controls that stand on it
+        // (a touch still reaches onTouchEvent, which takes every one)
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     /** Asks for the dust again when it is due (PictureDust.stale). */
@@ -194,9 +197,20 @@ fun TransitChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         lead?.invoke()
-        Text(text, color = if (prominent) Color.Black else TransitInk, fontFamily = FontFamily.Monospace, fontSize = 14.sp, maxLines = 1)
+        Text(text, color = if (prominent) Color.Black else TransitInk, fontFamily = FontFamily.Monospace, maxLines = 1,
+            // the line's height with the size: the theme's own is in sp and would go on growing
+            fontSize = transitChipSize(LocalDensity.current.fontScale).sp, lineHeight = (transitChipSize(LocalDensity.current.fontScale) * 1.4f).sp)
     }
 }
+
+/** The most a control's words over the view grow with the phone's text size. The controls stand at fixed places
+ *  round the display, a finger apart, so past this they would stand on each other; the display's own figures
+ *  don't grow at all. */
+const val TRANSIT_CHIP_GROWS = 1.3f
+
+/** A control's text size in sp for the phone's text scale: 14 as it looks at a scale of one, growing to
+ *  TRANSIT_CHIP_GROWS times that and no further. */
+fun transitChipSize(fontScale: Float): Float = if (fontScale <= 0f) 14f else 14f * min(fontScale, TRANSIT_CHIP_GROWS) / fontScale
 
 /** A quiet line in the display's color, with the ground's color behind it so it reads over a bright body. */
 @Composable
@@ -260,9 +274,12 @@ private fun TransitScreenOf(deck: TransitDeck, onClose: () -> Unit, modifier: Mo
         val tall = maxHeight > maxWidth
         AndroidView(factory = { TransitAheadView(it, deck) }, modifier = Modifier.fillMaxSize(),
             update = { v -> v.insets = floatArrayOf(left.value, top.value, right.value, bottom.value); v.running = front })
+        // the cut to white at a crash, edge to edge, under the controls and the cards
+        TransitFlash(deck, calm, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().padding(start = left, top = top, end = right, bottom = bottom)) {
             if (deck.hand) TransitThrottle(deck, this@BoxWithConstraints.maxHeight * 0.36f,
-                Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).offset(y = if (tall) 150.dp else 0.dp))
+                // on its side it stands at the foot, clear of the height's figure on the horizon's line
+                if (tall) Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).offset(y = 150.dp) else Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 8.dp))
             // the way out, below the heading tape
             TransitChip(stringResource(R.string.transit_done), onClick = onClose,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 56.dp).testTag("transit.done"),

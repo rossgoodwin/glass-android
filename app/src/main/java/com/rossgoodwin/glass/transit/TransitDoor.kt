@@ -145,7 +145,8 @@ object TransitDoorTimes {
  */
 @Composable
 fun TransitDoorButton(door: Rune, ends: RuneEnds, weight: Double, calm: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier,
-                      color: Color = LocalContentColor.current.copy(alpha = 0.9f)) {
+                      // the glass's own ink: outside a card nothing sets the content color, and its default is black
+                      color: Color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.9f)) {
     var shown by remember { mutableStateOf<Rune?>(null) }
     var move by remember { mutableStateOf<RuneMorph?>(null) }
     var t by remember { mutableDoubleStateOf(1.0) }

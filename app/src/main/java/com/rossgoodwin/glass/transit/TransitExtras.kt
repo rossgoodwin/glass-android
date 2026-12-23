@@ -61,10 +61,8 @@ import java.util.Date
 fun BoxScope.TransitExtras(deck: TransitDeck, calm: Boolean, tall: Boolean) {
     val context = LocalContext.current
     var planning by remember { mutableStateOf(false) }
-    val flash = remember { Animatable(0f) }
     val words = remember { TransitWords.wreck(context) }
 
-    Box(Modifier.matchParentSize().background(Color.White.copy(alpha = flash.value)).clearAndSetSemantics {})
     if (!deck.over) TransitChip(stringResource(R.string.transit_plan), onClick = { planning = true },
         // below the heading tape, across from the way out
         modifier = Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 56.dp).testTag("transit.plan"))
@@ -88,13 +86,6 @@ fun BoxScope.TransitExtras(deck: TransitDeck, calm: Boolean, tall: Boolean) {
             modifier = Modifier.align(Alignment.Center).widthIn(max = 460.dp).padding(start = 20.dp, end = 20.dp, bottom = 12.dp, top = if (tall) 104.dp else 12.dp))
     }
 
-    // the cut at the moment of impact: a white that fades, unless the phone asks for no animation
-    LaunchedEffect(deck.over) {
-        if (!deck.over || deck.away || calm) return@LaunchedEffect
-        flash.snapTo(0.9f)
-        delay(60)
-        flash.animateTo(0f, tween(600))
-    }
     LaunchedEffect(arrived) {
         if (arrived == null) return@LaunchedEffect
         delay(7000)
@@ -103,6 +94,20 @@ fun BoxScope.TransitExtras(deck: TransitDeck, calm: Boolean, tall: Boolean) {
     // the stick rests while the plan is up
     DisposableEffect(planning) { deck.cover("plan", planning); onDispose { deck.cover("plan", false) } }
     if (planning) TransitPlanSheet(deck, onDone = { planning = false })
+}
+
+/** The cut at the moment of impact: a white over the whole screen, the phone's own edges included, that fades;
+ *  nothing where the phone asks for no animation, or where the flight was over before the screen came up. */
+@Composable
+fun TransitFlash(deck: TransitDeck, calm: Boolean, modifier: Modifier = Modifier) {
+    val flash = remember { Animatable(0f) }
+    Box(modifier.background(Color.White.copy(alpha = flash.value)).clearAndSetSemantics {})
+    LaunchedEffect(deck.over) {
+        if (!deck.over || deck.away || calm) return@LaunchedEffect
+        flash.snapTo(0.9f)
+        delay(60)
+        flash.animateTo(0f, tween(600))
+    }
 }
 
 /** A moment as the phone writes dates, in the phone's own time zone, in the recorder's sentence. */
