@@ -21,14 +21,16 @@ class GoatTests {
         assertEquals(GoatTier.compass, GoatTier.entries.first())
         assertEquals(GoatTier.universe, GoatTier.entries.last())
         assertEquals(setOf(SkyLayer.card), GoatTier.compass.shows)
-        assertEquals(SkyLayer.entries.toSet(), GoatTier.universe.shows)
+        assertEquals(SkyLayer.entries.toSet() - SkyLayer.zodiac, GoatTier.universe.shows, "everything but the zodiac, which goes by its own switch")
         for ((a, b) in GoatTier.entries.zipWithNext()) {
             assertTrue(b.shows.containsAll(a.shows) && b.shows.size > a.shows.size, "$b shows everything $a does, and more")
         }
     }
 
     @Test fun everyLayerBelongsToExactlyOneTier() {
-        for (l in SkyLayer.entries) assertEquals(1, GoatTier.entries.count { l in it.adds }, "$l")
+        for (l in SkyLayer.entries) if (l != SkyLayer.zodiac) assertEquals(1, GoatTier.entries.count { l in it.adds }, "$l")
+        // the zodiac belongs to no tier: its own switch decides it at every one (AstrologyTest)
+        assertFalse(SkyLayer.zodiac in GoatTier.universe.shows)
     }
 
     @Test fun theSolarSystemIsWhereThePlanetsArrive() {
@@ -36,7 +38,6 @@ class GoatTests {
         val sm = GoatTier.sunAndMoon.bodies(names)
         assertEquals(listOf("Sun", "Moon"), names.filterIndexed { i, _ -> sm[i] })
         assertEquals(List(names.size) { true }, GoatTier.solarSystem.bodies(names))
-        assertTrue(SkyLayer.zodiac in GoatTier.solarSystem.shows)
         assertFalse(SkyLayer.milkyWay in GoatTier.solarSystem.shows)
     }
 

@@ -22,7 +22,8 @@ package com.rossgoodwin.glass.core.goat
  */
 
 /** What the glass can draw on its sphere, as far as the test sizes it. The instrument ring, the rune that stands for
- *  the user and the clock stand outside the sky and show at every tier. */
+ *  the user and the clock stand outside the sky and show at every tier. The zodiac is a layer no tier adds: its own
+ *  switch and a birth date decide it at every tier, the compass included (core's Astrology.shows). */
 enum class SkyLayer {
     card, sun, moon, planets, zodiac,
     milkyWay, galacticPlane, galacticCenter, solarApex,
@@ -35,7 +36,7 @@ enum class SkyLayer {
 enum class GoatTier {
     compass,        // the card: the heading and the horizon, nothing in the sky
     sunAndMoon,     // the Sun and the Moon
-    solarSystem,    // the planets, Pluto, the zodiac's ring
+    solarSystem,    // the planets, Pluto (the zodiac's ring goes by its own switch at every tier: Astrology)
     galaxy,         // the Milky Way's band, the galactic plane and its spokes, Sagittarius A*, the solar apex
     localGroup,     // the nearest galaxies, their black holes, the dwarf satellites' swarm
     universe;       // the intergalactic structures, the supergalactic plane, the CMB dipole
@@ -50,7 +51,7 @@ enum class GoatTier {
     val adds: Set<SkyLayer> get() = when (this) {
         compass -> setOf(SkyLayer.card)
         sunAndMoon -> setOf(SkyLayer.sun, SkyLayer.moon)
-        solarSystem -> setOf(SkyLayer.planets, SkyLayer.zodiac)
+        solarSystem -> setOf(SkyLayer.planets)
         galaxy -> setOf(SkyLayer.milkyWay, SkyLayer.galacticPlane, SkyLayer.galacticCenter, SkyLayer.solarApex)
         localGroup -> setOf(SkyLayer.nearestGalaxies, SkyLayer.swarm)
         universe -> setOf(SkyLayer.intergalactic, SkyLayer.supergalacticPlane, SkyLayer.cmbDipole)
