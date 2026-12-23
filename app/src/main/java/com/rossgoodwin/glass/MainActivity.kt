@@ -34,6 +34,10 @@ import com.rossgoodwin.glass.apple.AppleBook
 import com.rossgoodwin.glass.astrology.AstrologyFlags
 import com.rossgoodwin.glass.astrology.AstrologySheet
 import com.rossgoodwin.glass.apple.AppleIntroScreen
+import com.rossgoodwin.glass.camera.CameraButton
+import com.rossgoodwin.glass.camera.CameraCardHost
+import com.rossgoodwin.glass.camera.CameraSky
+import com.rossgoodwin.glass.feel.Knock
 import com.rossgoodwin.glass.core.apple.AppleIntro
 import com.rossgoodwin.glass.core.declaration.Found
 import com.rossgoodwin.glass.core.fares.FareGate
@@ -98,6 +102,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var fold: FoldWatcher
     private lateinit var listen: Listen
     private lateinit var runes: RuneKeys
+    private lateinit var camera: CameraSky
     private var keys by mutableStateOf(false)               // the rune keyboard is open
     private var ledger by mutableStateOf(false)
     private var settings by mutableStateOf(false)
@@ -124,7 +129,8 @@ class MainActivity : ComponentActivity() {
         look = Look(book); fold = FoldWatcher(this); listen = Listen.of(this); runes = RuneKeys.of(this)
         look.calm = glass.scene.glass.calm; fold.calm = glass.scene.glass.calm
         look.onRedraw = { inks(); glass.frames(); glass.invalidate() }
-        glass.moving = { look.moving }
+        camera = CameraSky(this, glass.scene, { glass.frames() }, { window.decorView.announceForAccessibility(it) })
+        glass.moving = { look.moving || camera.moving() }
         fold.onTent = { look.turn() }
         fold.onChange = { glass.invalidate() }
         glass.scene.extra = listen.visualizer; inks()
@@ -132,7 +138,7 @@ class MainActivity : ComponentActivity() {
         runes.onChanged = { glass.read() }
         glass.onRune = { if (!runes.met) wanting = wanting + Layer.RUNE_CARD else keys = true }
         if (risk) boardStore()
-        setContent { GlassTheme(look.brightly) { Flow() } }
+        setContent { GlassTheme(look.brightly && !camera.on) { Flow() } }
     }
 
     /** Nothing reaches Play before "I understand". */
@@ -194,6 +200,10 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp)
                         .zIndex(Layers.z(Layer.CORNERS)).alpha(if (up) 1f else 0.35f).semantics { contentDescription = word },
                 ) { Text("⚙", fontSize = 20.sp) }
+                // the camera's corner, above the gear
+                CameraButton(camera, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 76.dp)
+                    .zIndex(Layers.z(Layer.CORNERS)).alpha(if (up || camera.on) 1f else 0.35f))
+                CameraCardHost(camera, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.CAMERA_CARD)))
 
                 when (Layers.card(wanting)) {
                     Layer.PLACE_CARD -> PlaceCard(
@@ -252,9 +262,9 @@ class MainActivity : ComponentActivity() {
     private fun glassOn() {
         glass.scene.tier = (sky ?: Goat.sky(GoatBook.record(book))).ordinal
         glass.scene.labels.placed = false
-        glass.apple = AppleBook.opened(book)
+        glass.apple = Knock.opened(this)
         glass.read()
-        if (resumed) { glass.resume(); listen.shown(true); startHub(); fixPlace(); cards() }
+        if (resumed) { glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
     }
     private fun startHub() {
         hub.start { r -> glass.readings(r); Still.readings(this, r); lines = InstrumentWords.lines(this, hub.latest) }
@@ -276,9 +286,9 @@ class MainActivity : ComponentActivity() {
         super.onResume(); resumed = true
         if (risk) { store.resume(); boarding.sync(store.access) }
         look.start(); inks()
-        if (risk && sky != null && (!intro || under)) { glass.resume(); listen.shown(true); startHub(); fixPlace(); cards() }
+        if (risk && sky != null && (!intro || under)) { glass.apple = Knock.opened(this); glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
     }
-    override fun onPause() { resumed = false; listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
+    override fun onPause() { resumed = false; camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
     override fun onStop() { AppleIntro.thisOpen = false; super.onStop() }
     override fun onDestroy() { store.end(); super.onDestroy() }
 }

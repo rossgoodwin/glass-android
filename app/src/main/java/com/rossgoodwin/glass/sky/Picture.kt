@@ -500,7 +500,7 @@ object Picture {
         }
         c.saveLayerAlpha(0f, 0f, w.toFloat(), h.toFloat(), (a * 255).toInt())
         c.drawColor(GLASS_BG)
-        if (L.on) sc.picture?.paint(c, w, h, !L.rear, Camera.PAINT)
+        if (L.showing) sc.picture?.paint(c, w, h, !L.rear, Camera.PAINT)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), sheen)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), vignette)
         c.restore()

@@ -104,7 +104,7 @@ object Declaration {
         DeclarationRow("risk", Kind.KEPT, listOf("risk")),
         DeclarationRow("sky", Kind.KEPT, listOf("sky")),
         DeclarationRow("place", Kind.KEPT, listOf("place", "place.asked")),
-        DeclarationRow("apple", Kind.KEPT, listOf("first"), cover = Cover.CORE),
+        DeclarationRow("apple", Kind.KEPT, listOf("first", "apple.felt"), cover = Cover.CORE),
         DeclarationRow("runeSeed", Kind.KEPT, listOf("rune.seed", "rune.met"), cover = Cover.RUNE),
         DeclarationRow("runes", Kind.KEPT, listOf("glass.runes"), cover = Cover.RUNE),
         DeclarationRow("mode", Kind.KEPT, listOf("mode")),
@@ -112,6 +112,7 @@ object Declaration {
         DeclarationRow("listen", Kind.KEPT, listOf("listen")),
         DeclarationRow("live", Kind.KEPT, listOf("live.gone", "live.card")),
         DeclarationRow("astrology", Kind.KEPT, listOf("glass.astrology")),
+        DeclarationRow("cameraAsked", Kind.KEPT, listOf("camera.asked")),
         // read on the phone, kept nowhere
         DeclarationRow("motion", Kind.READ),
         DeclarationRow("hinge", Kind.READ),

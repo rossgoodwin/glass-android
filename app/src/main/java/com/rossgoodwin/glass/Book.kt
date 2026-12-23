@@ -27,6 +27,8 @@ class Book(c: Context) {
         const val LISTEN = "listen"             // Listen on or off, its card seen, the songs or the microphone
         const val RUNE_MET = "rune.met"         // that the rune's introduction was seen
         const val ASTROLOGY = "glass.astrology" // the zodiac's switch, the birth date (given or picked), how it is read and drawn
+        const val CAMERA_ASKED = "camera.asked" // that the Camera card brought Android's prompt once
+        const val APPLE_FELT = "apple.felt"     // the bites the phone has knocked for
         @Volatile private var one: Book? = null
         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
     }

@@ -288,13 +288,18 @@ private fun KeyCap(down: Boolean, pops: Int, calm: Boolean, function: Boolean, m
     ) { face() }
 }
 
-/** The keys' feel in the hand: the system's own keyboard haptics, which follow the user's touch-feedback setting. */
+/**
+ * The keys' feel in the hand: core's figures through the app's one player (feel/Haptics) where the phone reports what
+ * they need; elsewhere the system's own keyboard haptics. Both follow the user's touch-feedback setting.
+ */
 internal object KeyFeel {
-    fun down(v: View) { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
-    fun slide(v: View) { v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
-    fun keep(v: View) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE) }
-    fun delete(v: View) { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_RELEASE) }
-    fun other(v: View) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE) }
+    private fun feel(v: View): com.rossgoodwin.glass.feel.KeyFeel? =
+        if (com.rossgoodwin.glass.feel.Haptics.of(v.context).reported) com.rossgoodwin.glass.feel.KeyFeel(v.context) else null
+    fun down(v: View) { feel(v)?.down() ?: v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
+    fun slide(v: View) { feel(v)?.slide() ?: v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+    fun keep(v: View) { feel(v)?.keep() ?: v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE) }
+    fun delete(v: View) { feel(v)?.delete() ?: v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_RELEASE) }
+    fun other(v: View) { feel(v)?.other() ?: v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE) }
 }
 
 /** Whether the system's animations are off (as the glass reads it): nothing springs, and the keys never dance. */

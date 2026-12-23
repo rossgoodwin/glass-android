@@ -73,6 +73,7 @@ class FoldWatcher(private val activity: ComponentActivity, private val clock: ()
     private var shape = FoldShape(0.0, 0.0)
     private val ease = CreaseEase()
     private val unfold = Unfold()
+    private val hinge = com.rossgoodwin.glass.feel.HingePlayer(activity)
     private val tent = Tent()
     private var grav: DoubleArray? = null
     private var moving: Double? = null
@@ -110,6 +111,7 @@ class FoldWatcher(private val activity: ComponentActivity, private val clock: ()
         val c = FoldLayout.crease(f)
         ease.update(c, f.w, f.h, now)
         unfold.shape(f, now)
+        hinge.posture(f.posture)
         val d = f.division
         val s = State(f.posture, d?.let { rect(it.box) }, c != null, d?.across == true)
         val turned = s != state
@@ -222,7 +224,7 @@ class FoldWatcher(private val activity: ComponentActivity, private val clock: ()
     fun busy(now: Long = clock()): Boolean = !calm && (ease.moving(now) || unfold.widening)
 
     private var framing = false
-    private val tick = Runnable { framing = false; if (unfold.widening) unfold.progress(clock(), calm); onChange?.invoke(); frames() }
+    private val tick = Runnable { framing = false; if (unfold.widening) unfold.progress(clock(), calm); hinge.frame(unfold.widening, unfold.drawn); onChange?.invoke(); frames() }
     private fun frames() { if (!framing && busy()) { framing = true; main.postDelayed(tick, FRAME_MS) } }
 
     private fun rect(b: DoubleArray) = Rect(b[0].roundToInt(), b[1].roundToInt(), b[2].roundToInt(), b[3].roundToInt())
