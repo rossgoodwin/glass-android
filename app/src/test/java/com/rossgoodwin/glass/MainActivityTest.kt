@@ -117,6 +117,20 @@ class MainActivityTest {
         assertFalse("nothing of the glass's chrome yet", "settings.button" in tags(a))
     }
 
+    /** The clock's and the battery's icons follow Glass's look, whatever the phone's own theme: dark on Brightly's paper, light on Darkly. */
+    private fun iconsFollowTheLook() {
+        past()
+        val a = open()
+        fun dark() = androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView).let { it.isAppearanceLightStatusBars to it.isAppearanceLightNavigationBars }
+        assertEquals("light on Darkly", false to false, dark())
+        com.rossgoodwin.glass.look.Look.write(book, com.rossgoodwin.glass.core.look.Mode.BRIGHTLY); settle()
+        assertEquals("dark on Brightly", true to true, dark())
+        com.rossgoodwin.glass.look.Look.write(book, com.rossgoodwin.glass.core.look.Mode.DARKLY); settle()
+        assertEquals("and light again", false to false, dark())
+    }
+    @Test @Config(qualifiers = "+night") fun theBarsIconsFollowTheLookOnADarkPhone() = iconsFollowTheLook()
+    @Test @Config(qualifiers = "+notnight") fun theBarsIconsFollowTheLookOnALightPhone() = iconsFollowTheLook()
+
     @Test fun pastTheFirstOpenItIsTheGlass() {
         past()
         val a = open()
