@@ -6,7 +6,7 @@ From Glass for iOS at `85dac712d572c8e95d3f6cefbcfaf8a5315c29e8`.
 |---|---|---|
 | `core/.../listen/Hear.kt`, `Hear` | `Hear.swift` | Figure for figure: the bands' edges, ceilings (the microphone's and the songs'), falls, spans, the knee, the gate, sensitivity; the radix-2 transform under a Hann window. Held by `HearTwinTest`. |
 | `core/.../listen/Hear.kt`, `Slices` | `Ear.swift`, `feed` and `slice` | The last 1,024 samples, twenty slices a second. The plain transform is used on the phone too (iOS runs a system one and holds the two together in a test). |
-| `core/.../listen/Hyper.kt` | `Hyper.swift`, and the older Kotlin glass's hypercube | The graph and the pen, every figure kept. The tuning panel's figures are constants here at the iOS defaults. |
+| `core/.../listen/Hyper.kt` | `Hyper.swift`, and the older Kotlin glass's hypercube | The graph and the pen, every figure kept. The tuning panel's figures read `core`'s `Tuning` (see `tuning-beta.md`). |
 | `core/.../listen/ListenRules.kt` | `Listen.swift`, `ListenControl` | Rewritten as rules with no platform in them. Differs: the choice is kept (see `docs/words/listen.md`). |
 | `core/.../listen/Songs.kt`, `app/.../listen/Songs.kt` | `Songs.swift` | The order, a random start, round again; the samples the player decodes go to the same ear. Android's decoder and track in place of iOS's engine. |
 | `app/.../listen/Ear.kt` | `Ear.swift` | The microphone through `AudioRecord`, unprocessed where the phone has it. Never the phone's own output. |

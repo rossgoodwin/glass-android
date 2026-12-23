@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.os.PowerManager
 import org.robolectric.RuntimeEnvironment
 import com.rossgoodwin.glass.Book
+import com.rossgoodwin.glass.core.listen.ListenPower
 import com.rossgoodwin.glass.core.listen.ListenRules
 import com.rossgoodwin.glass.core.listen.Songs
 import com.rossgoodwin.glass.core.listen.Sound
@@ -82,6 +83,34 @@ class ListenTest {
             l.press(); assertFalse(l.on); assertFalse(l.paused)
         } else assertTrue("the microphone wouldn't open: off, with a line", l.note)
         l.shown(false); assertFalse(l.ear.playing())
+    }
+
+    /** Chosen while Battery Saver is on: Listen stays off, nothing is kept, and the line says why for the hold. */
+    @Test fun aChoiceInBatterySaverIsHeldBackAndTheNoticeSaysWhy() {
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        val book = Book(app)
+        book.put(Listen.KEY, org.json.JSONObject().put("on", false).put("seen", true).put("songs", true))
+        val l = Listen(app, book); var t = 100.0; l.clock = { t }
+        try {
+            l.shown(true)
+            assertFalse(l.notice)
+            power.setIsPowerSaveMode(true); l.saverChanged()
+            assertFalse("Listen off and nothing chosen: nothing to say", l.notice)
+            l.press(ListenRules.Source.SONGS)
+            assertTrue(l.held); assertTrue(l.notice); assertFalse("it doesn't start", l.on); assertFalse(l.paused); assertFalse(l.card); assertFalse(l.listening)
+            assertFalse("and nothing is kept by it", book.json(Listen.KEY)!!.getBoolean("on"))
+            t = 100 + ListenPower.HOLD - 0.5; l.expire(); assertTrue("still within the hold", l.notice)
+            l.press(ListenRules.Source.ROOM); assertTrue("the microphone too, before any card or prompt", l.held && !l.card)
+            t = 100 + ListenPower.HOLD + 0.5; l.expire(); assertTrue("chosen again: held afresh", l.notice)
+            t += ListenPower.HOLD; l.expire(); assertFalse("the hold over", l.notice)
+            // Battery Saver off during the hold: the line goes, since it would no longer be true, and the next choice goes on
+            l.press(ListenRules.Source.SONGS); assertTrue(l.notice)
+            power.setIsPowerSaveMode(false); l.saverChanged()
+            assertFalse(l.notice); assertFalse(l.on)
+            // the glass leaving the screen takes it too
+            power.setIsPowerSaveMode(true); l.saverChanged(); l.press(ListenRules.Source.SONGS); assertTrue(l.notice)
+            l.shown(false); assertFalse(l.notice)
+        } finally { power.setIsPowerSaveMode(false); l.shown(false) }
     }
 
     @Test fun theEarTakesASongOnlyWhileTheMicrophoneIsShutAndKeepsNothingAfter() {

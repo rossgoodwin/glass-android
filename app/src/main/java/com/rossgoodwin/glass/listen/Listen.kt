@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.rossgoodwin.glass.Book
+import com.rossgoodwin.glass.core.listen.ListenPower
 import com.rossgoodwin.glass.core.listen.ListenRules
 import org.json.JSONObject
 
@@ -25,7 +26,8 @@ import org.json.JSONObject
  * Saver is off (core's ListenRules decides; this file only does what it says). It is let go at once when the glass
  * leaves the screen (shown(false), from the activity's pause). The songs play under the same rules and never open the
  * microphone. Battery Saver pauses either, with a line on the glass saying so, and it picks up when Battery Saver
- * ends. Nothing heard is written anywhere or sent anywhere.
+ * ends. Chosen while Battery Saver is on, it stays off and the same line says why for a few seconds (core's
+ * ListenPower). Nothing heard is written anywhere or sent anywhere.
  *
  * What is kept, in the Book under `listen`: whether Listen is on, which of the two it draws to, and that the card was
  * seen. forget() deletes it.
@@ -57,6 +59,11 @@ class Listen(c: Context, private val book: Book = Book.of(c)) {
     var state by mutableStateOf(ListenRules.State.OFF); private set
     /** On, and held back by Battery Saver: the line shows and the microphone is let go. */
     var paused by mutableStateOf(false); private set
+    /** Chosen while Battery Saver is on: Listen stays off and the line shows for ListenPower.HOLD seconds. */
+    var held by mutableStateOf(false); private set
+    /** The line ("Battery Saver on", "Listen paused") shows: paused, or a choice held back. The host shows
+     *  ListenPaused while this is true. */
+    val notice: Boolean get() = paused || held
     /** "No sound came through this time.", for a few seconds. */
     var note by mutableStateOf(false); private set
     /** Listen is on (its switch lit), paused or not. */
@@ -92,9 +99,14 @@ class Listen(c: Context, private val book: Book = Book.of(c)) {
     // ---------------------------------------------------------------- the glass on screen, or not
     private var watching = false
     private val saverChanged = object : BroadcastReceiver() {
-        override fun onReceive(c: Context?, i: Intent?) { rules.saver(saving()); sync() }
+        override fun onReceive(c: Context?, i: Intent?) { saverChanged() }
     }
     private fun saving(): Boolean = try { power?.isPowerSaveMode == true } catch (e: RuntimeException) { false }
+    /** Battery Saver came on or went off, as Android tells it (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED). */
+    internal fun saverChanged() {
+        val low = saving()
+        rules.saver(low); if (!low) unhold(); sync()
+    }
 
     /** The glass came onto the screen (the activity's resume) or left it (its pause): off the screen the microphone
      *  is let go before this returns. */
@@ -109,12 +121,17 @@ class Listen(c: Context, private val book: Book = Book.of(c)) {
             } catch (e: RuntimeException) { /* no word of Battery Saver: it is read again at each resume */ }
         }
         visualizer.shown(now)
+        if (!now) unhold()
         rules.shown(now, ear.granted(), saving()); sync()
     }
 
     // ---------------------------------------------------------------- the row and the card
     /** The Listen row with a source chosen: off if on; else on, or the card first. */
-    fun press(s: ListenRules.Source = rules.source) { rules.press(s, ear.granted()); sync() }
+    fun press(s: ListenRules.Source = rules.source) {
+        // a choice while Battery Saver is on: held back, with the line saying why (a press while on still turns it off)
+        if (rules.state == ListenRules.State.OFF && ListenPower.choose(saving()) == ListenPower.Choice.HELD) { hold(); return }
+        rules.press(s, ear.granted()); sync()
+    }
 
     /** The card's Continue. True if Android's microphone prompt has to be put up next (then tell answered()). */
     fun proceed(): Boolean { val ask = rules.proceed(ear.granted()); sync(); return ask }
@@ -126,7 +143,25 @@ class Listen(c: Context, private val book: Book = Book.of(c)) {
     fun dismiss() { rules.dismiss(); sync() }
 
     /** The declaration's delete: Listen off, the card unseen, the record gone. */
-    fun forget() { rules.forget(); sync(); book.delete(KEY) }
+    fun forget() { rules.forget(); unhold(); sync(); book.delete(KEY) }
+
+    // ---------------------------------------------------------------- a choice held back by Battery Saver
+    private var heldAt: Double? = null
+    /** The clock the hold runs on, in seconds; a test may set it. */
+    internal var clock: () -> Double = { android.os.SystemClock.uptimeMillis() / 1000.0 }
+    private val expire = Runnable { expire() }
+
+    /** The line at once, for ListenPower.HOLD seconds from this choice; chosen again, held afresh. */
+    private fun hold() {
+        heldAt = clock(); held = true
+        main.removeCallbacks(expire); main.postDelayed(expire, (ListenPower.HOLD * 1000).toLong())
+        onChange?.invoke()
+    }
+
+    /** The hold over, by ListenPower's reckoning. */
+    internal fun expire() { if (!ListenPower.notice(false, saving(), heldAt, clock())) { unhold(); onChange?.invoke() } }
+
+    private fun unhold() { heldAt = null; held = false; main.removeCallbacks(expire) }
 
     // ---------------------------------------------------------------- doing what the rules say
     private var keptOn = rules.on; private var keptSeen = rules.seen; private var keptSource = rules.source

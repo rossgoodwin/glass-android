@@ -28,6 +28,7 @@ class FirewallTest {
     private val mayImport = setOf(
         "com.rossgoodwin.glass.sky.Stage", "com.rossgoodwin.glass.sky.Extra",          // the door, and what it is a door for
         "com.rossgoodwin.glass.Book", "com.rossgoodwin.glass.R", "com.rossgoodwin.glass.ui.GlassCard",
+        "com.rossgoodwin.glass.core.tuning.Tuning",                                    // the Beta's figures: plain numbers by key
     )
 
     /** The code alone: comments and the insides of strings taken out, by hand (a pattern overflows on the long tables). */

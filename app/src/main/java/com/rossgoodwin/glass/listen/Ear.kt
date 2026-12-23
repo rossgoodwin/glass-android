@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.rossgoodwin.glass.core.listen.Slices
 import com.rossgoodwin.glass.core.listen.Sound
+import com.rossgoodwin.glass.core.tuning.Tuning
 import kotlin.math.max
 
 /*
@@ -54,8 +55,8 @@ class Ear(c: Context) : Sound {
     @Volatile private var song = false
     @Volatile private var gotAt = 0L
     private val out = FloatArray(4)
-    /** Sensitivity, 0 to 1, taken at the next start(). */
-    @JvmField var sens = 0.5
+    /** Sensitivity, 0 to 1, taken at the next start(): 0.5 (the tuning panel's). */
+    val sens: Double get() = Tuning.now["listen.sensitivity"]
     /** Told on the main thread when it stops on its own: the microphone gave an error or nothing at all. */
     @JvmField var onFailed: (() -> Unit)? = null
 

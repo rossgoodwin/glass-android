@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.core.listen
 
+import com.rossgoodwin.glass.core.tuning.Tuning
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.ceil
@@ -107,13 +108,15 @@ class Hyper(private val ear: Sound) {
         const val RATE = 1.5          // edges a second at full pace factor 1
         const val KICK = 0.18         // a beat jumps the pen this share of an edge (going back; drawing out, a surge)
         const val HOLD_MIN = 1.0      // the whole cube stands at least this long, seconds
-        const val HOLD_MAX = 8.0      // and at most this, while the music keeps changing now and then
+        /** And at most this, while the music keeps changing now and then: 8 (the tuning panel's). */
+        val HOLD_MAX: Double get() = Tuning.now["listen.holdMax"]
         const val HOLD_LOW = 4.0      // the most comes down a second a time, to this, while hold after hold runs to it
         const val SURGE = 2.5         // a strong change: the spectrum moving this many times faster than it has lately
         const val F_MIN = 0.3         // and at least this fast, the four bands' rises a second added up
         const val T_FF = 0.08         // the spectrum's movement now is taken over this long, seconds
         const val T_FS = 4.0          // and lately over this long
-        const val BACK = 8.0          // the way back, as a multiple of the pace it drew at
+        /** The way back, as a multiple of the pace it drew at: 8 (the tuning panel's). */
+        val BACK: Double get() = Tuning.now["listen.back"]
         const val FRAME = 15_000_000L // ns between frames while it draws or stands: sixty a second on a 60 or 120 Hz screen
         const val CALM = 100_000_000L // and under "Remove animations", where nothing moves
         const val IN_S = 1.5; const val OUT_S = 3.0
@@ -122,7 +125,9 @@ class Hyper(private val ear: Sound) {
         const val PUSH = 0.012        // a push's reach on the inner ring, per m/s²
         const val STEP = 7            // the next starting corner
         const val TRACE = 0.14        // the rune's swell on a beat
-        const val GO = 1.65           // the pace, the drift and the rune's pen go by the four bands' mean times this (to 1 at most)
+        /** The pace, the drift and the rune's pen go by the four bands' mean times this (to 1 at most): 1.65 (the
+         *  tuning panel's). */
+        val GO: Double get() = Tuning.now["listen.pace"]
         const val W1 = 30.0           // the acceleration follows its aim at this rate, a second
         const val W2 = 8.0            // the speed's spring back to its aim, a second
         const val K_A = 1.2           // acceleration for the low band's rate of change
@@ -182,10 +187,11 @@ class Hyper(private val ear: Sound) {
     fun every(): Long = if (still) CALM else if (phase == 2) 0L else FRAME
 
     /** The rune's dance as of the last step: the share of its lines traced again (under 0 for none), its swell, and
-     *  its line's weight as a multiple of its own. */
-    fun runeTrace(): Double = if (a > 0.0) trace else -1.0
-    fun runeSwell(): Double = if (a > 0.0) 1 + TRACE * kick * a else 1.0
-    fun runeHeavy(): Double = 1 + (HEAVY - 1) * a
+     *  its line's weight as a multiple of its own. With the tuning panel's rune dance off, the rune rests. */
+    private fun dances(): Boolean = a > 0.0 && Tuning.now["listen.dance"] == 1.0
+    fun runeTrace(): Double = if (dances()) trace else -1.0
+    fun runeSwell(): Double = if (dances()) 1 + TRACE * kick * a else 1.0
+    fun runeHeavy(): Double = if (dances()) 1 + (HEAVY - 1) * a else 1.0
 
     /** The phone's own movement: the rate about the screen's axis (radians a second), and linear acceleration toward
      *  or away from the user (m/s²). Read only while it draws. */
@@ -321,7 +327,7 @@ class Hyper(private val ear: Sound) {
         val cs = if (m > 1e-6) cos(th) else 1.0
         val q = if (m > 1e-6) (1 - cs) / (m * m) else 0.0
         val p0 = 1 - q * x * x; val p1 = -q * x * y; val p2 = 1 - q * y * y   // the lean alone
-        val phi = heading * PI / 180 + spin
+        val phi = (if (Tuning.now["listen.heading"] == 1.0) heading * PI / 180 else 0.0) + spin
         val cp = cos(phi); val sp = sin(phi)
         val rin = RING * (1 + SWELL * lv[0] + push)
         val zed = ZED * (1 + LIFT * lv[1])

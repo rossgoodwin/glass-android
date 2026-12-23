@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The tuning panel's own words: in the Debug and Beta builds only (this folder is not in Release). The switches'
+     labels and hints are core's Tuning.knobs, in English, as on iOS. -->
+<resources>
+    <string name="tuning_title">Tuning</string>
+    <string name="tuning_title_changed">Tuning · %1$d changed</string>
+    <string name="tuning_done">Done</string>
+    <string name="tuning_default">Default</string>
+    <string name="tuning_send">Send settings</string>
+    <string name="tuning_paste">Paste settings</string>
+    <string name="tuning_paste_none">The clipboard holds no Glass tuning file.</string>
+    <string name="tuning_pasted">Pasted: %1$d changed.</string>
+    <string name="tuning_footer">%1$d changed from the build\'s defaults. Beta only; the production build has none of this.</string>
+    <string name="tuning_reset">Reset all to the build\'s defaults</string>
+</resources>
