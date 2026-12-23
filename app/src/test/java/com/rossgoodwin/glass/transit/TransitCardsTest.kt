@@ -16,6 +16,7 @@ import com.rossgoodwin.glass.core.runes.RuneEnds
 import com.rossgoodwin.glass.core.transit.Posting
 import com.rossgoodwin.glass.ui.GlassTheme
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -75,5 +76,18 @@ class TransitCardsTest {
         assertFalse("the certificate's card stood over the notices' card", "transit.certificate" in tags())
         notices.answered(); settle()
         assertTrue("the certificate's card never came", "transit.certificate" in tags())
+    }
+
+    /** Seen on the emulator at the largest text size: the controls over the view grew until Plan stood on
+     *  Certificate and Done on Radio. Their words now stop growing at 1.3 times. */
+    @Test fun aControlsWordsStopGrowingBeforeTheControlsMeet() {
+        fun shown(scale: Float) = transitChipSize(scale) * scale   // the size on screen, in dp
+        assertEquals(14f, shown(1f), 1e-4f)
+        assertEquals(14f * 0.85f, shown(0.85f), 1e-4f)
+        assertEquals(14f * 1.3f, shown(1.3f), 1e-4f)
+        assertEquals(14f * 1.3f, shown(2f), 1e-4f)
+        // a line of this size and the control's own 10 dp above and below stay inside its 48 dp, so the controls
+        // keep their 52 dp from top to top
+        assertTrue(shown(2f) * 1.4f + 20f <= 48f)
     }
 }

@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -194,9 +195,20 @@ fun TransitChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         lead?.invoke()
-        Text(text, color = if (prominent) Color.Black else TransitInk, fontFamily = FontFamily.Monospace, fontSize = 14.sp, maxLines = 1)
+        Text(text, color = if (prominent) Color.Black else TransitInk, fontFamily = FontFamily.Monospace, maxLines = 1,
+            // the line's height with the size: the theme's own is in sp and would go on growing
+            fontSize = transitChipSize(LocalDensity.current.fontScale).sp, lineHeight = (transitChipSize(LocalDensity.current.fontScale) * 1.4f).sp)
     }
 }
+
+/** The most a control's words over the view grow with the phone's text size. The controls stand at fixed places
+ *  round the display, a finger apart, so past this they would stand on each other; the display's own figures
+ *  don't grow at all. */
+const val TRANSIT_CHIP_GROWS = 1.3f
+
+/** A control's text size in sp for the phone's text scale: 14 as it looks at a scale of one, growing to
+ *  TRANSIT_CHIP_GROWS times that and no further. */
+fun transitChipSize(fontScale: Float): Float = if (fontScale <= 0f) 14f else 14f * min(fontScale, TRANSIT_CHIP_GROWS) / fontScale
 
 /** A quiet line in the display's color, with the ground's color behind it so it reads over a bright body. */
 @Composable
