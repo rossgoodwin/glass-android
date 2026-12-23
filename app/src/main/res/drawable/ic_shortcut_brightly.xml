@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brightly's shortcut: the tile's sun, in Brightly's ink on its paper. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFFBFBF8" android:pathData="M24,24m-24,0a24,24 0 1,0 48,0a24,24 0 1,0 -48,0" />
+    <path android:fillColor="#FF15171F" android:pathData="M24,17a7,7 0 1,0 0,14a7,7 0 1,0 0,-14z" />
+    <path android:strokeColor="#FF15171F" android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M24,9v4M24,35v4M9,24h4M35,24h4M13.4,13.4l2.8,2.8M31.8,31.8l2.8,2.8M13.4,34.6l2.8,-2.8M31.8,16.2l2.8,-2.8" />
+</vector>

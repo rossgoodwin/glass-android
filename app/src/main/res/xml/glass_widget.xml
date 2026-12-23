@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget: one cell up, two by two by default, resizable; Android's own update every 30 minutes (its least). -->
+<!-- The widget: one cell up, two by two by default, resizable either way to as large as the home screen allows (a
+     tablet's too: the still is a circle on the shorter side); Android's own update every 30 minutes (its least).
+     In the picker, Android 12 and later draw the widget's own layout with the app's glass in it, at any size. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="40dp" android:minHeight="40dp"
     android:targetCellWidth="2" android:targetCellHeight="2"
@@ -8,5 +10,6 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/glass_widget"
     android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/glass_widget_preview"
     android:description="@string/widget_description"
     android:widgetCategory="home_screen" />

@@ -26,6 +26,7 @@ import kotlin.math.min
  */
 object Still {
     const val MAX_PX = 400   // a bitmap crosses to the launcher in one call of a megabyte at most: 400 square is 640 KB
+    const val BIG_PX = 800   // a large widget on a tablet, handed over as shared memory where Android can (GlassWidgetProvider)
     private val main = Handler(Looper.getMainLooper())
     private val hearers = CopyOnWriteArrayList<(Readings) -> Unit>()
 
@@ -75,8 +76,8 @@ object Still {
      * north at the top, since a home screen gives a widget no sensors. Everything takes its figures at once, and the
      * labels stay down. Draws on the caller's thread, which must be the main one (the glass's paints are shared).
      */
-    fun bitmap(c: Context, side0: Int, dens: Float, now: Long): Bitmap {
-        val side = max(1, min(MAX_PX, side0))
+    fun bitmap(c: Context, side0: Int, dens: Float, now: Long, cap: Int = MAX_PX): Bitmap {
+        val side = max(1, min(min(cap, BIG_PX), side0))
         GlassView.fonts(c)
         val sc = scene(true)
         val dm = c.resources.displayMetrics   // the glass's own pixel on this screen, so the wind's arrow shrinks with the still

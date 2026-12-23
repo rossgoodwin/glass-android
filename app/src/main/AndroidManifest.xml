@@ -31,7 +31,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- The shortcuts a long press on the icon offers (shortcuts/GlassShortcuts). -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Where a shortcut lands: it shows nothing, does its one thing and opens Glass (shortcuts/ShortcutActivity). -->
+        <activity
+            android:name=".shortcuts.ShortcutActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <!-- The glass outside the app: the widget, the screensaver, the live wallpaper (off until the user sets it). -->
         <receiver

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shortcuts a long press on the app's icon offers (shortcuts/GlassShortcuts). Each lands on ShortcutActivity,
+     which does its one thing and opens Glass. The package is this build's own: the beta build has a copy of this file
+     under src/beta with its package, and a test holds the two alike in everything else. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="where" android:enabled="true" android:icon="@drawable/ic_shortcut_where"
+        android:shortcutShortLabel="@string/shortcut_where_short" android:shortcutLongLabel="@string/shortcut_where_long">
+        <intent android:action="com.rossgoodwin.glass.shortcut.WHERE"
+            android:targetPackage="com.rossgoodwin.glass" android:targetClass="com.rossgoodwin.glass.shortcuts.ShortcutActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="instruments" android:enabled="true" android:icon="@drawable/ic_shortcut_instruments"
+        android:shortcutShortLabel="@string/shortcut_instruments_short" android:shortcutLongLabel="@string/shortcut_instruments_long">
+        <intent android:action="com.rossgoodwin.glass.shortcut.INSTRUMENTS"
+            android:targetPackage="com.rossgoodwin.glass" android:targetClass="com.rossgoodwin.glass.shortcuts.ShortcutActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="brightly" android:enabled="true" android:icon="@drawable/ic_shortcut_brightly"
+        android:shortcutShortLabel="@string/shortcut_brightly_short" android:shortcutLongLabel="@string/shortcut_brightly_long">
+        <intent android:action="com.rossgoodwin.glass.shortcut.BRIGHTLY"
+            android:targetPackage="com.rossgoodwin.glass" android:targetClass="com.rossgoodwin.glass.shortcuts.ShortcutActivity" />
+    </shortcut>
+</shortcuts>

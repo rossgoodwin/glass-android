@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts, Find in the Sky, the instruments' card and the Pilot's notes. The words of Glass for iOS where
+         the thing is the same thing; every difference is a draft for the author (docs/words/shortcuts.md). -->
+
+    <!-- The shortcuts a long press on the app's icon offers: a short name (under the icon when dragged out) and a
+         long one (in the list). -->
+    <string name="shortcut_where_short">Find in the Sky</string>
+    <string name="shortcut_where_long">Find in the Sky</string>
+    <string name="shortcut_instruments_short">Instruments</string>
+    <string name="shortcut_instruments_long">Read the Instruments</string>
+    <string name="shortcut_brightly_short">Brightly</string>
+    <string name="shortcut_brightly_long">Darkly or Brightly</string>
+    <string name="shortcut_done">Done</string>
+
+    <!-- Find in the Sky -->
+    <string name="where_title">Find in the Sky</string>
+    <string name="where_ask">Which one? The Sun, the Moon, a planet or Pluto.</string>
+    <string name="where_body_sun">Sun</string>
+    <string name="where_body_moon">Moon</string>
+    <string name="where_body_mercury">Mercury</string>
+    <string name="where_body_venus">Venus</string>
+    <string name="where_body_mars">Mars</string>
+    <string name="where_body_jupiter">Jupiter</string>
+    <string name="where_body_saturn">Saturn</string>
+    <string name="where_body_uranus">Uranus</string>
+    <string name="where_body_neptune">Neptune</string>
+    <string name="where_body_pluto">Pluto</string>
+    <string name="where_point_north">north</string>
+    <string name="where_point_northeast">northeast</string>
+    <string name="where_point_east">east</string>
+    <string name="where_point_southeast">southeast</string>
+    <string name="where_point_south">south</string>
+    <string name="where_point_southwest">southwest</string>
+    <string name="where_point_west">west</string>
+    <string name="where_point_northwest">northwest</string>
+    <string name="where_up">%1$s is in the %2$s, %3$d° above the horizon.</string>
+    <string name="where_down">%1$s is below the horizon in the %2$s, %3$d° down.</string>
+    <string name="where_risk">Open Glass first. There\'s a screen to read before it shows you any sky.</string>
+    <string name="where_noSky">Open Glass and take the GOAT first. It decides how much sky you get.</string>
+    <string name="where_past">%s isn\'t in your sky. The GOAT decides how far it reaches.</string>
+    <string name="where_noPlace">Glass has no location for you yet. If location is on for Glass in Settings, give it a moment, then ask again.</string>
+
+    <!-- The instruments' card -->
+    <string name="instruments_card_title">Instruments</string>
+
+    <!-- The Pilot's notes. No build shows them yet: they wait for a model on the phone. -->
+    <string name="notes_title">The Pilot\'s notes</string>
+    <string name="notes_fold">Written on this phone by its own on-device language model, from where things stand in your sky right now and what the instruments read. Glass keeps none of it; the note goes when Glass closes. The model can get a word wrong, so the glass itself is the reading.</string>
+    <string name="notes_voiceover">The Pilot\'s note</string>
+    <string name="notes_compass">Your sky holds only the compass for now, and it finds north without any help from me. Whenever you\'d like me to have more to write about, the GOAT is always open for another go.</string>
+</resources>
