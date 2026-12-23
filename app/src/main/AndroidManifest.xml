@@ -105,5 +105,15 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/rune_share_paths" />
         </provider>
+        <!-- Trip: a notice from the craft come due (transit/TransitNotices), and the certificate's file lent to the
+             share sheet (transit/TransitCertificatePdf). -->
+        <receiver android:name=".transit.TransitNotices$Due" android:exported="false" />
+        <provider
+            android:name=".transit.TransitShareFiles"
+            android:authorities="${applicationId}.transit"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/transit_share_paths" />
+        </provider>
     </application>
 </manifest>

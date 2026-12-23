@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Trip's FileProvider can reach: one folder in the app's cache, where a certificate is written to be shared. -->
+<paths>
+    <cache-path name="transit" path="transit-share/" />
+</paths>
