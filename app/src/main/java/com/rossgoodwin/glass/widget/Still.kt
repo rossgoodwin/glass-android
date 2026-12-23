@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.widget
 
+import com.rossgoodwin.glass.astrology.AstrologyBook
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -45,7 +46,7 @@ object Still {
     fun unhear(h: (Readings) -> Unit) { hearers.remove(h) }
 
     /** The records a glass outside the app draws from. A change to any other key changes nothing it shows. */
-    fun shows(key: String?): Boolean = key == null || key == Book.PLACE || key == Book.SEED || key == Book.RUNES || key == Book.MODE || key == Book.SKY
+    fun shows(key: String?): Boolean = key == null || key == Book.PLACE || key == Book.SEED || key == Book.RUNES || key == Book.MODE || key == Book.SKY || key == Book.ASTROLOGY
 
     /** A scene as these three keep it: all eight places standing, and none of the app's buttons. */
     fun scene(calm: Boolean): Scene {
@@ -59,7 +60,7 @@ object Still {
     /** The place and the rune, from the book. True if the rune changed. */
     fun read(sc: Scene, book: Book, now: Long): Boolean {
         val p = book.place(); sc.place(p?.first, p?.second, now)
-        sc.chart(false, "", "", "")
+        AstrologyBook.hand(sc, book)   // the zodiac, by Astrology's own switch, as the app's glass draws it
         return sc.records({ k -> book.json(k) }, book.seed(), null, null, now)
     }
 

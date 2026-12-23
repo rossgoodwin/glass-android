@@ -1,6 +1,5 @@
 package com.rossgoodwin.glass.instruments
 
-import android.content.Context
 import android.content.res.AssetManager
 import com.rossgoodwin.glass.core.instruments.Board
 import com.rossgoodwin.glass.core.instruments.Json
@@ -50,10 +49,6 @@ class BoardSource(private val net: Net, private val region: () -> String? = { nu
     /** The last answer into the holder: the tone the phone's region picks, marked as heard when the board answered. */
     fun into(r: Readings) { last?.apply(r, region(), heard)?.let { shown = it } }
 }
-
-/** The phone's region, as its first language's locale names it ("US", "FR"); null when it names none. Read on the
- *  phone and sent nowhere. */
-fun phoneRegion(c: Context): String? = c.resources.configuration.locales.get(0)?.country?.takeIf { it.isNotEmpty() }
 
 /** The app's two tide tables (assets/tide): the gauges and the open coast. Either may be missing. */
 class TideTables(val gauges: Tide.Table?, val coast: Tide.Table?) {

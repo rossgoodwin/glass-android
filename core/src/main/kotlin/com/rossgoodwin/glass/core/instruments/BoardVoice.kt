@@ -59,8 +59,8 @@ object InstrumentVoice {
         data class Pressure(val hPa: Int, val trend: String?) : Said()
         /** Where the wind blows from, whole degrees, and whole knots. */
         data class Wind(val from: Int, val knots: Int) : Said()
-        /** Whole degrees Celsius. */
-        data class Air(val celsius: Int) : Said()
+        /** Whole degrees Celsius, and the figure unrounded, for a phone that reads in Fahrenheit (rounded there, after the change). */
+        data class Air(val celsius: Int, val tempC: Double = celsius.toDouble()) : Said()
         /** Whole percent. */
         data class Cloud(val percent: Int) : Said()
         /** Rising or falling; `tide` when it is the tide alone, worked out on the phone. */
@@ -87,7 +87,7 @@ object InstrumentVoice {
         return when (id) {
             "baro" -> w?.baro?.let { Said.Pressure(it.toInt(), w.trend?.takeIf { t -> t in Barometer.trends }) } ?: Said.Empty
             "wind" -> { val d = w?.windDir; val k = w?.windKt; if (d == null || k == null) Said.Empty else Said.Wind(d.toInt(), k.toInt()) }
-            "temp" -> w?.tempC?.let { Said.Air(it.roundToInt()) } ?: Said.Empty
+            "temp" -> w?.tempC?.let { Said.Air(it.roundToInt(), it) } ?: Said.Empty
             "cloud" -> w?.cloud?.let { Said.Cloud(it.toInt()) } ?: Said.Empty
             "tide" -> r.sea?.let { Said.Sea(it.state == "rising", it.tide) } ?: Said.Empty
             "kp", "tone", "hush" -> when (val s = BoardVoice.said(id, r, true)) { BoardVoice.Said.Empty -> Said.Empty; else -> Said.Board(s) }

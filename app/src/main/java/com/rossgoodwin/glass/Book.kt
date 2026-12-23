@@ -29,6 +29,12 @@ class Book(c: Context) {
         const val ASTROLOGY = "glass.astrology" // the zodiac's switch, the birth date (given or picked), how it is read and drawn
         const val CAMERA_ASKED = "camera.asked" // that the Camera card brought Android's prompt once
         const val APPLE_FELT = "apple.felt"     // the bites the phone has knocked for
+        const val FARES_METER = "fares.meter"   // the hours of use left from six-hour and day passes, and which purchases they came from
+        const val FUNNEL = "glass.funnel"       // the place in the first open's pages, and the test's answers until it ends
+        const val UNITS_TEMP = "units.temp"     // degrees Celsius or Fahrenheit, once picked
+        const val ALTITUDE_TYPED = "altitude.typed" // the altitude typed in for Pressure, whole meters
+        const val PLACE_TYPED = "place.typed"   // the place typed in, rounded to about a kilometer
+        const val TUNING = "tuning.values"      // a Debug or Beta build's tuning panel: the switches set away from their defaults
         @Volatile private var one: Book? = null
         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
     }

@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.core.fold
 
+import com.rossgoodwin.glass.core.tuning.Tuning
 import kotlin.math.sqrt
 
 /*
@@ -30,15 +31,16 @@ class Tent {
     }
 
     companion object {
+        // The three figures below are the tuning panel's (core's Tuning): 3 seconds, 0.25 and 0.6 in a build without it.
         /** How long the tent stands before the mode turns: "a few seconds". */
-        const val HOLD_MS = 3000L
+        val HOLD_MS: Long get() = Math.round(Tuning.now["tent.hold"] * 1000)
         /** The share of gravity along the screen's back-to-front axis that counts as facing down: -1 face up on a
          *  table, +1 face down. A tent half open at about 134 degrees leans each half about 23 degrees off upright,
          *  which puts some 0.4 of gravity there; a book in the hand faces the reader, below 0. */
-        const val FACE_DOWN = 0.25
+        val FACE_DOWN: Double get() = Tuning.now["tent.faceDown"]
         /** The most the phone's own acceleration (m/s², gravity taken out) a standing tent shows; a phone in the hand
          *  moves more. */
-        const val STILL = 0.6
+        val STILL: Double get() = Tuning.now["tent.still"]
 
         /**
          * Whether the phone stands as a tent. gravity: x, y, z in g, z positive when the screen faces down

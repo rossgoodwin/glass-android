@@ -19,7 +19,8 @@ package com.rossgoodwin.glass.core.declaration
  *
  * Four kinds of row: records kept on the phone (each with a size and a delete); what the app reads from the phone and
  * keeps nowhere (the motion, the hinge, the barometer, the place, the microphone, the camera: no size, nothing to
- * delete); what the app sends off the phone and keeps nothing of (the weather's request, the board's); and the
+ * delete); what the app sends off the phone and keeps nothing of (the weather's request, the board's, an address
+ * typed for the place); and the
  * purchase history, which Google keeps and the app only reads (shown as Google's; the app can't delete it).
  *
  * Hidden things stay covered until found: a covered row still shows that it exists, its size and its delete, and
@@ -74,6 +75,9 @@ data class DeclarationRow(
     val after: String? = if (kind == Kind.KEPT) "declaration_${id}_after" else null,
     /** Covered until found; null for a row in plain view. */
     val cover: Cover? = null,
+    /** A row of the tuning panel's: listed only in a build that has the panel (Debug and Beta). The production build
+     *  can't write its record, so it has nothing to list. */
+    val panel: Boolean = false,
 ) {
     /** Only what the app keeps itself can be deleted from it. */
     val deletable: Boolean get() = kind == Kind.KEPT
@@ -109,10 +113,16 @@ object Declaration {
         DeclarationRow("runes", Kind.KEPT, listOf("glass.runes"), cover = Cover.RUNE),
         DeclarationRow("mode", Kind.KEPT, listOf("mode")),
         DeclarationRow("pressure", Kind.KEPT, listOf("pressure")),
+        DeclarationRow("altitude", Kind.KEPT, listOf("altitude.typed")),
+        DeclarationRow("typedPlace", Kind.KEPT, listOf("place.typed")),
+        DeclarationRow("units", Kind.KEPT, listOf("units.temp")),
         DeclarationRow("listen", Kind.KEPT, listOf("listen")),
+        DeclarationRow("meter", Kind.KEPT, listOf("fares.meter")),
         DeclarationRow("live", Kind.KEPT, listOf("live.gone", "live.card")),
         DeclarationRow("astrology", Kind.KEPT, listOf("glass.astrology")),
         DeclarationRow("cameraAsked", Kind.KEPT, listOf("camera.asked")),
+        DeclarationRow("funnel", Kind.KEPT, listOf("glass.funnel")),
+        DeclarationRow("tuning", Kind.KEPT, listOf("tuning.values"), panel = true),
         // read on the phone, kept nowhere
         DeclarationRow("motion", Kind.READ),
         DeclarationRow("hinge", Kind.READ),
@@ -121,15 +131,18 @@ object Declaration {
         DeclarationRow("microphone", Kind.READ),
         DeclarationRow("camera", Kind.READ),
         // sent off the phone and kept by nobody: the place, rounded, to the weather service; a request that carries
-        // nothing, to the board
+        // nothing, to the board; an address typed for the place, to the phone's own address service
         DeclarationRow("weather", Kind.SENT),
         DeclarationRow("board", Kind.SENT),
+        DeclarationRow("geocode", Kind.SENT),
         // kept by Google, read by the app
         DeclarationRow("purchases", Kind.GOOGLES),
     )
 
     fun row(id: String): DeclarationRow? = rows.firstOrNull { it.id == id }
     fun rows(kind: Kind): List<DeclarationRow> = rows.filter { it.kind == kind }
+    /** The rows of a kind that a build lists: `panel`, the build has the tuning panel. */
+    fun shown(kind: Kind, panel: Boolean): List<DeclarationRow> = rows.filter { it.kind == kind && (panel || !it.panel) }
 
     /** A row's size in bytes from the values it holds now (absent keys hold nothing). */
     fun size(row: DeclarationRow, values: Map<String, StoredValue>): Int = row.keys.sumOf { values[it]?.bytes ?: 0 }
@@ -151,6 +164,18 @@ object Declaration {
     const val SEA = "https://board.rossgoodwin.com/sea"
     val calls: List<String> = listOf(WEATHER, BOARD, SEA)
 
-    /** Whether a web address found in the app's code is one of `calls` (a query after it is the caller's to add). */
-    fun allows(address: String): Boolean = calls.any { address == it || address.startsWith("$it?") }
+    /**
+     * Addresses the app never asks anything of itself: it hands one to the phone, and another app opens it (the Play
+     * Store, or a browser). Complete, like `calls`. Google Play's promo-code screen, opened from "Have a code?" on
+     * the fare screen, with no code and nothing else in the address.
+     */
+    const val REDEEM = "https://play.google.com/redeem"
+    val opens: List<String> = listOf(REDEEM)
+
+    /** Whether a web address found in the app's code is one of `calls` (a query after it is the caller's to add), or
+     *  one of `opens`, exactly as written. */
+    fun allows(address: String): Boolean = calls.any { address == it || address.startsWith("$it?") } || address in opens
+
+    /** Whether the app itself may ask this address for anything: `calls` only, never an address it only hands on. */
+    fun asks(address: String): Boolean = calls.any { address == it || address.startsWith("$it?") }
 }

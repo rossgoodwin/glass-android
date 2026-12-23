@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words added where the features were joined up: the declaration's row for the hours of use, the settings sheet's
+     line for them. Drafts for the author (docs/words/wiring.md). -->
+<resources>
+    <string name="declaration_meter">Hours of use</string>
+    <string name="declaration_meter_drives">How many hours of use you have left from six-hour and one-day passes, and which of your purchases Glass has already counted, so each pass goes in once. The meter runs only while Glass is open on your screen. Glass keeps it on this phone and nowhere else.</string>
+    <string name="declaration_meter_after">Glass reads your purchases from Google Play again and starts every six-hour and one-day pass Google Play still lists at full.</string>
+    <string name="settings_fares_hours">%1$s of use left</string>
+    <string name="funnel_p02_altitude">Altitude</string>
+</resources>

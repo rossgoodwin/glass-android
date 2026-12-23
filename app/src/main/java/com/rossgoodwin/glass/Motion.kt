@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass
 
+import com.rossgoodwin.glass.core.senses.Senses
+import com.rossgoodwin.glass.core.tuning.Tuning
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -25,6 +27,12 @@ class Motion(c: Context, private val display: () -> Display?) : SensorEventListe
     private val R = FloatArray(9)
     private var last = 0L
 
+    /** The reference the attitude is asked against (core's Senses.frame): with no compass, the rotation vector that
+     *  turns with one is never handed on, so nothing turns the card. */
+    var frame = Senses.Frame.magneticNorth
+    /** Whether the glass leans with the device (core's Senses.leans): where nothing reports, no attitude is handed on. */
+    var leans = true
+
     /** Whether the phone lists a sensor that can lean the glass. */
     val tilts: Boolean get() = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null || sm?.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) != null
     val compass: Boolean get() = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null && sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null
@@ -48,9 +56,11 @@ class Motion(c: Context, private val display: () -> Display?) : SensorEventListe
         val now = android.os.SystemClock.uptimeMillis()
         if (now - last < FRAME_MS) return
         last = now
-        val angle = (display()?.rotation ?: 0) * 90
+        var angle = (display()?.rotation ?: 0) * 90
+        // the tuning panel's doubt: the horizon off by 180 degrees in one landscape only
+        if (Tuning.now.landscapeSwap && (angle == 90 || angle == 270)) angle = 360 - angle
         val g = gyro
-        sink?.sensed(angle, euler(abs), euler(rel), lin, if (g == null) null else doubleArrayOf(Math.toDegrees(g[2].toDouble()), Math.toDegrees(g[0].toDouble()), Math.toDegrees(g[1].toDouble())))
+        sink?.sensed(angle, if (leans && frame == Senses.Frame.magneticNorth) euler(abs) else null, if (leans) euler(rel) else null, lin, if (g == null) null else doubleArrayOf(Math.toDegrees(g[2].toDouble()), Math.toDegrees(g[0].toDouble()), Math.toDegrees(g[1].toDouble())))
     }
 
     private fun euler(rv: FloatArray?): DoubleArray? {

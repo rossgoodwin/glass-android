@@ -12,6 +12,7 @@
     <string name="declaration_kept">Kept on this tablet</string>
     <string name="declaration_kept_note">Glass sends none of these anywhere. Your tablet\'s backups include them, as they include every app\'s settings.</string>
     <string name="declaration_location_drives">Where you are, for the sky the glass draws and the compass\'s true north; your altitude, to bring the barometer\'s reading to sea level; the Sea\'s nearest forecast place, found on this tablet in the board\'s copy (Board, below), or its nearest tide gauge or stretch of coast, found in tables that come with Glass; and, rounded to about a kilometer, the weather Glass asks for (Weather, below). Glass keeps only the rounded place (Your place, above).</string>
+    <string name="declaration_meter_drives">How many hours of use you have left from six-hour and one-day passes, and which of your purchases Glass has already counted, so each pass goes in once. The meter runs only while Glass is open on your screen. Glass keeps it on this tablet and nowhere else.</string>
     <string name="declaration_motion_drives">Which way the tablet faces and how it leans turn the compass and tilt the glass. A shake moves the balls.</string>
     <string name="declaration_sent">Sent off this tablet</string>
     <string name="declaration_typedPlace_after">Glass goes back to this tablet\'s location.</string>

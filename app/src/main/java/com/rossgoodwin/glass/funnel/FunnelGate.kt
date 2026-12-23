@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.funnel
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,12 +70,13 @@ fun FunnelIntroGate(content: @Composable () -> Unit) {
 /**
  * The funnel, until it is finished or skipped; then the content.
  *
+ * @param weather what the caller adds at the foot of the Weather sheet (FunnelFlow), or nothing.
  * @param onSky the sky the glass stands at, told when the gate first shows, at the funnel's end or skip, and
  *   whenever a later open finds it changed: a tier past the funnel, null while the funnel shows. The caller starts
  *   the glass on a tier and holds it back on null.
  */
 @Composable
-fun FunnelGate(onSky: (GoatTier?) -> Unit, content: @Composable () -> Unit) {
+fun FunnelGate(onSky: (GoatTier?) -> Unit, weather: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable () -> Unit) {
     val book = Book.of(LocalContext.current)
     var f by remember { mutableStateOf(FunnelBook.settled(book)) }
     // past the funnel: finished or skipped, and then the sky's record always holds a sky
@@ -89,6 +91,7 @@ fun FunnelGate(onSky: (GoatTier?) -> Unit, content: @Composable () -> Unit) {
         keep = { FunnelBook.keep(book, it); f = it },
         finish = { FunnelBook.finish(book, it); onSky(it.result.sky); read() },
         skip = { FunnelBook.finish(book, it); onSky(it.result.sky); read() },
+        weather = weather,
     )
 }
 
@@ -143,7 +146,7 @@ fun funnelOffered(book: Book): Boolean = Funnel.canResume(FunnelBook.settled(boo
  * @param onFinished Checks read: the new sky is kept; the caller hands it to the glass and takes this screen down.
  */
 @Composable
-fun FunnelResume(onClose: () -> Unit, onFinished: (GoatTier) -> Unit, modifier: Modifier = Modifier) {
+fun FunnelResume(onClose: () -> Unit, onFinished: (GoatTier) -> Unit, modifier: Modifier = Modifier, weather: (@Composable ColumnScope.() -> Unit)? = null) {
     val book = Book.of(LocalContext.current)
     var f by remember { mutableStateOf<FunnelRecord>(Funnel.resume(FunnelBook.settled(book))) }
     FunnelFlow(
@@ -152,5 +155,6 @@ fun FunnelResume(onClose: () -> Unit, onFinished: (GoatTier) -> Unit, modifier: 
         finish = { FunnelBook.finish(book, it); onFinished(it.result.sky) },
         modifier = modifier,
         close = onClose,
+        weather = weather,
     )
 }

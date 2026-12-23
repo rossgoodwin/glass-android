@@ -34,6 +34,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,6 +62,9 @@ class ScreensTest {
         controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         book.prefs.edit().clear().commit()
     }
+
+    /** The activity ends with its test, so its composition holds up no test that comes after. */
+    @After fun end() { controller.pause().stop().destroy(); settle() }
 
     private fun show(content: @Composable () -> Unit) { activity.setContent { GlassTheme { content() } }; settle() }
     private fun settle() { repeat(6) { shadowOf(Looper.getMainLooper()).idleFor(50, TimeUnit.MILLISECONDS) } }

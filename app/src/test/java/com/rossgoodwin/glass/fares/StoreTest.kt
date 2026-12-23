@@ -8,6 +8,7 @@ import com.rossgoodwin.glass.core.fares.Meter
 import com.rossgoodwin.glass.core.fares.Pass
 import com.rossgoodwin.glass.core.fares.PassClock
 import com.rossgoodwin.glass.core.fares.Purchase
+import com.rossgoodwin.glass.core.tuning.Tuning
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -440,6 +441,31 @@ class StoreTest {
         assertFalse("this build's own flag: a test runs the debug build", Beta.build)
         beta.buy(null, Pass.WEEK)
         assertEquals("a pass truly held shows as itself", FareGate.Open(t0 + 7 * day), beta.gate)
+    }
+
+    /** The tuning panel's two switches for the fares (core's Tuning), as the store hears them. */
+    @Test fun theTuningPanelsSwitchesMoveTheGateAndNothingHeld() {
+        val was = Tuning.now
+        try {
+            val beta = store(beta = true); beta.start()
+            Tuning.now = Tuning().with("fares.testerPass", 0.0)
+            assertEquals("Tester pass off: the fare screen as a buyer sees it", FareGate.Unboarded, beta.gate)
+            Tuning.now = Tuning().with("fares.act", 2.0)
+            assertEquals("Act as never shuts a tester's gate: it acts only over a pass held", FareGate.Open(null), beta.gate)
+            beta.buy(null, Pass.WEEK)
+            assertEquals(FareGate.Ended, beta.gate)
+            Tuning.now = Tuning().with("fares.act", 1.0)
+            assertEquals(FareGate.Unboarded, beta.gate)
+            assertEquals("what is held is untouched", Access.Timed(t0 + 7 * day), beta.access)
+            Tuning.now = Tuning()
+            assertEquals(FareGate.Open(t0 + 7 * day), beta.gate)
+            // a build with no panel hears neither switch
+            val plain = Store(FakeBilling { clock }, now = { clock }, later = { _, _ -> {} }, uptime = { up }, beta = false, tuning = false); plain.start()
+            Tuning.now = Tuning().with("fares.act", 2.0).with("fares.testerPass", 1.0)
+            assertEquals(FareGate.Unboarded, plain.gate)
+            plain.buy(null, Pass.WEEK)
+            assertEquals(FareGate.Open(t0 + 7 * day), plain.gate)
+        } finally { Tuning.now = was }
     }
 
     @Test fun restore() {

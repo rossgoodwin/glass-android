@@ -29,7 +29,7 @@ class DeclarationTest {
         }
         assertEquals(listOf("purchases"), Declaration.rows(Kind.GOOGLES).map { it.id }, "Google's: the purchase history")
         assertEquals(setOf("motion", "hinge", "barometer", "location", "microphone", "camera"), Declaration.rows(Kind.READ).map { it.id }.toSet())
-        assertEquals(listOf("weather", "board"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
+        assertEquals(listOf("weather", "board", "geocode"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
     }
 
     @Test fun theRowsAreInTheScreensOrder() {
@@ -46,6 +46,12 @@ class DeclarationTest {
         assertEquals(setOf("mode"), Declaration.keys(listOf(row("mode"))))
         assertEquals(setOf("pressure"), Declaration.keys(listOf(row("pressure"))))
         assertEquals(setOf("sky"), Declaration.keys(listOf(row("sky"))))
+        assertEquals(setOf("altitude.typed"), Declaration.keys(listOf(row("altitude"))))
+        assertEquals(setOf("place.typed"), Declaration.keys(listOf(row("typedPlace"))), "apart from the place itself, so clearing it hands the place back to the phone")
+        assertEquals(setOf("units.temp"), Declaration.keys(listOf(row("units"))))
+        assertEquals(setOf("fares.meter"), Declaration.keys(listOf(row("meter"))))
+        assertEquals(setOf("glass.funnel"), Declaration.keys(listOf(row("funnel"))))
+        assertEquals(setOf("tuning.values"), Declaration.keys(listOf(row("tuning"))))
         assertTrue(Declaration.keys(Declaration.rows(Kind.READ) + Declaration.rows(Kind.SENT) + Declaration.rows(Kind.GOOGLES)).isEmpty())
         assertNull(Declaration.row("nothing"))
     }
@@ -56,6 +62,15 @@ class DeclarationTest {
         assertNull(DeclarationRow("compass", Kind.READ).after)
         val named = DeclarationRow("a", Kind.KEPT, listOf("a"), title = "t", drives = "d", after = "x")
         assertEquals(listOf("t", "d", "x"), listOf(named.titleKey(Found()), named.drivesKey(Found()), named.afterKey(Found())))
+    }
+
+    @Test fun theTuningPanelsRowIsListedOnlyWhereThePanelIs() {
+        assertEquals(listOf("tuning"), Declaration.rows.filter { it.panel }.map { it.id })
+        assertTrue(Declaration.shown(Kind.KEPT, panel = true).any { it.id == "tuning" })
+        assertFalse(Declaration.shown(Kind.KEPT, panel = false).any { it.id == "tuning" }, "the production build has no panel and lists no record for one")
+        assertEquals(Declaration.rows(Kind.KEPT), Declaration.shown(Kind.KEPT, panel = true))
+        assertEquals(Declaration.rows(Kind.KEPT) - row("tuning"), Declaration.shown(Kind.KEPT, panel = false))
+        for (k in listOf(Kind.READ, Kind.SENT, Kind.GOOGLES)) assertEquals(Declaration.rows(k), Declaration.shown(k, panel = false))
     }
 
     // ---------------------------------------------------------------- covered until found
@@ -118,5 +133,16 @@ class DeclarationTest {
             "http://board.rossgoodwin.com/board", "https://api.met.no/weatherapi/locationforecast/2.0/complete",
             "https://api.met.no", "https://example.com", "https://", "",
         )) assertFalse(Declaration.allows(a), a)
+    }
+
+    @Test fun theOneAddressHandedOnIsGooglePlaysCodeScreen() {
+        assertEquals(listOf("https://play.google.com/redeem"), Declaration.opens)
+        assertTrue(Declaration.allows(Declaration.REDEEM), "it may be written in the app's code")
+        assertFalse(Declaration.asks(Declaration.REDEEM), "and the app never asks it anything itself")
+        assertTrue(Declaration.opens.none { it in Declaration.calls })
+        for (c in Declaration.calls) assertTrue(Declaration.asks(c))
+        // exactly as written: no code, no query, no other page of the store
+        for (a in listOf("https://play.google.com/redeem?code=ABC", "https://play.google.com/redeem/x", "https://play.google.com/", "https://play.google.com/store", "http://play.google.com/redeem"))
+            assertFalse(Declaration.allows(a), a)
     }
 }

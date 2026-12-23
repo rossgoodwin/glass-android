@@ -172,6 +172,15 @@ class FaresTest {
         assertEquals(FareGate.Ended, FareGate.Ended.tester(false))
     }
 
+    /** The tuning panel's "Act as" shows the fare screen again over a pass held, and never opens or changes a shut gate. */
+    @Test fun actingShowsTheFaresAgainOnlyOverAPassHeld() {
+        val open = FareGate.Open(2_000_000_000_000L)
+        assertEquals(open, open.acting(0)); assertEquals(FareGate.Unboarded, open.acting(1)); assertEquals(FareGate.Ended, open.acting(2))
+        assertEquals(open, open.acting(3)); assertEquals(open, open.acting(-1))
+        for (shut in listOf(FareGate.Unboarded, FareGate.Ended)) for (a in 0..2) assertEquals(shut, shut.acting(a))
+        assertEquals(FareGate.Unboarded, FareGate.Open(null).acting(1))
+    }
+
     @Test fun perDayMatchesTheTable() {
         val prices = mapOf(Pass.HOURS to 1, Pass.DAY to 2, Pass.WEEK to 7, Pass.MONTH to 11, Pass.YEAR to 50, Pass.FOREVER to 100)
         val table = mapOf(Pass.HOURS to "4.00", Pass.DAY to "2.00", Pass.WEEK to "1.00", Pass.MONTH to "0.37", Pass.YEAR to "0.14", Pass.FOREVER to null)

@@ -72,6 +72,8 @@ import com.rossgoodwin.glass.core.goat.GoatBank
 import com.rossgoodwin.glass.core.goat.GoatChooser
 import com.rossgoodwin.glass.core.goat.GoatTier
 import com.rossgoodwin.glass.goat.GoatPreview
+import com.rossgoodwin.glass.goat.PilotChoices
+import com.rossgoodwin.glass.ui.TallButtonShape
 import com.rossgoodwin.glass.goat.GoatWords
 import com.rossgoodwin.glass.units.UnitsPicker
 import kotlin.math.min
@@ -98,6 +100,8 @@ import kotlin.math.roundToInt
  * @param skip the first open: skipping, with its warning. Null from Settings, where Close leaves instead.
  * @param close from Settings: leave, the place kept.
  * @param clock milliseconds that only go forward, for the moment a step takes before it takes a touch.
+ * @param weather what the caller adds at the foot of the Weather sheet (the typed altitude's field, where the phone
+ *   has a barometer), or nothing. The funnel itself reads no sensor, so the caller says.
  */
 @Composable
 fun FunnelFlow(
@@ -108,6 +112,7 @@ fun FunnelFlow(
     skip: ((FunnelEnd) -> Unit)? = null,
     close: (() -> Unit)? = null,
     clock: () -> Long = SystemClock::uptimeMillis,
+    weather: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val step = Funnel.inside(record)
     var skipping by remember { mutableStateOf(false) }
@@ -130,7 +135,7 @@ fun FunnelFlow(
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(name)) {
             if (asking) {
                 // "Ask the Pilot": his pictures of each sky
-                FunnelPilot(pick = { tier -> asking = false; go(Funnel.askThePilot(record, tier)) }, back = { asking = false })
+                PilotChoices(pick = { tier -> asking = false; go(Funnel.askThePilot(record, tier)) }, back = { asking = false }, tag = "funnel.pilot")
             } else key(name) {
                 // only a question stands in the middle of the screen, as the sky test's do; a page of words starts at the top
                 val centered = skipping || step is FunnelStep.Question
@@ -155,7 +160,7 @@ fun FunnelFlow(
                         step is FunnelStep.Question -> Question(step.n, answer = { i -> settled { go(Funnel.answer(record, i)) } }, ask = { settled { asking = true } })
                         step == FunnelStep.Checks -> Checks(record, retake = { go(Funnel.retake(record)) }, done = { settled { Funnel.finish(record)?.let(finish) } })
                         step is FunnelStep.Sheet -> {
-                            Sheet(step.sheet)
+                            Sheet(step.sheet, weather)
                             Next { settled { go(Funnel.read(record)) } }
                         }
                     }
@@ -200,7 +205,7 @@ private fun Bar(record: FunnelRecord) {
 }
 
 @Composable
-private fun ColumnScope.Sheet(s: FunnelSheet) {
+private fun ColumnScope.Sheet(s: FunnelSheet, weather: (@Composable ColumnScope.() -> Unit)? = null) {
     Kicker(s)
     when (s) {
         FunnelSheet.place -> {
@@ -213,7 +218,10 @@ private fun ColumnScope.Sheet(s: FunnelSheet) {
             UnitsPicker(tag = "funnel-units")
             Words(R.string.funnel_p01_units_p2)
         }
-        FunnelSheet.weather -> { Title(R.string.funnel_p02_title); Words(R.string.funnel_p02_p1, R.string.funnel_p02_p2, R.string.funnel_p02_p3) }
+        FunnelSheet.weather -> {
+            Title(R.string.funnel_p02_title); Words(R.string.funnel_p02_p1, R.string.funnel_p02_p2, R.string.funnel_p02_p3)
+            weather?.invoke(this)
+        }
         FunnelSheet.sky -> { Title(R.string.funnel_p03_title); Words(R.string.funnel_p03_p1, R.string.funnel_p03_p2, R.string.funnel_p03_p3, R.string.funnel_p03_p4) }
         FunnelSheet.space -> { Title(R.string.funnel_p04_title); Words(R.string.funnel_p04_p1, R.string.funnel_p04_p2, R.string.funnel_p04_p3) }
         FunnelSheet.ground -> { Title(R.string.funnel_p05_title); Words(R.string.funnel_p05_p1, R.string.funnel_p05_p2, R.string.funnel_p05_p3) }
@@ -232,7 +240,7 @@ private fun Question(n: Int, answer: (Int) -> Unit, ask: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (i in 0 until q.options) {
             // an answer reads flush left, wrapped or not
-            FilledTonalButton(onClick = { answer(i) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("goat.option.$i"), shape = RoundedCornerShape(18.dp)) {
+            FilledTonalButton(onClick = { answer(i) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("goat.option.$i"), shape = TallButtonShape) {
                 Text(stringResource(GoatWords.option(q, i)), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
             }
@@ -300,50 +308,6 @@ private fun SkyPicture(sky: GoatTier, modifier: Modifier = Modifier) {
         // drawn a frame after the page, on the main thread like every draw of the glass
         LaunchedEffect(sky, side) { withFrameNanos { }; if (side > 0) shot = GoatPreview.bitmap(sky, side, dens) }
         shot?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize()) }
-    }
-}
-
-/** "Ask the Pilot": every sky, smallest first, each as a picture of what it draws. Any one ends the test with that
- *  sky. The sky test's own screen draws the same choices (GoatScreen). */
-@Composable
-private fun FunnelPilot(pick: (GoatTier) -> Unit, back: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Text(stringResource(R.string.goat_pilot), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val gap = 14.dp
-                val cols = ((maxWidth + gap) / (128.dp + gap)).toInt().coerceIn(2, GoatTier.entries.size)
-                val cell = (maxWidth - gap * (cols - 1)) / cols
-                val dens = LocalDensity.current.density
-                val side = (cell.value * dens).roundToInt()
-                // drawn one a frame, so the screen comes up at once
-                val shots = remember(side) { mutableStateMapOf<GoatTier, Bitmap>() }
-                LaunchedEffect(side) {
-                    for (t in GoatTier.entries) { withFrameNanos { }; if (side > 0) shots[t] = GoatPreview.bitmap(t, side, dens) }
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                    for (row in GoatTier.entries.chunked(cols)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            for (t in row) {
-                                val says = stringResource(GoatWords.sky(t))
-                                Box(
-                                    Modifier.size(cell).aspectRatio(1f).clip(RoundedCornerShape(18.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                                        .clickable(role = Role.Button) { pick(t) }
-                                        .testTag("funnel.pilot.${t.name}")
-                                        .semantics { contentDescription = says },
-                                ) {
-                                    val b = shots[t]
-                                    if (b != null) Image(b.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("funnel.pilot.back")) { Text(stringResource(R.string.goat_pilot_back)) }
-            Spacer(Modifier.size(1.dp))
-        }
     }
 }
 

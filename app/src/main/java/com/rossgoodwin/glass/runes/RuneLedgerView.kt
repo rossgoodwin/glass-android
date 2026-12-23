@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.runes
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -75,7 +76,8 @@ fun RuneLedgerScreen(onKeyboard: () -> Unit, onDone: () -> Unit, modifier: Modif
                 Text(stringResource(R.string.rune_ledger_title), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 TextButton(onDone) { Text(stringResource(R.string.rune_ledger_done)) }
             }
-            LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // a column in the middle of a wide screen
+            LazyColumn(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 640.dp).fillMaxWidth(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item("rune") {
                     val name = stringResource(R.string.rune_corner)
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {

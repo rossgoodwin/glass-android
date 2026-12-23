@@ -26,10 +26,6 @@ object AltitudeBook {
     /** Every key the record writes. */
     val keys = setOf(TYPED)
 
-    /** Meters or feet until the app's units say (the units' seam): feet in the countries that measure height in
-     *  them, meters everywhere else. */
-    fun metric(l: Locale = Locale.getDefault()): Boolean = l.country.uppercase(Locale.ROOT) !in setOf("US", "LR", "MM")
-
     /** The kept figure as the field shows it in `unit`, or nothing. */
     fun shown(prefs: SharedPreferences, unit: TypedAltitude.Unit): String =
         typed(prefs)?.let { TypedAltitude.shown(it.toInt(), unit).toString() } ?: ""

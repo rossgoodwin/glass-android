@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.goat
 
+import com.rossgoodwin.glass.ui.TallButtonShape
+import androidx.compose.ui.platform.testTag
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -109,7 +111,7 @@ fun GoatScreen(onChosen: (tier: GoatTier) -> Unit, modifier: Modifier = Modifier
                             for (i in 0 until q.options) {
                                 // an answer reads flush left, wrapped or not
                                 FilledTonalButton(onClick = { val t = test.answer(i); test = t; finish(t) },
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(18.dp)) {
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = TallButtonShape) {
                                     Text(stringResource(GoatWords.option(q, i)), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start,
                                         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
                                 }
@@ -130,9 +132,10 @@ fun GoatScreen(onChosen: (tier: GoatTier) -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** "Ask the Pilot": every sky, smallest first, each as a picture of what it draws. Any one ends the test with that sky. */
+/** "Ask the Pilot": every sky, smallest first, each as a picture of what it draws. Any one ends the test with that sky.
+ *  The funnel's questions draw the same choices. `tag`: a name for tests on each choice ("<tag>.<sky>") and on Back. */
 @Composable
-private fun PilotChoices(pick: (GoatTier) -> Unit, back: () -> Unit) {
+internal fun PilotChoices(pick: (GoatTier) -> Unit, back: () -> Unit, tag: String? = null) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(stringResource(R.string.goat_pilot), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -156,6 +159,7 @@ private fun PilotChoices(pick: (GoatTier) -> Unit, back: () -> Unit) {
                                     Modifier.size(cell).aspectRatio(1f).clip(RoundedCornerShape(18.dp))
                                         .background(MaterialTheme.colorScheme.surfaceContainer)
                                         .clickable(role = Role.Button) { pick(t) }
+                                        .then(if (tag != null) Modifier.testTag("$tag.${t.name}") else Modifier)
                                         .semantics { contentDescription = says },
                                 ) {
                                     val b = shots[t]
@@ -166,7 +170,7 @@ private fun PilotChoices(pick: (GoatTier) -> Unit, back: () -> Unit) {
                     }
                 }
             }
-            OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.goat_pilot_back)) }
+            OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(if (tag != null) Modifier.testTag("$tag.back") else Modifier)) { Text(stringResource(R.string.goat_pilot_back)) }
             Spacer(Modifier.size(1.dp))
         }
     }

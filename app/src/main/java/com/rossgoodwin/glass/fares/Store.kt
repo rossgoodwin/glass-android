@@ -17,6 +17,7 @@ import com.rossgoodwin.glass.core.fares.MeterRun
 import com.rossgoodwin.glass.core.fares.Pass
 import com.rossgoodwin.glass.core.fares.PassClock
 import com.rossgoodwin.glass.core.fares.Purchase
+import com.rossgoodwin.glass.core.tuning.Tuning
 
 /*
  * The fares on Google Play, read on the device: no server and no receipt check elsewhere. The Google account's
@@ -58,6 +59,8 @@ class Store(
     private val uptime: () -> Double = { SystemClock.uptimeMillis() / 1000.0 },
     /** A Beta build: its testers go past the fare screen without buying (FareGate.tester). */
     private val beta: Boolean = Beta.build,
+    /** A build with the tuning panel (Debug and Beta): its "Act as" is heard. */
+    private val tuning: Boolean = BuildConfig.TUNING,
 ) {
     var access: Access by mutableStateOf(Access.None); private set
     /** What the clock in the middle of the sphere shows of the pass (Fares.clock): hours of use to the minute, so it moves once a minute and not each second. */
@@ -83,7 +86,16 @@ class Store(
 
     enum class Note { PENDING, FAILED, RESTORE_NONE, HELD }
 
-    val gate: FareGate get() = FareGate.of(access).let { if (it == FareGate.Unboarded && endedSeen) FareGate.Ended else it }.tester(beta && testerPass)
+    /**
+     * What shows. In a Beta build a gate that isn't open opens for its testers, unless the tuning panel's Tester pass
+     * or `testerPass` is off. In a build with the panel, its "Act as" shows the fare screen again over a pass truly
+     * held. In the production build neither switch can be set, and this is the truth.
+     */
+    val gate: FareGate get() {
+        val g = FareGate.of(access).let { if (it == FareGate.Unboarded && endedSeen) FareGate.Ended else it }
+        val t = Tuning.now
+        return if (g.boarded) g.acting(if (tuning) t["fares.act"].toInt() else 0) else g.tester(beta && testerPass && t["fares.testerPass"] >= 0.5)
+    }
 
     /** The bank of hours the six-hour and day passes buy. In memory it is the truth; the kept copy trails it by MeterRun.KEEP seconds of use at most. */
     var meter = Meter(); private set
@@ -332,7 +344,7 @@ class Store(
     }
 }
 
-/** Whether this is a Beta build: the build's own `BETA` flag where it has one, otherwise no. */
+/** Whether this is a Beta build: the build's own `BETA` flag. */
 object Beta {
-    val build: Boolean = try { BuildConfig::class.java.getField("BETA").getBoolean(null) } catch (e: Exception) { false }
+    val build: Boolean = BuildConfig.BETA
 }

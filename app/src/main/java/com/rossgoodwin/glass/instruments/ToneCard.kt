@@ -96,7 +96,7 @@ fun ToneCard(
             modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { more = !more }.padding(vertical = 12.dp),
         )
         if (more) {
-            Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.tone_card_account), style = MaterialTheme.typography.bodySmall, color = quiet)
             }
         }
