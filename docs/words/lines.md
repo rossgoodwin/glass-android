@@ -31,3 +31,8 @@ words (`listen_button`, `listen_on`, `listen_off`, `listen_songs`, `listen_room`
   `declaration_linesShared`, each with `_drives` and, where kept, `_after`) are in `strings_lines.xml`.
 - **"Keep the picture"** is the story's own label for the first answer once the shutter has fired, as on iOS. The
   share sheet's title is `lines_share_title`.
+- **`lines_card_line`, a question for the author.** The card is the iOS card, word for word, and it ends "Its door
+  stands over your rune". On iOS that is where the door is. Here the rune stands in the middle of the glass and the
+  doors are a column at the bottom start, so the line is not true on this screen. A draft, if it should change:
+  "Its door stands in the corner of the glass, a rune of its own that grows from the runes you keep, as yours does."
+  Not changed without the author's word.

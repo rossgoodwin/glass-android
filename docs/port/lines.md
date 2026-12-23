@@ -173,7 +173,13 @@ same one the flight uses.
 | The card | `Layer.LINES_CARD`, through `Layers.card` | Rises once the rune is met, the keyboard is down and no other card wants the place. Lines comes first at its open; every other first-time card waits (`LinesGate.holding`), the boarding pass's too. iOS waits a breath of 1.5 s first; here it rises as the glass comes up, as Trip's does. |
 | The doors | `Layer.DOOR` | Android's glass has no rune corner (the rune stands in the middle), so the doors are a column at the bottom start, as the gear and the camera stand at the bottom end: Lines' at 20 dp from the edges, Trip's one step (56 dp) above it, each 44 dp. Each keeps its place whether or not the other is there. `GatesWiringTest` holds their bounds clear of each other, the gear, the camera and the cards. |
 | The screen | `Layer.SCREEN` | `LinesScreen`, over everything; Back or Done closes it. |
-| The Tree widget's tap | `MainActivity.tapped` | The widget's intent carries `LinesWidgetTree.url` and nothing else; `LinesGate.tapped` opens Lines if it has come up. |
+| The Tree widget's tap | `MainActivity.tapped` | The widget's intent carries `LinesWidgetTree.url` and nothing else, and goes to the Glass already up (its `onNewIntent`) where there is one; `LinesGate.tapped` opens Lines if it has come up. |
 | The declaration | `Declaration.rows` | `linesMet`, `lines`, `linesWidget` (kept) and `linesShared` (handed on), covered until Lines has come up (`Cover.LINES`, `Found.lines`), as on iOS. Trip's five rows are covered the same way until Trip has come up (`Cover.TRIP`, `Found.trip`). `MainActivity.forgot` hands the deleted rows to `LinesGate.forgot`. |
 
 iOS prints nothing on paper: its "print" is the frame's picture. So Android's print framework isn't used.
+
+## Pictures
+
+`docs/pictures/lines-door.png` (the door alone), `doors.png` (Lines' door with the flight's above it) and
+`lines-tree-widget.png` (the Tree widget after ten forks), from the emulator on 2026-12-23. There is no picture of
+Lines' own screen here: every view of it shows the story's words.
