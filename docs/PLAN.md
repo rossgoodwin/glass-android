@@ -101,8 +101,8 @@ promo codes work once each. So "Have a code?" also takes one code of the app's o
 device against a SHA-256 in the source. The code itself is in no repository; the author holds it. Changing the digest
 shuts every device the old code opened, at that update, and the Play Console's sign in details must change with it.
 
-- **Before a build with it reaches any Play track:** the privacy page lists the new record (`fares.review`), and the
-  author has approved the words in `docs/words/review.md`.
+- The author approved the words (`docs/words/review.md`) and the privacy page's line for `fares.review`, 2026-12-23.
+- Version code 1, the first Beta, is without it; version code 2 is the first build with it.
 
 ## The privacy page
 

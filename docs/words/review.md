@@ -1,9 +1,9 @@
-# Words: the reviewers' code (drafts for the author)
+# Words: the reviewers' code
 
-New on Android, 2026-12-23; iOS has no such code. Each is a draft until the author says so. The approved
+New on Android, 2026-12-23; iOS has no such code. **Approved by the author, 2026-12-23**, as they stand. The approved
 `fares_code_note` stands unchanged: it speaks of codes for Forever, which still go through Google Play.
 
-| Key | Draft |
+| Key | Words |
 |---|---|
 | `fares_review_note` | Reviewing Glass for Google Play? Type the code from the sign-in details here. It opens everything on this phone, and nothing is bought. |
 | `fares_review_field` | Review code |
