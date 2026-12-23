@@ -67,7 +67,7 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 | The Beta build and its tuning panel; Listen under Battery Saver | In, wired |
 | The camera sky; what the keys, the apple and the hinge feel like | In, wired. No sight ring yet |
 | App shortcuts; tablets and large screens; a larger widget | In, wired |
-| The Pilot's notes | The band is wired at the foot of the Instruments card; the compass sky's line shows. No note is written: Google's library for the phone's model reports its own use to Google, so it was left out (`docs/port/notes-model.md`): waiting on the author |
+| The Pilot's notes | The band is wired at the foot of the Instruments card; the compass sky's line shows. No note is written: Google's library for the phone's model reports its own use to Google, so it was left out (`docs/port/notes-model.md`). Settled by the author, 2026-12-23: the notes stay off |
 | The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its card comes at an open after Lines' has; its door stands above Lines' at the bottom start |
 | Lines (the story gate): its card, door, screen, shutter and Tree widget | In, wired, where the build has the story. The story is kept outside this repository and copied in for the author's builds (`docs/port/lines.md`); a build without it has no Lines |
 
