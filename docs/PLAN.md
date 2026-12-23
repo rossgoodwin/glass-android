@@ -120,6 +120,15 @@ to keep it true.
   app as well as on the listing. The declaration may count as the text; the app has no link to the page. A link would
   be an address handed to the browser: a new entry in `Declaration.opens`.
 
+## To fix in the next version
+
+- **The status bar in Brightly** (seen 2026-12-23 on the emulator, version code 2's code). With the phone in dark mode
+  and Glass in Brightly, the clock and the battery stay white on Brightly's white ground, so they can't be read. With
+  the phone in light mode they're dark, as they should be. Likely cause: `enableEdgeToEdge()` in `MainActivity.onCreate`
+  picks the icons' color from the phone's theme, not from the look. The fix: set the icons from the look each time it
+  changes (dark in Brightly, light in Darkly and over the camera). Check the other way round too, the phone in light
+  mode and Glass in Darkly, which wasn't looked at.
+
 ## On hardware: the first phone's checklist
 
 - Turn the phone through a full circle on a table: N on the card stays on true north (compare a compass app).
