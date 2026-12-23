@@ -99,7 +99,7 @@
     <string name="transit_notice_certificate">A certificate of trip completion is waiting in Trip.</string>
     <string name="transit_notices_card_title">Notices from your craft</string>
     <string name="transit_notices_card_line">The flight goes on while Glass is closed, so the craft can send word. Glass can leave these notifications with Android: one each time the craft takes up a hold on your plan, one if it crashes, and one before a crash if you set a crash warning. Glass works out their times on your phone from the flight itself. Nothing is sent anywhere. Android holds their times on your phone and wakes Glass for a moment to show each one when it is due, and the declaration lists them. One can come a few minutes late while the phone is saving power. Without notifications, the flight recorder still tells you everything when you open Trip.</string>
-    <string name="transit_notices_card_next">Android will ask whether Glass may send notifications.</string>
+    <string name="transit_notices_card_next">Android will ask about notifications next.</string>
     <string name="transit_notices_card_ask">Continue</string>
     <string name="transit_notices_denied">Notifications are off for Glass in Android\'s settings, so the craft tells you what happened only when you open Trip.</string>
     <string name="transit_notices_settings">Open Settings</string>

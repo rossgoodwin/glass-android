@@ -39,14 +39,14 @@ import com.rossgoodwin.glass.ui.GlassCard
  * stick rests while it is up.
  */
 @Composable
-fun TransitNoticeCard(onContinue: () -> Unit, modifier: Modifier = Modifier) {
+fun TransitNoticeCard(prompts: Boolean, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     GlassCard(modifier.testTag("transit.notices.card")) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.transit_notices_card_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Box(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.transit_notices_card_line), style = MaterialTheme.typography.bodyMedium)
             }
-            Text(stringResource(R.string.transit_notices_card_next), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
+            if (prompts) Text(stringResource(R.string.transit_notices_card_next), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
             Row {
                 Spacer(Modifier.weight(1f))
                 Button(onClick = onContinue, modifier = Modifier.testTag("transit.notices.card.ask")) { Text(stringResource(R.string.transit_notices_card_ask)) }
@@ -63,7 +63,7 @@ fun TransitNoticeLayer(deck: TransitDeck, modifier: Modifier = Modifier, notices
     LaunchedEffect(Unit) { notices.opened() }
     // the stick rests while the card is read
     DisposableEffect(up) { deck.cover("notices", up); onDispose { deck.cover("notices", false) } }
-    if (up) TransitNoticeCard(
+    if (up) TransitNoticeCard(notices.prompts,
         onContinue = { if (notices.prompts) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else notices.answered() },
         modifier = modifier)
 }
