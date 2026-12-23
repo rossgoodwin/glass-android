@@ -45,6 +45,17 @@ The privacy policy is at https://rossgoodwin.com/glass/android/privacy, from `gl
 - The page names one thing the app's own declaration doesn't yet: Google Play's billing library sends Google reports
   on its own calls, with details of the phone (`docs/PLAN.md`, "The privacy page").
 
+## The terms page
+
+The terms of service are at https://rossgoodwin.com/glass/android/terms, from `glass/android/terms.html` in the same repo and
+its sitemap. Google Play shows the link on the listing.
+
+- It describes the app as it is: what each pass buys, how passes stack, restoring, refunds, what may be shared. A
+  change to `Fares`, `Meter` or `Store` that alters any of that goes onto the page, with its date at the foot, before
+  a build that carries it reaches any Play track.
+- It promises that a change won't take away a pass already bought.
+- Wording new to the page is a draft until the author approves it.
+
 ## Pushing
 
 - Docs, tests and CI: push when needed.

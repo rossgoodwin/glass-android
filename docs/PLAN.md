@@ -110,6 +110,12 @@ to keep it true.
   app as well as on the listing. The declaration may count as the text; the app has no link to the page. A link would
   be an address handed to the browser: a new entry in `Declaration.opens`.
 
+## The terms page
+
+https://rossgoodwin.com/glass/android/terms, written 2026-12-23 from the code (`Fares.kt`, `Store.kt`) and the app's own words
+on the risk and fare screens. It goes in the Play Console under App content, "App-level trader status and Terms of
+Service". `CLAUDE.md` says how to keep it true.
+
 ## On hardware: the first phone's checklist
 
 - Turn the phone through a full circle on a table: N on the card stays on true north (compare a compass app).
