@@ -99,6 +99,23 @@ class TransitPlacesTest {
         assertEquals(f, Flight.fromJson(f.toJson()))
     }
 
+    /** Not in the Swift tests: a kept flight is the same flight to the bit, a zero's sign included. */
+    @Test fun aKeptFlightIsTheSameToTheBit() {
+        val sky = TestStill()
+        val f = testCoasting(V(3e8, 1e7, 0.0), V(0.6, -0.8, -0.0), 500.0, sky, 0.0)
+        assertEquals("-0.0", Kept.write(-0.0)); assertEquals("0", Kept.write(0.0)); assertEquals("1.0E300", Kept.write(1e300))
+        f.advance(300.0, sky)
+        val back = Flight.fromJson(f.toJson())
+        assertEquals(f, back)
+        for ((a, b) in listOf(f.craft.at to back.craft.at, f.craft.nose to back.craft.nose, f.craft.up to back.craft.up)) {
+            assertEquals(a.x.toRawBits(), b.x.toRawBits()); assertEquals(a.y.toRawBits(), b.y.toRawBits()); assertEquals(a.z.toRawBits(), b.z.toRawBits())
+        }
+        val c = f.copy()
+        assertEquals(f.craft.nose.x.toRawBits(), c.craft.nose.x.toRawBits()); assertEquals(f.craft.up.z.toRawBits(), c.craft.up.z.toRawBits())
+        f.advance(900.0, sky); back.advance(900.0, sky); c.advance(900.0, sky)
+        assertEquals(f, back); assertEquals(f, c)
+    }
+
     // Flying to them
 
     @Test fun nothingChartedIsFlownThrough() {

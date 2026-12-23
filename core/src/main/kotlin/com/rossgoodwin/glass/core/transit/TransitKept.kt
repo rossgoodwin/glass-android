@@ -21,7 +21,9 @@ object Kept {
             null -> b.append("null")
             is Boolean -> b.append(v)
             is Int, is Long -> b.append(v)
-            is Double -> b.append(if (v.isFinite()) (if (v == Math.rint(v) && Math.abs(v) < 1e15) v.toLong().toString() else v.toString()) else "null")
+            // a whole number is written short; a zero below nothing keeps its sign, as the iOS app writes it
+            is Double -> b.append(if (!v.isFinite()) "null" else if (v == 0.0 && 1 / v < 0) "-0.0"
+                else if (v == Math.rint(v) && Math.abs(v) < 1e15) v.toLong().toString() else v.toString())
             is Number -> b.append(v)
             is String -> text(b, v)
             is Map<*, *> -> {
