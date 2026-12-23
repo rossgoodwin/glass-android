@@ -8,7 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      # The tests' stand-in for Android is fetched once and kept: a failed fetch failed the build twice.
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/repository/org/robolectric, key: robolectric-android-all-34 }
       - name: The Android platform the app compiles against
         run: yes | "$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null || true
       - run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug
