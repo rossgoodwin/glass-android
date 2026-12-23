@@ -11,4 +11,5 @@ jobs:
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - name: The Android platform the app compiles against
         run: yes | "$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null || true
+      - run: ./gradlew :app:fetchRobolectricAndroid && ls -l app/build/robolectric-android
       - run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug

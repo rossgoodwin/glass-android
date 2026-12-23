@@ -79,6 +79,7 @@ val robolectricJars = layout.buildDirectory.dir("robolectric-android")
 val fetchRobolectricAndroid by tasks.registering(Copy::class) { from(robolectricAndroid); into(robolectricJars) }
 tasks.withType<Test>().configureEach {
     dependsOn(fetchRobolectricAndroid)
+    testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricJars.get().asFile.path)
 }
