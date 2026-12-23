@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The funnel (the first open's paperwork), the units, and the line for a phone with no compass. The words of Glass
+     for iOS where the screen is the same screen; every word that differs is a draft for the author, listed in
+     docs/words/funnel-units.md. -->
+<resources>
+    <!-- the funnel -->
+    <string name="funnel_next">Continue</string>
+    <string name="funnel_bar">Paperwork</string>
+    <string name="funnel_bar_value">Step %1$d of %2$d</string>
+    <string name="funnel_sheet">Sheet %1$d of %2$d</string>
+    <string name="funnel_intro_title">What this is</string>
+    <string name="funnel_intro_p1">Glass is an experimental narrative experience layered on a tool.</string>
+    <string name="funnel_intro_p2">The tool is the spheres. You may have seen them in the pictures on Google Play: a large one in the middle that draws the sky around you, and eight small ones around it, each with one reading of the world (the pressure, the wind, the sea, and five more).</string>
+    <string name="funnel_intro_p3">The narrative reveals itself over time. Some of it turns up on the first day and some takes a week, and it asks nothing of you except that you open Glass now and then.</string>
+    <string name="funnel_intro_p4">Paperwork comes first: a few short sheets about the spheres, with a ten-question test dealt in between them. Budget five minutes. Glass keeps your place if you have to leave.</string>
+    <string name="funnel_opening_title">How the spheres start</string>
+    <string name="funnel_opening_p1">A sphere that needs your location starts dark. Pressure, Wind, Air, Cloud, the Sea, and the sky in the middle all need it. Kp, the news tone, and the chatter need nothing from you, so they light by themselves.</string>
+    <string name="funnel_opening_p2">You light the rest yourself, on the glass. A card says what Glass will read and what it keeps, and then Android asks its own question. (Android makes every app ask this way.) Say no and those spheres stay dark while the others carry on.</string>
+    <string name="funnel_opening_p3">Nothing in this paperwork asks Android for anything. The sheets explain, and the asking waits for the glass.</string>
+    <string name="funnel_opening_p4">The test decides how much sky the middle sphere draws. Its ten questions cover the sky at about the level of high school science, and they come one at a time between the sheets. Answer them all and the sky runs out to the largest structures anyone has mapped. Miss one of the first two and you get a compass, whatever comes after.</string>
+    <string name="funnel_opening_p5">\"Ask the Pilot\" sits under every question. Ask him and he signs off on any sky you pick, with no questions of his own. You can also retake the test from Settings whenever you like.</string>
+    <string name="funnel_skip">Skip the paperwork</string>
+    <string name="funnel_skip_title">Skip the paperwork?</string>
+    <string name="funnel_skip_p1">You can, and Glass will be the poorer for it. The test decides how much sky you get, so without it the middle sphere holds a compass and nothing else. The units follow this phone\'s own settings, and the spheres go unexplained.</string>
+    <string name="funnel_skip_p2">Glass keeps your place here. To come back, open Settings on the glass (the gear) and choose \"Finish the paperwork\".</string>
+    <string name="funnel_skip_yes">Skip it</string>
+    <string name="funnel_skip_no">Keep going</string>
+    <string name="funnel_p01_title">Place and units</string>
+    <string name="funnel_p01_place">Place</string>
+    <string name="funnel_p01_place_p1">The middle sphere draws the sky as it stands over one place, wherever this phone happens to be. Glass doesn\'t ask for your location on this sheet. On the glass, a card explains what your location gets used for, and Android asks after it.</string>
+    <string name="funnel_p01_place_p2">Without a location the compass still finds north, and the Sun, the Moon, and everything past them wait for a place.</string>
+    <string name="funnel_p01_units_p1">Air reads in degrees Celsius or Fahrenheit. Until you pick, Glass goes by this phone\'s region, and by its Temperature setting where the phone has one.</string>
+    <string name="funnel_p01_units_p2">Pick here, or later in Settings. Wind reads in knots and Pressure in hectopascals either way.</string>
+    <string name="funnel_p02_title">Weather</string>
+    <string name="funnel_p02_p1">Four spheres read the air around you: Pressure, Wind, Air, and Cloud.</string>
+    <string name="funnel_p02_p2">Pressure comes from this phone\'s own barometer, corrected to sea level with the height of the ground where you are, the way weather reports give it. Wind, Air, and Cloud come from MET Norway, Norway\'s weather service, which Glass asks about the place you\'re in, rounded to about a kilometer.</string>
+    <string name="funnel_p02_p3">All four need your location, so all four start dark. They light once Glass has your location.</string>
+    <string name="funnel_p03_title">Sky</string>
+    <string name="funnel_p03_p1">The large sphere in the middle holds the sky, as far out as the test lets it reach.</string>
+    <string name="funnel_p03_p2">The compass rules it. Which way the phone faces turns the sphere, and how the phone leans tilts it, so north on the glass stays north of you.</string>
+    <string name="funnel_p03_p3">Android asks no permission for motion, so this part works from the first second. Glass reads it while the glass shows and keeps none of it.</string>
+    <string name="funnel_p03_p4">A finger never moves the sky. You move it by moving.</string>
+    <string name="funnel_p04_title">Space weather</string>
+    <string name="funnel_p04_p1">Kp measures how hard the Sun\'s wind shakes Earth\'s magnetic field, on a scale from 0 to 9. From 5 up, forecasters call it a geomagnetic storm, and the aurora shows farther from the poles than usual.</string>
+    <string name="funnel_p04_p2">Kp reads the same for everyone on Earth, so Glass needs nothing of yours to show it, and its sphere lights by itself.</string>
+    <string name="funnel_p04_p3">The figure comes from NOAA by way of the board, which a later sheet explains.</string>
+    <string name="funnel_p05_title">Ground</string>
+    <string name="funnel_p05_p1">One sphere reads the water. The Sea shows the water near you rising or falling, from NOAA\'s forecast of the tide and the surge.</string>
+    <string name="funnel_p05_p2">The board hands every Glass the same copy of that forecast, about 1,700 places along the world\'s coasts, and your phone finds the nearest one itself, so your location never leaves the phone for it. The finding still needs your location, which means the Sea starts dark with the weather.</string>
+    <string name="funnel_p05_p3">NOAA\'s places crowd the coasts of the United States and thin out elsewhere. With none within 75 kilometers of you, your phone works out the tide alone, from a tide gauge\'s record or from a model of the open coast, and no weather goes into it. Inland, the Sea stays empty.</string>
+    <string name="funnel_p07_title">Culture</string>
+    <string name="funnel_p07_p1">Two spheres read people. News tone says whether the world\'s news coverage reads brighter or darker than it has over the past week: above zero for brighter, below for darker. Chatter counts the posts going up on Bluesky each second.</string>
+    <string name="funnel_p07_p2">Both come from the board, at board.rossgoodwin.com. It reads the tone from GDELT (a public index of the world\'s news), the posts from Bluesky\'s public feed, and Kp from NOAA, once for every Glass, and hands each phone the same copy. That copy carries the tone twice: once from news written in English, and once from news in every language GDELT reads. A phone whose region is the United States or the United Kingdom shows the first, and any other phone shows the second. The phone picks by itself, from its language and region settings, and the board never hears which.</string>
+    <string name="funnel_p07_p3">Your phone\'s request to the board carries nothing of yours. The board sees your phone\'s internet address, as any website does, and keeps no record of the request. None of the three depends on where you are, so these spheres light by themselves.</string>
+    <string name="funnel_p10_title">Checks</string>
+    <string name="funnel_p10_p1">The last look round before the glass.</string>
+    <string name="funnel_p10_sky">Your sky</string>
+    <string name="funnel_p10_sky_score">The test put you here. You can take it again from Settings whenever you like, and the newest sky stands, a smaller one included.</string>
+    <string name="funnel_p10_sky_pilot">The Pilot signed off on this one. If you want a different sky later, Settings has \"Retake the test\".</string>
+    <string name="funnel_p10_compass_score">Your sky holds a compass and nothing else: the heading and the horizon. The test decides how much sky you get, and this time one of the first two answers missed. Nothing about that is final, and the Pilot thinks no less of you. Take the test again now, or later from Settings under \"Retake the test\". \"Ask the Pilot\" sits under every question, and he signs off on any sky you ask for.</string>
+    <string name="funnel_p10_compass_pilot">Your sky holds a compass and nothing else: the heading and the horizon. You asked the Pilot for it, and he signed off. If you want more sky, take the test again now, or later from Settings under \"Retake the test\".</string>
+    <string name="funnel_p10_retake">Take the test again</string>
+    <string name="funnel_p10_spheres">The spheres</string>
+    <string name="funnel_p10_dark">Dark until you light them</string>
+    <string name="funnel_p10_dark_place">Pressure, Wind, Air, Cloud, the Sea, and the sky itself: once Glass has your location.</string>
+    <string name="funnel_p10_lit">Lit from the start</string>
+    <string name="funnel_p10_lit_board">Kp, News tone, and Chatter.</string>
+    <string name="funnel_p10_no">You can change a no to Android later in the phone\'s Settings, under Apps, Glass, Permissions.</string>
+    <string name="settings_funnel">Finish the paperwork</string>
+    <string name="settings_funnel_note">You skipped the paperwork, so your sky holds a compass and nothing else. Glass kept your place. Finishing brings the rest of the test with it, and the sky the test picks replaces the compass.</string>
+    <string name="settings_goat_compass">Your sky holds a compass and nothing else because the test came out that way. A retake can change it, and \"Ask the Pilot\" sits under every question.</string>
+    <string name="declaration_funnel">Paperwork</string>
+    <string name="declaration_funnel_drives">Your place in the paperwork Glass opens with: which pages you\'ve read, your answers to the test so far, and whether you skipped or finished it. The answers go when the paperwork ends.</string>
+    <string name="declaration_funnel_after">Paperwork left partway starts again from its first page the next time you open Glass. Finished or skipped, it counts as finished while Glass keeps your sky.</string>
+
+    <!-- the units -->
+    <string name="settings_units">Units</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+    <string name="settings_units_note">Air reads in the degrees you pick here. Until you pick, Glass goes by this phone\'s region, and by its Temperature setting where the phone has one. Wind stays in knots and Pressure in hectopascals either way.</string>
+    <string name="declaration_units">Units</string>
+    <string name="declaration_units_drives">Whether Air reads in degrees Celsius or Fahrenheit, once you\'ve picked in Settings. Until then Glass keeps nothing here and goes by this phone\'s region and Temperature setting.</string>
+    <string name="declaration_units_after">Air goes back to this phone\'s region and Temperature setting.</string>
+    <string name="weather_voice_temp_f">%1$d degrees Fahrenheit</string>
+
+    <!-- the sensors, by what the phone reports -->
+    <string name="settings_compass_none">This device reports no compass, so Glass can\'t tell which way you face, and north stays at the top of the glass. The Sun, the Moon, and the planets line up with the real ones while you face true north with the screen in front of you, or, with the device lying flat, while its top edge points north.</string>
+</resources>
