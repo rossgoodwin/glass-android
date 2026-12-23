@@ -110,7 +110,12 @@ class Clock {
     }
 
     /** fitLabels' fixed box for the clock and the time aloft, kept clear whether or not their figures have come in. */
-    fun reserve() = doubleArrayOf(500 - cf * 0.95, y - cf * 0.8, 500 + cf * 0.95, ey + 4)
+    fun reserve() = doubleArrayOf(500 - cf * 0.95, y - cf * 0.8, 500 + cf * 0.95, ey + 4 + under)
+    /** A row the box grows by under the time aloft: the pass's line while a pass runs. 0 otherwise, the page's box
+     *  exactly. */
+    @JvmField var under = 0.0
+    /** The clock's place as the plane's spokes stop short of it (Galaxy.spoke's box): the page's box, without that row. */
+    fun spokeBox() = doubleArrayOf(500 - cf * 0.95, y - cf * 0.8, 500 + cf * 0.95, ey + 4)
 
     /** zrPlace's z.box: each text's box as getBBox gives it (its advance across, the font's ascent and descent up and
      *  down), for whichever has figures in it. */

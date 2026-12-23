@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.core.apple
 
+import com.rossgoodwin.glass.core.goat.GoatTier
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
@@ -26,6 +27,19 @@ object AppleIntro {
      *  card waits for the next open. Held in memory only: set when the glass comes up from the introduction, cleared
      *  when Glass goes to the background. Main thread only. */
     @JvmField var thisOpen = false
+    /** The introduction is on screen, the glass built underneath it: from the core's hold until the apple lands.
+     *  Nothing rises on the glass meanwhile. Held in memory only; main thread only. */
+    @JvmField var showing = false
+
+    /** Whether the place's card may rise now, as far as the apple's introduction goes. At any other open, yes. At the
+     *  apple's own open the card used to wait for the next, and so did the sky: the glass draws no body until it has a
+     *  place, so a first glass at any sky looked like the compass's. So at the apple's open the card comes once the
+     *  apple has landed, when the sky chosen is more than the compass's; the compass's own sky draws nothing that needs
+     *  a place at once, and its card still waits for the next open. The rune's card waits as before. */
+    fun placeCardMay(thisOpen: Boolean, showing: Boolean, sky: GoatTier): Boolean {
+        if (showing) return false
+        return !thisOpen || sky > GoatTier.compass
+    }
 
     // ---------------------------------------------------------------- the script
     /** The apple fades in, whole. */
