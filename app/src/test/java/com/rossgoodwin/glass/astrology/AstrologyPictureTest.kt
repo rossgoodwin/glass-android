@@ -16,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,8 +29,6 @@ import java.io.File
  * stand on the glass once Astrology's record gives a chart, with a place (the hoop) and without one (the flat ring
  * stands in), and no body comes with them that the tier doesn't show.
  *
- * Ignored until the glass's own drawing lets the zodiac through below the planets' tier (Picture.zodiacDraw; the
- * change is in docs/port/astrology-wiring.patch). With that change in, take the @Ignore off: the test passes.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -60,7 +57,6 @@ class AstrologyPictureTest {
         return px
     }
 
-    @Ignore("until Picture.zodiacDraw stops gating the zodiac by the tier: docs/port/astrology-wiring.patch")
     @Test fun everyTierDrawsTheZodiacOnItsSwitch() {
         val n = Sky.PL.size
         for (t in GoatTier.entries) for (place in listOf(true, false)) {

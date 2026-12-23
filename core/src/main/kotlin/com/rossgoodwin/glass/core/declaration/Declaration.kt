@@ -111,6 +111,7 @@ object Declaration {
         DeclarationRow("pressure", Kind.KEPT, listOf("pressure")),
         DeclarationRow("listen", Kind.KEPT, listOf("listen")),
         DeclarationRow("live", Kind.KEPT, listOf("live.gone", "live.card")),
+        DeclarationRow("astrology", Kind.KEPT, listOf("glass.astrology")),
         // read on the phone, kept nowhere
         DeclarationRow("motion", Kind.READ),
         DeclarationRow("hinge", Kind.READ),

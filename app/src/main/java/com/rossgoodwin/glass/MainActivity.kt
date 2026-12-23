@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import com.rossgoodwin.glass.apple.AppleBook
+import com.rossgoodwin.glass.astrology.AstrologyFlags
+import com.rossgoodwin.glass.astrology.AstrologySheet
 import com.rossgoodwin.glass.apple.AppleIntroScreen
 import com.rossgoodwin.glass.core.apple.AppleIntro
 import com.rossgoodwin.glass.core.declaration.Found
@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
     private var settings by mutableStateOf(false)
     private var retake by mutableStateOf(false)
     private var faresSheet by mutableStateOf(false)
+    private var astrology by mutableStateOf(false)          // the Astrology view is open
     private var wanting by mutableStateOf(setOf<Layer>())   // the cards that want the one place
     private var touchedAt by mutableStateOf(0L)
     private var lines by mutableStateOf(emptyList<InstrumentWords.Line>())
@@ -110,6 +113,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(b)
         enableEdgeToEdge()
         book = Book.of(this)
+        AstrologyFlags.apply(intent, book)   // a debug launch's record, before the glass reads it
         glass = GlassView(this, book)
         glass.onTouch = { touchedAt = System.currentTimeMillis() }
         hub = InstrumentHub(this, book); place = PlaceSource(this, book)
@@ -146,6 +150,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        if (AstrologyFlags.apply(intent, book)) glass.read()
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
     }
 
@@ -210,6 +215,8 @@ class MainActivity : ComponentActivity() {
                 if (retake) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     GoatScreen(onChosen = { sky = it; retake = false; glassOn() }, onClose = { retake = false })
                 }
+                // the Astrology view: a sheet of its own, the glass showing above it, each change drawn at once
+                if (astrology) AstrologySheet(onClose = { astrology = false }, onChanged = { glass.read() })
                 if (faresSheet) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     androidx.activity.compose.BackHandler { faresSheet = false }
                     FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true)
@@ -227,6 +234,7 @@ class MainActivity : ComponentActivity() {
                         SettingsRow(stringResource(R.string.settings_fares), onClick = { settings = false; faresSheet = true })
                         SettingsRow(stringResource(R.string.settings_goat), onClick = { settings = false; retake = true }, note = stringResource(R.string.settings_goat_note))
                         SettingsRow(stringResource(R.string.settings_place), onClick = { settings = false; wanting = wanting + Layer.PLACE_CARD })
+                        SettingsRow(stringResource(R.string.settings_astrology), onClick = { settings = false; astrology = true })
                         SettingsRow(stringResource(R.string.settings_wallpaper), onClick = { openWallpaperPicker(this@MainActivity) })
                     },
                 ) }

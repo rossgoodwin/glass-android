@@ -64,7 +64,7 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
     fun read() {
         val now = System.currentTimeMillis()
         val p = book.place(); scene.place(p?.first, p?.second, now)
-        scene.chart(false, "", "", "")
+        com.rossgoodwin.glass.astrology.AstrologyBook.hand(scene, book)   // the zodiac, by Astrology's own switch at any sky
         if (scene.records({ k -> book.json(k) }, book.seed(), null, null, now)) frames() else invalidate()
     }
 

@@ -311,8 +311,10 @@ object Picture {
      */
     private fun zodiacDraw(c: Canvas, sc: Scene, sky: SkyAt?, P: Proj, f: Frame, phone: Boolean, lab: Float, labSize: Float) {
         val Z = sc.zodiac; val marks = sc.labels.marks; val n = Sky.PL.size; val DR = sc.DR
-        if (sc.tier < 2 || !Z.at(f.time, sc.lat, sc.lon)) { for (k in 0 until n) marks[n + k].on = false; return }
-        if (sky != null) for (j in 0 until n) { val b = P.at(sky.v[j], DR); val m = marks[j]; m.X = b[0]; m.Y = b[1]; m.r = sky.fr[j].ext; m.on = true }
+        // the zodiac comes with its chart (the Astrology view's switch and a birth date) at every tier; without one, nothing of it
+        fun shown(j: Int) = sc.tier >= 2 || (sc.tier >= 1 && j <= 1)   // a body the sky test's tier shows: the Sun and the Moon come at 1, the planets at 2
+        if (!Z.at(f.time, sc.lat, sc.lon)) { for (k in 0 until n) marks[n + k].on = false; return }
+        if (sky != null) for (j in 0 until n) { val b = P.at(sky.v[j], DR); val m = marks[j]; m.X = b[0]; m.Y = b[1]; m.r = sky.fr[j].ext; m.on = shown(j) }
         val fz = if (phone) 20.0 else 13.0; val hf = fz * 0.78
         val letters = (0 until 4).map { val a = it * 90 * RAD; sc.glass.rot(500 + (DR + 16) * sin(a), 500 - (DR + 16) * cos(a)) }
         val bods = giveWay().filter { marks[it].on }.map { doubleArrayOf(marks[it].X, marks[it].Y, marks[it].r + hf * 0.7) }   // the bodies, and the black hole's mark as Galaxy last set it
@@ -321,7 +323,7 @@ object Picture {
         Z.drawLabels(c, lab, phone, f.time, sc.glass.calm, sc.signNamed(f.time), word)
         for (k in 0 until n) {   // the ring's marks: a dot where the body falls in the chart, and its glyph, placed by fitLabels
             val m = marks[n + k]
-            if (!Z.flat || k >= Z.ringAt.size) { m.on = false; continue }
+            if (!Z.flat || k >= Z.ringAt.size || !shown(k)) { m.on = false; continue }   // a body's mark on the ring only where the tier shows the body
             val q = Z.ringAt[k]; m.X = q[0]; m.Y = q[1]; m.r = 2.5; m.far = false; m.depth = 0.0; m.on = true
             val ma = Z.markAlpha(k, f.time, sc.glass.calm)   // in over four seconds when the ring is first drawn
             fl.reset(); fl.isAntiAlias = true; fl.color = col(ACC, ma); c.drawCircle(q[0].toFloat(), q[1].toFloat(), 2.5f, fl)
