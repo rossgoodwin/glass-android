@@ -70,7 +70,8 @@ class TransitCertificateMade(val serial: Long, val pdf: ByteArray?, val name: St
 
 /** The certificate's control and card. `button` places the control, `card` the card. */
 @Composable
-fun TransitCertificateLayer(deck: TransitDeck, rune: Rune?, ends: RuneEnds, button: Modifier, card: Modifier) {
+fun TransitCertificateLayer(deck: TransitDeck, rune: Rune?, ends: RuneEnds, button: Modifier, card: Modifier,
+                            notices: TransitNotices = TransitNotices.of(LocalContext.current)) {
     val context = LocalContext.current
     var up by remember { mutableStateOf(false) }
     var made by remember { mutableStateOf<TransitCertificateMade?>(null) }
@@ -108,7 +109,8 @@ fun TransitCertificateLayer(deck: TransitDeck, rune: Rune?, ends: RuneEnds, butt
         TransitChip(stringResource(R.string.transit_certificate_open), onClick = { up = true },
             modifier = button.testTag("transit.certificate.open").semantics { contentDescription = label })
     }
-    if (trip != null && up) {
+    // one card at a time: while the card before Android's prompt is up, this one waits under it
+    if (trip != null && up && !notices.card) {
         val m = made?.takeIf { it.serial == trip.serial }
         TransitCertificateCard(
             facts = remember(trip.serial) { Certificate.facts(trip, deck.sky, TransitWords.certificate(context)) },
