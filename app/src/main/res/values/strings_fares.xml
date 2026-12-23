@@ -6,7 +6,7 @@
     <string name="fares_lede">Glass opens while you hold a pass. Every pass opens every gate in the terminal.</string>
     <string name="fares_timed">Timed glass</string>
     <string name="fares_untimed">Untimed glass</string>
-    <string name="fares_timed_note">A pass bought while another runs starts when that one ends.</string>
+    <string name="fares_timed_note">Six hours and one day buy hours of use. The meter runs only while Glass is open on your screen, so you can spend them over as many days as you like, and hours bought on top add up. A week, a month, or a year starts the moment you buy it. Your hours wait underneath until it ends, and a second one bought on top starts when the first runs out.</string>
     <string name="fares_untimed_note">Forever opens everything Glass has now and everything it adds later.</string>
     <string name="fares_pass_hours6">Six hours</string>
     <string name="fares_pass_day">One day</string>
@@ -22,7 +22,7 @@
     <string name="fares_declaration">Declaration</string>
     <string name="fares_ended_title">Your pass has ended</string>
     <string name="fares_ended">Everything Glass keeps is still on your phone, where you left it. A new pass picks up from there.</string>
-    <string name="fares_pending">Waiting for approval. The pass\'s time counts from your request.</string>
+    <string name="fares_pending">Waiting for approval. A week, a month, or a year counts from your request. Hours of use start when you use them.</string>
     <string name="fares_failed">The purchase didn\'t go through. Try again, or come back later.</string>
     <string name="fares_noPrices">Google Play\'s prices didn\'t come through this time.</string>
     <string name="fares_retry">Try Again</string>

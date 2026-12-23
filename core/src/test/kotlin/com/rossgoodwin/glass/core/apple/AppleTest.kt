@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.core.apple
 
+import com.rossgoodwin.glass.core.goat.GoatTier
+import com.rossgoodwin.glass.core.runes.RuneIntro
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.test.Test
@@ -81,6 +83,19 @@ class AppleTest {
 }
 
 class AppleIntroTest {
+    /** The place's card at the apple's own open: never under the introduction; once the apple has landed, when the
+     *  sky chosen needs a place to show at all; the compass's waits for the next open, as before. */
+    @Test fun thePlacesCardComesAtTheApplesOpenWhenTheSkyNeedsAPlace() {
+        for (t in GoatTier.entries) {
+            assertFalse(AppleIntro.placeCardMay(thisOpen = true, showing = true, sky = t), "$t: nothing rises under the introduction")
+            assertEquals(t > GoatTier.compass, AppleIntro.placeCardMay(thisOpen = true, showing = false, sky = t), "$t, the apple landed")
+            assertTrue(AppleIntro.placeCardMay(thisOpen = false, showing = false, sky = t), "$t, any other open")
+        }
+        // and the rune's card still waits for the next open, whatever the place's does
+        val r = RuneIntro(); r.showing(true, 0)
+        assertNull(r.left(met = false, firstOpen = true, now = 60_000))
+    }
+
     private fun near(a: Double, b: Double, what: String = "") = assertTrue(abs(a - b) < 1e-9, "$what: $a, not $b")
 
     @Test fun dueOnlyBeforeTheGlassFirstShows() {

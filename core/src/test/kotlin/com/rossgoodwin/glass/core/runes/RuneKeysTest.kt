@@ -325,3 +325,30 @@ class RuneKeysTest {
         assertNull(RuneKeyLayout(951.0).crease)
     }
 }
+
+/** The keys on a tablet's width: taller once they're wide, never on a phone or an open foldable. */
+class RuneKeysTabletTest {
+    @Test fun aPhonesAndAnOpenFoldablesKeysKeepTheirHeight() {
+        for (w in listOf(320.0, 375.0, 393.0, 440.0, 834.0, 951.0)) assertEquals(RuneKeyLayout.KEYH, RuneKeyLayout(w).keyH, "$w wide")
+    }
+
+    @Test fun aWideTabletsKeysGrowTallerUpToTheirCap() {
+        val eleven = RuneKeyLayout(1210.0); val thirteen = RuneKeyLayout(1376.0)
+        assertEquals(RuneKeyLayout.MAXCOLS, eleven.cols)
+        assertTrue(eleven.keyH > RuneKeyLayout.KEYH)
+        assertTrue(thirteen.keyH >= eleven.keyH)
+        assertTrue(RuneKeyLayout(3000.0).keyH <= RuneKeyLayout.MAXKEYH)
+        for (l in listOf(eleven, thirteen)) {
+            for (p in l.places) { assertEquals(l.keyH, p.frame.h); assertTrue(p.frame.maxY <= l.h) }
+            assertTrue(l.keyH <= l.keyW, "never taller than wide")
+        }
+    }
+
+    /** Split around a crease, the keys keep the whole keyboard's height, so nothing above them moves. */
+    @Test fun aSplitKeyboardKeepsTheWholeOnesHeight() {
+        val w = 1376.0; val crease = Region(668.0, 0.0, 40.0, 900.0)
+        val whole = RuneKeyLayout(w); val split = RuneKeyLayout(w, crease)
+        assertEquals(crease, split.crease)
+        assertEquals(whole.keyH, split.keyH); assertEquals(whole.h, split.h)
+    }
+}

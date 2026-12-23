@@ -63,6 +63,11 @@ fun GlassTheme(brightly: Boolean = false, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (brightly) Light else Dark, typography = Typography(), content = content)
 }
 
+/** A tall button's shape: one whose words can run to two lines or more (a pass, an answer). A rounded rectangle in
+ *  place of Material's capsule, whose round ends crowd a second line's first and last letters. The cards' 28 halved,
+ *  rounded up. Pass it as a button's `shape`. */
+val TallButtonShape = RoundedCornerShape(16.dp)
+
 /** A card over the glass: one at a time, never over the clock, capped so it fits a phone on its side. */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {

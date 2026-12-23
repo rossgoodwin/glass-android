@@ -200,7 +200,7 @@ class RuneKeyLayout(val w: Double, crease: Region? = null) {
 
     val cols: Int
     val keyW: Double
-    val keyH: Double = KEYH
+    val keyH: Double
     val places: List<Place>
     /** The keyboard's height, padding included. */
     val h: Double
@@ -224,33 +224,35 @@ class RuneKeyLayout(val w: Double, crease: Region? = null) {
         this.crease = if (split) crease else null
         val c = if (split) 2 * per else whole
         val kw = if (split) (halfRoom - (per - 1) * GAP) / per else (room - (c - 1) * GAP) / c
+        // a wide screen's keys grow taller with a whole keyboard's key width; split, the height is the whole one's
+        val kh = height((room - (whole - 1) * GAP) / whole)
         val out = ArrayList<Place>()
-        fun y(row: Int) = PAD + row * (KEYH + ROWGAP)
+        fun y(row: Int) = PAD + row * (kh + ROWGAP)
         fun x(col: Int): Double {
             if (!split) return PAD + col * (kw + GAP)
             return if (col < per) PAD + col * (kw + GAP) else w - PAD - halfRoom + (col - per) * (kw + GAP)
         }
         var i = 0
         for (row in 0 until 3) for (col in 0 until c) {
-            if (row == 2 && col == c - 1) { out.add(Place(Key.Delete, Region(x(col), y(row), kw, KEYH))); continue }
-            out.add(Place(Key.Rune(i), Region(x(col), y(row), kw, KEYH)))
+            if (row == 2 && col == c - 1) { out.add(Place(Key.Delete, Region(x(col), y(row), kw, kh))); continue }
+            out.add(Place(Key.Rune(i), Region(x(col), y(row), kw, kh)))
             i++
         }
         // the bottom row: settings and a new sheet each a key wide, return two, "more like these" the rest; split,
         // "more like these" to the crease and return across the right half
         val r3 = y(3); val wide = 2 * kw + GAP
-        out.add(Place(Key.Settings, Region(x(0), r3, kw, KEYH)))
-        out.add(Place(Key.Shuffle, Region(x(1), r3, kw, KEYH)))
+        out.add(Place(Key.Settings, Region(x(0), r3, kw, kh)))
+        out.add(Place(Key.Shuffle, Region(x(1), r3, kw, kh)))
         val likeX = x(2)
         if (split) {
-            out.add(Place(Key.Like, Region(likeX, r3, PAD + halfRoom - likeX, KEYH)))
-            out.add(Place(Key.Done, Region(w - PAD - halfRoom, r3, halfRoom, KEYH)))
+            out.add(Place(Key.Like, Region(likeX, r3, PAD + halfRoom - likeX, kh)))
+            out.add(Place(Key.Done, Region(w - PAD - halfRoom, r3, halfRoom, kh)))
         } else {
             val doneX = PAD + room - wide
-            out.add(Place(Key.Like, Region(likeX, r3, doneX - GAP - likeX, KEYH)))
-            out.add(Place(Key.Done, Region(doneX, r3, wide, KEYH)))
+            out.add(Place(Key.Like, Region(likeX, r3, doneX - GAP - likeX, kh)))
+            out.add(Place(Key.Done, Region(doneX, r3, wide, kh)))
         }
-        cols = c; keyW = kw; places = out
+        cols = c; keyW = kw; keyH = kh; places = out
         h = y(4) - ROWGAP + PAD
     }
 
@@ -278,6 +280,12 @@ class RuneKeyLayout(val w: Double, crease: Region? = null) {
     companion object {
         const val PAD = 6.0; const val GAP = 6.0; const val ROWGAP = 10.0; const val TARGET = 56.0; const val KEYH = 50.0
         const val MINCOLS = 6; const val MAXCOLS = 12
+        /** A tablet: past twelve columns the keys only widen, so on a wide screen they grow taller too, at two-thirds
+         *  of their width, up to MAXKEYH. A phone's keys and an open foldable's (at most about 73 wide) stay KEYH; so
+         *  does a split keyboard, whose height is the whole one's. */
+        const val MAXKEYH = 72.0; const val TALL = 2.0 / 3
+        /** A key's height for a whole keyboard's key width. */
+        fun height(keyW: Double): Double = minOf(MAXKEYH, maxOf(KEYH, keyW * TALL))
         /** The share of the key's shorter side the rune's 100-unit box fills. */
         const val FILL = 0.92
     }

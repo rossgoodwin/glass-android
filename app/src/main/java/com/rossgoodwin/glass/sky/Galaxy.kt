@@ -537,7 +537,7 @@ class Galaxy {
         val k = if (phone) 1.5 else 1.0
 
         // the plane's far half, under everything else of the galaxy's and under the bodies (#mw-p0)
-        box = sc.clock.reserve(); bk = k
+        box = sc.clock.spokeBox(); bk = k
         val T = sc.tier   // the sky test's tier (Scene.tier): a layer past it isn't drawn, and its name stands nowhere
         if (T >= 3) plane(c, P, R, false, sc.you.r)
 

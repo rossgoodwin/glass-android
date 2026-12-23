@@ -24,18 +24,25 @@ enum class Layer {
     CAMERA_CARD,
     /** The rune keyboard and its rune card, opened from the rune's corner. */
     KEYBOARD,
-    /** The instruments' cards, called by a touch on the instrument. */
-    PRESSURE_CARD, WEATHER_CARD, SEA_CARD,
+    /** The instruments' cards, called by a touch on the instrument: Pressure, then Wind, Air and Cloud, then the Sea,
+     *  then the news tone. */
+    PRESSURE_CARD, WEATHER_CARD, SEA_CARD, TONE_CARD,
     /** The place's card (the sky's question before Android's location prompt), first-time. */
     PLACE_CARD,
     /** The rune's introduction, first-time. */
     RUNE_CARD,
+    /** Lines' card, at the open where Lines first comes up. */
+    LINES_CARD,
+    /** Trip's card, at the open where Trip first comes up: an open that began with Lines already met. */
+    TRIP_CARD,
     /** The boarding pass's card, before Android's notification prompt, first-time. */
     LIVE_CARD,
     /** The notices in the middle: Listen held back by Battery Saver, Listen's line, the camera's note. */
     NOTICE,
     /** The weather service's credit, wherever a weather reading shows. */
     WEATHER_MARK,
+    /** The doors: Lines', and Trip's above it. */
+    DOOR,
     /** The corners: the rune's, Listen's, the camera's, the gear. */
     CORNERS,
     /** The glass's own clock where Android shows the time (where it doesn't, it is TIME). */
@@ -47,15 +54,16 @@ enum class Layer {
 
     val isCard: Boolean get() = this in Layers.cards
     /** A card that comes by itself, unasked: it waits for a clear glass and never pushes another card off. */
-    val comesByItself: Boolean get() = this == PLACE_CARD || this == RUNE_CARD || this == LIVE_CARD
+    val comesByItself: Boolean get() = this == PLACE_CARD || this == RUNE_CARD || this == LINES_CARD || this == TRIP_CARD || this == LIVE_CARD
     /** A lower card under a higher one waits and comes back, except the instruments' cards, which are let go. */
-    val waits: Boolean get() = this != PRESSURE_CARD && this != WEATHER_CARD && this != SEA_CARD
+    val waits: Boolean get() = this != PRESSURE_CARD && this != WEATHER_CARD && this != SEA_CARD && this != TONE_CARD
 }
 
 object Layers {
     /** The cards: one place, one at a time, most important first. */
     val cards: List<Layer> = listOf(Layer.LISTEN_CARD, Layer.CAMERA_CARD, Layer.KEYBOARD, Layer.PRESSURE_CARD,
-        Layer.WEATHER_CARD, Layer.SEA_CARD, Layer.PLACE_CARD, Layer.RUNE_CARD, Layer.LIVE_CARD)
+        Layer.WEATHER_CARD, Layer.SEA_CARD, Layer.TONE_CARD, Layer.PLACE_CARD, Layer.RUNE_CARD, Layer.LINES_CARD,
+        Layer.TRIP_CARD, Layer.LIVE_CARD)
 
     /** Most important first. Without the system's clock the glass's clock takes the time's place. */
     fun order(systemTime: Boolean): List<Layer> = if (systemTime) Layer.entries else Layer.entries.filter { it != Layer.GLASS_CLOCK }
