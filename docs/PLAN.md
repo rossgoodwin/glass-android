@@ -51,7 +51,8 @@ finish, by hand. Nothing here has run on a real phone yet.
 Glass for iOS moved on after the first port (2026-12-07). On 2026-12-22 this app was brought level with it, feature
 by feature, each on its own branch with its tests, then wired into the one flow. `docs/port/` has a file for each,
 saying what came from where; `docs/words/` lists every word that is new or changed, all drafts for the author.
-Unless a line says "walked", nothing below has been seen on an emulator or a phone: it builds and its tests pass.
+Walked on the emulator the same day (a Pixel image, Android 16, a fresh install, start to finish): everything in
+the table but the flight and Lines. Six faults were seen and fixed on that walk. Nothing has run on a real phone.
 
 | What | Where it stands |
 |---|---|
@@ -130,4 +131,8 @@ Unless a line says "walked", nothing below has been seen on an emulator or a pho
 - Long-press the icon: three shortcuts, each with Glass closed and open.
 - A tablet: the widget stretched to 4 by 4 stays sharp; the rune keyboard on its side clears the navigation bar.
 - Astrology: the sheet at half height with the glass above it; flip Read, Draw and Houses.
+- The flight: share a certificate and open the PDF (four faces, no producer, no date); take the controls and lean
+  the phone; the hum with no click under the radio; an arrival's notice with the phone asleep, and how late it is.
+- The screensaver starting by itself on a charger; the widget's half-hourly redraw over a day.
+- TalkBack reading each instrument's value aloud, and the rune keys.
 - Leave the glass open for an hour: the phone stays cool and the battery falls no faster than a clock app's.
