@@ -22,7 +22,7 @@ the app around it follows Glass for iOS, whose rules and arithmetic are ported i
 
 ## Gates
 
-Status on 2026-12-08. "Walked" means seen working on the emulator (a Pixel 8 Pro image, Android 16), start to
+Status on 2026-12-08, for the first port; the catch-up of 2026-12-22 is in its own section below. "Walked" means seen working on the emulator (a Pixel 8 Pro image, Android 16), start to
 finish, by hand. Nothing here has run on a real phone yet.
 
 0. **Setup.** The Gradle project, `core/` on a plain JVM, the app shell, the emulator, CI. *Done.*
@@ -46,10 +46,35 @@ finish, by hand. Nothing here has run on a real phone yet.
 9. **Play.** The listing, Data safety from the declaration, the content rating, test tracks. *Not started; it is
    the author's.* Nothing goes to any track without the author's word.
 
+## The catch-up, 2026-12-22
+
+Glass for iOS moved on after the first port (2026-12-07). On 2026-12-22 this app was brought level with it, feature
+by feature, each on its own branch with its tests, then wired into the one flow. `docs/port/` has a file for each,
+saying what came from where; `docs/words/` lists every word that is new or changed, all drafts for the author.
+Unless a line says "walked", nothing below has been seen on an emulator or a phone: it builds and its tests pass.
+
+| What | Where it stands |
+|---|---|
+| The funnel: the first open's sheets, their saved place, the way back in from settings | In, wired |
+| Units from the phone, with a switch; the sensors by what the phone lists | In, wired |
+| The Astrology view: the birth date asked there, the zodiac on its own switch at every sky | In, wired |
+| The Sea's three tiers, the tide worked out on the phone, the reach to 75 km; the Sea's card | In, wired |
+| The world's news tone outside the US and the UK; the tone's card | In, wired |
+| Pressure's altitude: typed, or the weather's ground height; a phone with no barometer | In, wired |
+| The place typed as an address or coordinates; refresh; no stale fix | In, wired. An address goes to the phone's own address service: waiting on the author |
+| Hours of use for the six-hour and day passes; the pass's clock under the rune; "Have a code?" | In, wired. No real purchase yet |
+| The Beta build and its tuning panel; Listen under Battery Saver | In, wired |
+| The camera sky; what the keys, the apple and the hinge feel like | In, wired. No sight ring yet |
+| App shortcuts; tablets and large screens; a larger widget | In, wired |
+| The Pilot's notes | The rule and its checks only. No model on the phone is used: waiting on the author |
+| The flight (the newest gate): its core, tables and pictures | In `core/`. Its screens are being built |
+| Lines (the story gate) | Built on a branch; waiting on the author |
+
 ### Not in this build
 
-- Lines (the story gate), the Pilot's notes, the camera sky, the tuning panel for Beta builds.
 - The emergency songs and anything needing a push service.
+- Spoken phrases for an assistant.
+- The camera's sight ring.
 
 ### Settled by the author, 2026-12-08
 
@@ -81,4 +106,28 @@ finish, by hand. Nothing here has run on a real phone yet.
   for now, and the wallpaper stops drawing when the battery is low.
 - In a dark room and then in sunlight: the look eases between Darkly and Brightly without a jump.
 - On a foldable: nothing sits across the crease part open; stood as a tent, the look turns.
+- The funnel on a fresh install: every sheet, the unit picker, the altitude on the Weather sheet (a phone with a
+  barometer); leave part way and come back to the same sheet. On a foldable part open, see what the crease does.
+- Android 14 or later, Regional preferences, Temperature: Air follows it.
+- A phone with no compass: north stays at the top and settings says why.
+- Tap the Sea and the News tone on the ring: each card rises; with TalkBack a double-tap does the same.
+- On a coast outside the US: the Sea's card names a tide gauge or the open coast's model and a distance, and the Sea
+  draws before the board's copy lands. In airplane mode at a fresh launch the tide stands in.
+- Leave the glass up half an hour with the network on: the News tone stays whole. Cut the network: Kp, the tone and
+  the chatter go to dots together after 30 minutes.
+- Settings, Place: type an address and press Find; type coordinates; Refresh; "Use this phone's location".
+- A fresh install indoors, location long idle: the sky still finds its place within half a minute (a fix older than
+  two minutes is never taken; this may be too strict).
+- Settings, Altitude: type one; Pressure shifts at once, about 1 hPa for 8 m.
+- A six-hour pass: the count under the rune falls only while Glass is in front; tap it and the keyboard stays shut;
+  buy six hours again while some remain; refund one from the Play Console and see its hours leave once.
+- "Have a code?": the Play Store's redeem screen, and Glass open on the pass when you come back.
+- A Beta: opens past the fares; hold the gear three seconds for the panel; a short tap still opens settings.
+- Battery Saver on, then choose Listen: it stays off and the notice shows about six seconds.
+- Camera: the card, then Android's prompt, the picture fading in behind the glass and out again; ten minutes on,
+  the phone's warmth.
+- The keys' click, the kept rune's thud, the apple's knock on a new day, the hinge's ticks.
+- Long-press the icon: three shortcuts, each with Glass closed and open.
+- A tablet: the widget stretched to 4 by 4 stays sharp; the rune keyboard on its side clears the navigation bar.
+- Astrology: the sheet at half height with the glass above it; flip Read, Draw and Houses.
 - Leave the glass open for an hour: the phone stays cool and the battery falls no faster than a clock app's.
