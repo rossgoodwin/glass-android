@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The instruments' shortcut: a ring of eight, in the glass's ink on its ground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF0D0C0B" android:pathData="M24,24m-24,0a24,24 0 1,0 48,0a24,24 0 1,0 -48,0" />
+    <path android:strokeColor="#FFE9E6DF" android:strokeWidth="1.6" android:fillColor="#00000000"
+        android:pathData="M24,24m-6,0a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />
+    <path android:fillColor="#FFE9E6DF"
+        android:pathData="M24,11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M33.2,14.8m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M37,24m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M33.2,33.2m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M24,37m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M14.8,33.2m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M11,24m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M14.8,14.8m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0" />
+</vector>

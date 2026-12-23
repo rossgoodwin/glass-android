@@ -7,6 +7,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,7 +23,7 @@ import kotlin.math.min
 /*
  * The glass as a home-screen widget: a circle of any size from one cell up, holding a still of the glass (Still.bitmap):
  * the sky for the moment it was drawn, the rune, and the eight instruments with the readings the app last took. A tap
- * opens the app.
+ * opens the app. Stretched large (a tablet's home screen), the still is drawn at up to 800 pixels a side.
  *
  * It draws again on Android's own update, every 30 minutes (the least Android allows), which carries the sky on and
  * ages the readings; when the app takes new readings (Still.readings); and when the place or the rune changes
@@ -60,8 +62,25 @@ class GlassWidgetProvider : AppWidgetProvider() {
         }
 
         /** The still's side for a widget of these least sizes, in pixels: the shorter side, never under one cell, and
-         *  never more than the launcher can be handed. */
-        internal fun side(minWdp: Int, minHdp: Int, dens: Float): Int = min(Still.MAX_PX, (max(40, min(minWdp, minHdp)) * dens).toInt())
+         *  never more than the launcher can be handed (`cap`). */
+        internal fun side(minWdp: Int, minHdp: Int, dens: Float, cap: Int = Still.MAX_PX): Int = min(cap, (max(40, min(minWdp, minHdp)) * dens).toInt())
+
+        /** The most pixels a still may have on a side. From Android 12 a bitmap can cross as shared memory, outside
+         *  the one call's megabyte, so a widget stretched large on a tablet stays sharp; before that, the small cap. */
+        internal fun cap(sdk: Int = Build.VERSION.SDK_INT): Int = if (sdk >= 31) Still.BIG_PX else Still.MAX_PX
+
+        /** The still as it is handed over: shared memory for one past the small cap. */
+        private fun still(c: Context, side: Int, dens: Float, t: Long): Bitmap {
+            val b = Still.bitmap(c, side, dens, t, cap = max(side, Still.MAX_PX))
+            return if (side > Still.MAX_PX && Build.VERSION.SDK_INT >= 31) b.asShared() else b
+        }
+
+        private fun hand(c: Context, m: AppWidgetManager, id: Int, side: Int, dens: Float, t: Long, open: PendingIntent) {
+            val rv = RemoteViews(c.packageName, R.layout.glass_widget)
+            rv.setImageViewBitmap(R.id.glass, still(c, side, dens, t))
+            rv.setOnClickPendingIntent(R.id.glass, open)
+            m.updateAppWidget(id, rv)
+        }
 
         private fun draw(c: Context, m: AppWidgetManager, ids: IntArray) {
             val dens = c.resources.displayMetrics.density; val t = System.currentTimeMillis()
@@ -70,11 +89,14 @@ class GlassWidgetProvider : AppWidgetProvider() {
             for (id in ids) {
                 try {
                     val o = m.getAppWidgetOptions(id)
-                    val side = side(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110), dens)
-                    val rv = RemoteViews(c.packageName, R.layout.glass_widget)
-                    rv.setImageViewBitmap(R.id.glass, Still.bitmap(c, side, dens, t))
-                    rv.setOnClickPendingIntent(R.id.glass, open)
-                    m.updateAppWidget(id, rv)
+                    val wdp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110); val hdp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+                    val side = side(wdp, hdp, dens, cap())
+                    try { hand(c, m, id, side, dens, t, open) }
+                    catch (e: RuntimeException) {
+                        // the large still didn't cross: the small one always has
+                        if (side <= Still.MAX_PX) throw e
+                        hand(c, m, id, side(wdp, hdp, dens), dens, t, open)
+                    }
                 } catch (e: RuntimeException) { Log.w("Glass", "widget: no still", e) }
             }
         }

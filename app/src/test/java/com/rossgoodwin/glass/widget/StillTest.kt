@@ -55,6 +55,18 @@ class StillTest {
         assertEquals(Still.MAX_PX, GlassWidgetProvider.side(400, 400, 3f))
     }
 
+    @Test fun aLargeWidgetGetsALargerStillWhereAndroidCanCarryIt() {
+        assertEquals("before Android 12, the small cap", Still.MAX_PX, GlassWidgetProvider.cap(30))
+        assertEquals(Still.BIG_PX, GlassWidgetProvider.cap(31)); assertEquals(Still.BIG_PX, GlassWidgetProvider.cap(36))
+        // a four-by-four on a tablet's home screen, 320dp at density 2
+        assertEquals(640, GlassWidgetProvider.side(320, 320, 2f, Still.BIG_PX))
+        assertEquals(Still.MAX_PX, GlassWidgetProvider.side(320, 320, 2f))
+        assertEquals(Still.BIG_PX, GlassWidgetProvider.side(900, 900, 2f, Still.BIG_PX))
+        val b = Still.bitmap(c, 640, 2f, now, cap = 640)
+        assertEquals(640, b.width); assertEquals(0, Color.alpha(b.getPixel(3, 3))); assertEquals(255, Color.alpha(b.getPixel(320, 320)))
+        assertEquals("never past the large cap", Still.BIG_PX, Still.bitmap(c, 4000, 2f, now, cap = 4000).width)
+    }
+
     @Test fun onlyTheRecordsTheGlassShowsRedrawIt() {
         assertTrue(Still.shows(Book.PLACE)); assertTrue(Still.shows(Book.RUNES)); assertTrue(Still.shows(Book.SEED)); assertTrue(Still.shows(null))
         assertFalse(Still.shows(Book.PRESSURE)); assertFalse(Still.shows(Book.RISK)); assertFalse(Still.shows(Book.FIRST))
