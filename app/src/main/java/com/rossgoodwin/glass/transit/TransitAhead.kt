@@ -106,7 +106,9 @@ class TransitAheadView(context: Context, val deck: TransitDeck) : View(context) 
 
     init {
         deck.rotation = { display?.rotation ?: 0 }
-        isClickable = true
+        // a picture, with nothing of its own to press: TalkBack passes over it to the controls that stand on it
+        // (a touch still reaches onTouchEvent, which takes every one)
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     /** Asks for the dust again when it is due (PictureDust.stale). */

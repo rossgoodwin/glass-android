@@ -90,4 +90,15 @@ class TransitCardsTest {
         // keep their 52 dp from top to top
         assertTrue(shown(2f) * 1.4f + 20f <= 48f)
     }
+
+    /** Seen on the emulator: the picture itself was in TalkBack's tree as something to press, with no name. */
+    @Test fun talkBackPassesOverThePictureAndAFingerStillFliesIt() {
+        val deck = TransitDeck(activity, TransitFixtures.holding()).also { it.onKept = null }
+        val v = TransitAheadView(activity, deck)
+        assertFalse(v.isClickable)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, v.importantForAccessibility)
+        val down = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, 10f, 10f, 0)
+        assertTrue("the picture takes the touch", v.onTouchEvent(down))
+        down.recycle()
+    }
 }
