@@ -303,6 +303,8 @@ class MainActivity : ComponentActivity() {
                 if (ledger) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     RuneLedgerScreen(onKeyboard = { ledger = false; keys = true }, onDone = { ledger = false })
                 }
+                // Listen's card comes from its row in settings: the sheet goes, or the card stands behind it unseen
+                LaunchedEffect(listen.card) { if (listen.card) settings = false }
                 if (listen.card) ListenCard(onDone = {}, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LISTEN_CARD)))
                 if (listen.notice) ListenPaused(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp).zIndex(Layers.z(Layer.NOTICE)))
                 if (listen.note) ListenNote(Modifier.align(Alignment.Center).zIndex(Layers.z(Layer.NOTICE)))
