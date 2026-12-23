@@ -149,7 +149,7 @@ fun SeaCard(
             modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { more = !more }.padding(vertical = 12.dp),
         )
         if (more) {
-            Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f, fill = false).heightIn(max = 240.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.sea_card_account), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.sea_card_accuracy), style = MaterialTheme.typography.bodySmall, color = quiet)
                 Text(stringResource(R.string.sea_card_accuracy_tide), style = MaterialTheme.typography.bodySmall, color = quiet)

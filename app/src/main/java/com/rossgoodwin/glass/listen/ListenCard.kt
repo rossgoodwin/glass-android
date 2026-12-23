@@ -129,7 +129,8 @@ fun ListenCard(onDone: () -> Unit, modifier: Modifier = Modifier, listen: Listen
     GlassCard(modifier) {
         Text(stringResource(R.string.listen_card_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.padding(top = 12.dp))
-        ListenWords(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), refused = refused)
+        // the words scroll in whatever room the screen leaves, so the buttons stay in sight on a phone on its side
+        ListenWords(Modifier.weight(1f, fill = false).heightIn(max = 360.dp).verticalScroll(rememberScrollState()), refused = refused)
         if (!refused && listen.source == ListenRules.Source.ROOM && !listen.ear.granted()) {
             Spacer(Modifier.padding(top = 12.dp))
             Text(stringResource(R.string.listen_card_next), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

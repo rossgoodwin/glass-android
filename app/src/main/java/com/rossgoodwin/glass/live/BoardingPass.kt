@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.live
 
+import com.rossgoodwin.glass.senses.SensesBook
+import com.rossgoodwin.glass.core.senses.Senses
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -63,6 +65,7 @@ class BoardingPass(context: Context, private val now: () -> Long = System::curre
 
     /** Whether a notification could show: allowed, or not yet asked. Off in the phone's settings: nothing starts and no card shows. */
     private fun enabled(): Boolean {
+        if (!Senses.live(SensesBook.report(c))) return false   // a device that can show none: no card, no prompt (core's Senses)
         if (needsPrompt()) return !seen()
         if (!nm.areNotificationsEnabled()) return false
         return nm.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE

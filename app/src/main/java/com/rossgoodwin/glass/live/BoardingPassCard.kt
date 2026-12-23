@@ -65,7 +65,7 @@ fun BoardingPassCard(prompts: Boolean, onContinue: () -> Unit, modifier: Modifie
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { more = !more }.padding(vertical = 8.dp),
             )
             if (more) {
-                Box(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                Box(Modifier.weight(1f, fill = false).heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.live_card_account), style = MaterialTheme.typography.bodySmall)
                 }
             }
