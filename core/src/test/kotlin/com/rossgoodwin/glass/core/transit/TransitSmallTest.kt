@@ -14,12 +14,13 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.math.tan
 import kotlin.test.*
 
 /*
  * The moons, the charted asteroids, the rings and the belt's dust in the view ahead. With TRANSIT_FRAMES set to a
- * folder, the frames a session looks at are written there. From TransitSmallTests.swift; its four tests of what a
- * craft that ends in a body reads back belong with that port and are not here.
+ * folder, the frames a session looks at are written there; and what a craft that ends in one of them reads back.
+ * From TransitSmallTests.swift.
  */
 class TransitSmallTest {
     private val day = picDay
@@ -218,6 +219,79 @@ class TransitSmallTest {
         println("Small: a cruise frame %.2f ms without the dust, %.2f ms with it, %.2f ms in the belt; making the dust %.2f ms".format(without * 1000, with * 1000, thick * 1000, making * 1000))
         assertTrue(with < 0.002 * 4, "four times 2 ms, for a slow machine: $with")
         assertTrue(thick < 0.02, "$thick")
+    }
+
+    // ---- the read-back
+
+    @Test fun titanHasItsAir() {
+        val t = Wreck.profile(body("titan"))
+        assertEquals(1.352, t.gravity, 0.01)
+        // 1.45 bar at the ground, more than the Earth's
+        val gas = t.rows.lastOrNull { it.fill is Wreck.Row.Fill.Gas }?.fill as? Wreck.Row.Fill.Gas ?: throw AssertionError("no air")
+        assertEquals(1.45, gas.bottom / 101_325, 0.03)
+        assertTrue("haze" in t.rows.map { it.key })
+        val w = Wreck.of(body("titan"), Transit.topSpeed, 0.0)
+        assertTrue(w.depth < 0, "its air stops the craft above the ground")
+        assertFalse(w.reachedSurface)
+        assertEquals("troposphere", w.ended)
+        val lines = w.lines()
+        assertTrue(lines[0].contains("Titan"), lines[0])
+        for (l in lines) { assertFalse(l.contains("{"), l); assertTrue(l.endsWith("."), l) }
+    }
+
+    @Test fun anAirlessBodyIsRegolithAndCrust() {
+        for (name in listOf("io", "mimas", "phobos", "ceres", "vesta", "hebe")) {
+            val b = body(name); val t = Wreck.profile(b)
+            assertEquals(listOf("regolith", "crust"), t.rows.map { it.key }, name)
+            assertEquals(b, t.body)
+            // gravity from its size at the stated typical density
+            assertEquals(4.0 / 3 * Math.PI * 6.674e-11 * Wreck.typicalDensity * b.radius * 1000, t.gravity, 1e-4 * t.gravity, name)
+            val w = Wreck.of(b, Transit.topSpeed, 0.0)
+            assertTrue(w.reachedSurface, name); assertEquals(Wreck.Level.SURFACE, w.level, name)
+            assertTrue(w.depth > 0.01, name); assertTrue(w.depth < 0.1, "$name: some tens of meters, as the Moon")
+            assertEquals(Wreck.of(picOrb(Orb.MOON), Transit.topSpeed, 0.0).depth, w.depth, 0.02, name)
+            assertTrue(w.lines()[0].contains(b.name!!), w.lines()[0])
+        }
+    }
+
+    @Test fun anEndInTheRingsHasItsOwnReport() {
+        val sky = PicStill(); val rings = Rings.saturn; val p = sky.places.getValue(Orb.SATURN)
+        val side = rings.pole.cross(V(0.0, 0.0, 1.0)).unit(); val along = rings.pole.cross(side).unit()
+        val nose = (along - rings.pole * tan(0.3 * Math.PI / 180)).unit()
+        val f = testCoasting(p + side * 105_000.0 - nose * 2_000_000.0, nose, 200.0, sky, t = 0.0)
+        f.worn = 0.25
+        f.advance(200.0, sky)
+        assertNull(Wreck.of(f, sky), "no body was hit")
+        val r = Wreck.Ringed.of(f) ?: throw AssertionError("${f.status}")
+        assertEquals(Orb.SATURN, r.planet); assertEquals("saturn.b", r.band)
+        assertEquals(105_000.0, r.radius, 5.0); assertEquals(Transit.topSpeed, r.speed, 1e-6)
+        assertEquals(0.25, r.before, 1e-9); assertEquals(1, r.crossings)
+        assertTrue(r.swept > 1); assertEquals(r.swept * Wreck.craftAreal, r.column)
+        assertTrue(r.strikes > 1000)
+        val words = Wreck.Words.draft; val lines = r.lines()
+        assertTrue(lines[0].contains("the B ring of the rings of Saturn") || lines[0].contains("the B ring"), lines[0])
+        assertTrue(lines.any { it.contains("25 percent") }, "$lines")
+        for (l in lines + listOf(r.notice())) {
+            assertFalse(l.contains("{"), l); assertTrue(l.endsWith("."), l)
+            assertFalse(l.contains("\u2014") || l.contains("\u2013") || l.contains("--"), l)
+        }
+        println("RINGED " + lines.joinToString("\nRINGED ")); println("RINGED [" + r.notice() + "]")
+        // every band a craft can cross has a name, and both ring systems
+        for (system in Rings.felt) for (b in system.first.bands) if (!b.faint) assertNotNull(words.bands[b.key], b.key)
+        assertNotNull(words.rings[Orb.SATURN]); assertNotNull(words.rings[Orb.URANUS])
+        // a flight that did not end there has none
+        assertNull(Wreck.Ringed.of(Flight.over(picOrb(Orb.EARTH), 400.0, 0.0, sky)))
+    }
+
+    @Test fun whatTheRingsTookIsCountedAtAnEntry() {
+        // the same dive into Saturn, fresh and with half the craft's column already swept: the worn one ends higher
+        val fresh = Wreck.of(picOrb(Orb.SATURN), Transit.topSpeed, 0.0)
+        val worn = Wreck.of(picOrb(Orb.SATURN), Transit.topSpeed, 0.0, worn = 0.5)
+        assertTrue(worn.depth < fresh.depth)
+        assertEquals(0.0, fresh.worn); assertEquals(0.5, worn.worn)
+        assertEquals(fresh.lines().size + 1, worn.lines().size)
+        assertTrue(worn.lines().any { it.contains("50 percent") }, "${worn.lines()}")
+        assertEquals(fresh, Wreck.of(picOrb(Orb.SATURN), Transit.topSpeed, 0.0, worn = 0.0))
     }
 
     // ---- frames to look at

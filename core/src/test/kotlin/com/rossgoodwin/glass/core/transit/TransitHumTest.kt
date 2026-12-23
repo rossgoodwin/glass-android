@@ -1,5 +1,8 @@
 package com.rossgoodwin.glass.core.transit
 
+import com.rossgoodwin.glass.core.draw.DrawOp
+import com.rossgoodwin.glass.core.draw.Look
+import com.rossgoodwin.glass.core.draw.Pict
 import org.json.JSONObject
 import java.io.File
 import kotlin.math.abs
@@ -9,11 +12,13 @@ import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// The engine hum (TransitHum.kt). With TRANSIT_HUM set to a file's path, a spool from rest to the limit and a hold are
-// written there as a WAV to listen to. From TransitHumTests.swift. (That file's tests of the declaration's row and of
-// the display moving to the radio belong with the declaration and the flight's picture.)
+// The engine hum (TransitHum.kt) and the display moving to the radio (TransitDance.kt). With TRANSIT_HUM set to a
+// file's path, a spool from rest to the limit and a hold are written there as a WAV to listen to. From
+// TransitHumTests.swift. (That file's test of the declaration's row needs the app's declaration and its words.)
 class TransitHumTest {
     private val rate = 48_000.0
 
@@ -155,6 +160,71 @@ class TransitHumTest {
         // from rest to the limit in the engine's own 30 seconds, 6 seconds steady there, then holding: 2 seconds of nothing
         val s = spool(30.0, steady = 6.0)
         File(path).writeBytes(Hum.wav(s.left + FloatArray(96_000), s.right + FloatArray(96_000), rate))
+    }
+
+    // ---- the display moving to the radio
+
+    @Test fun withNoLevelsThePictureIsAsItWas() {
+        val sky = Ephemeris()
+        for ((name, f) in PicRead.frames(sky)) {
+            val o = Picture.Options()
+            val plain = Picture.draw(f, sky, picW, picH, f.craft.t, options = o)
+            assertNull(o.levels)
+            o.levels = null
+            assertEquals(plain.ops, Picture.draw(f, sky, picW, picH, f.craft.t, options = o).ops, name)
+        }
+    }
+
+    @Test fun theDisplayMovesAndNoFigureDoes() {
+        val sky = Ephemeris()
+        fun texts(p: Pict): List<String> = p.flat.mapNotNull { op ->
+            if (op is DrawOp.Text && op.words.fill != null) "${op.words.text} ${op.words.x} ${op.words.y} ${op.words.size}" else null
+        }
+        for ((name, f) in PicRead.frames(sky).take(3)) {
+            val o = Picture.Options(began = f.craft.t - 100)
+            val plain = Picture.draw(f, sky, picW, picH, f.craft.t, options = o)
+            o.levels = listOf(0.0, 0.0, 0.0, 0.0)
+            val quiet = Picture.draw(f, sky, picW, picH, f.craft.t, options = o)
+            o.levels = listOf(1.0, 0.6, 0.8, 0.3)
+            val loud = Picture.draw(f, sky, picW, picH, f.craft.t, options = o)
+            assertNotEquals(plain.ops, quiet.ops, "$name: the meter stands with the radio on")
+            assertNotEquals(quiet.ops, loud.ops, "$name: the display moves to the sound")
+            // every fixed readout is where it was, word for word: the tape's figures, the speed, the height, the clocks
+            val fixed = texts(plain)
+            val now = texts(loud).toSet()
+            val kept = fixed.filter { it in now }
+            assertTrue(kept.size >= fixed.size - 8, "$name: at most a body's name gives way to the meter or the ring")
+            assertTrue(loud.ops.size > plain.ops.size)
+        }
+        // the three that move, by their own figures
+        assertEquals(0.0, Dance.ticks(null)); assertEquals(4.0, Dance.ticks(listOf(0.0, 0.0, 1.0, 0.0))); assertEquals(0.0, Dance.ticks(listOf(1.0, 1.0, 0.0, 1.0)))
+        assertEquals(1.0, Dance.level(listOf(2.0, -1.0, Double.NaN), 0)); assertEquals(0.0, Dance.level(listOf(2.0, -1.0, Double.NaN), 1))
+        assertEquals(0.0, Dance.level(listOf(2.0, -1.0, Double.NaN), 2)); assertEquals(0.0, Dance.level(listOf(1.0), 3))
+        val g = Pict(100.0, 100.0)
+        val room = Dance.meter(g, listOf(1.0, 1.0, 1.0, 1.0), x = 10.0, y = 50.0, look = Look(), halo = null)
+        assertEquals(50.0 - 12 - 3, room.y0); assertEquals(10.0 + 18 + 3, room.x1)
+        val silent = Pict(100.0, 100.0)
+        Dance.ring(silent, listOf(0.0, 1.0, 1.0, 1.0), cx = 50.0, cy = 50.0, look = Look(), halo = null)
+        assertTrue(silent.ops.isEmpty(), "no ring in silence")
+    }
+
+    @Test fun theDanceCostsNextToNothing() {
+        val sky = Ephemeris()
+        val o = Picture.Options(began = testDay)
+        val f = Flight.over(Body.earth, 35_786.0, testDay, sky)
+        f.file(Plan(listOf(Leg.To(Body.jupiter, 500_000.0))))
+        f.advance(testDay + 3000, sky)
+        fun time(): Double {
+            Picture.draw(f, sky, picW, picH, f.craft.t, options = o)
+            val c0 = picThreadCPU()
+            for (i in 0 until 200) Picture.draw(f, sky, picW, picH, f.craft.t + i.toDouble() / 120, options = o)
+            return (picThreadCPU() - c0) / 200
+        }
+        val before = time()
+        o.levels = listOf(0.9, 0.5, 0.7, 0.4)
+        val after = time()
+        println("Picture: %.3f ms a frame cruising, %.3f ms with the radio's levels".format(before * 1000, after * 1000))
+        assertTrue(after < before + 0.002, "before $before, after $after")
     }
 
     /**

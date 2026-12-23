@@ -1,15 +1,18 @@
 package com.rossgoodwin.glass.core.transit
 
 import org.json.JSONObject
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Filing a plan: the heights the plan screen offers, the plan it files, and what the autopilot expects of it leg by
-// leg. From TransitFilingTests.swift. (That file's tests of the flight recorder wait for the recorder's own port;
-// what they say of the crash report alone is here.)
+// leg, and what the flight recorder reads back when a flight is over. From TransitFilingTests.swift.
 class TransitFilingTest {
     private val HOLD = Filing.Kind.HOLD
     private val PAST = Filing.Kind.PAST
@@ -161,37 +164,90 @@ class TransitFilingTest {
         assertFalse(on.ends)
     }
 
-    // What the Swift file's recorder tests say of the crash report alone.
+    // ---- the recorder
 
-    @Test fun theReportOfAFlownCrashAndOfNone() {
+    @Test fun theGroundUnderACraft() {
+        val pole = V(0.0, 0.0, 1.0); val prime = V(1.0, 0.0, 0.0); val c = V(10.0, 20.0, 30.0)
+        val a = Transit.ground(c + V(0.0, 5.0, 0.0), c, pole, prime)
+        assertEquals(0.0, a.lat, 1e-9); assertEquals(90.0, a.lon, 1e-9)
+        val b = Transit.ground(c + V(-1.0, 0.0, 1.0), c, pole, prime)
+        assertEquals(45.0, b.lat, 1e-9); assertEquals(180.0, abs(b.lon), 1e-9)
+        // a prime that leans on the pole is squared to it first, as the picture's globe does
+        val d = Transit.ground(c + V(0.0, -3.0, 0.0), c, pole, V(1.0, 0.0, 0.5))
+        assertEquals(-90.0, d.lon, 1e-9)
+    }
+
+    /** A craft that went into the Earth at a place in the picture's own frame. */
+    private fun wreck(lat: Double, lon: Double, sky: TransitSky): Flight {
+        val pole = Transit.pole(Body.earth)
+        var x = V(1.0, 0.0, 0.0) - pole * pole.x
+        x = x.unit()
+        val east = pole.cross(x)
+        val b = lat * Math.PI / 180; val l = lon * Math.PI / 180
+        val n = x * (cos(b) * cos(l)) + east * (cos(b) * sin(l)) + pole * sin(b)
+        val f = Flight.over(Body.earth, 400.0, 1000.0, sky)
+        f.craft.at = sky.place(Orb.EARTH, 1000.0) + n * Orb.EARTH.radius
+        f.craft.nose = -n
+        f.status = Status.Crashed(Body.earth)
+        f.log.add(Event.Crashed(Body.earth, 990.0, Transit.topSpeed))
+        return f
+    }
+
+    @Test fun landOrSeaUnderTheEarthsWreck() {
+        val sky = WreckFlightStill()
+        val congo = wreck(0.0, 20.0, sky); val pacific = wreck(0.0, -150.0, sky)
+        val g = Transit.earthGround(congo.craft, sky)
+        assertEquals(0.0, g.lat, 1e-6); assertEquals(20.0, g.lon, 1e-6)
+        assertEquals(true, Transit.land(congo, sky))
+        assertEquals(false, Transit.land(pacific, sky))
+        assertEquals(true, Transit.land(wreck(-85.0, 0.0, sky), sky), "the ice counts")
+        // nothing to say of a flight that did not end in the Earth
+        assertNull(Transit.land(Flight.over(Body.earth, 400.0, 0.0, sky), sky))
+        // and the read-back follows: the ocean only where there is one
+        val dry = Recorder.of(congo, sky)!!; val wet = Recorder.of(pacific, sky)!!
+        assertEquals("Earth", dry.title)
+        assertEquals(Body.earth, dry.body)
+        assertEquals(990.0, dry.t, "the log's moment")
+        assertEquals(Wreck.of(congo, sky, land = true)!!.lines(), dry.lines)
+        assertEquals(Wreck.of(pacific, sky, land = false)!!.lines(), wet.lines)
+        assertNotEquals(dry.lines, wet.lines)
+        assertFalse(dry.lines.joinToString("").contains("ocean"))
+        assertTrue(wet.lines.joinToString("").contains("ocean"))
+    }
+
+    @Test fun theRecorderOfAFlownCrashAndOfNone() {
         val sky = WreckFlightStill()
         sky.places[Orb.MARS] = V(-1.5, 0.0, 0.0) * Transit.au
         val f = Flight.over(Body.earth, 35_786.0, 0.0, sky)
-        assertNull(Wreck.of(f, sky))
+        assertNull(Recorder.of(f, sky))
         f.file(Plan(listOf(Leg.To(Body.mars, 10_000.0))))
         f.advance(60.0, sky)
-        assertNull(Wreck.of(f, sky), "still flying")
+        assertNull(Recorder.of(f, sky), "still flying")
         f.advance(86_400.0, sky)
-        val lines = Wreck.of(f, sky)!!.lines()
-        assertTrue(lines[0].startsWith("The craft entered the Sun at 59,958 km/s"), lines[0])
+        val r = Recorder.of(f, sky) ?: throw AssertionError("no read-back")
+        assertEquals("Sun", r.title)
+        assertEquals(f.craft.t, r.t)
+        assertEquals(Wreck.of(f, sky)!!.lines(), r.lines)
+        assertTrue(r.lines[0].startsWith("The craft entered the Sun at 59,958 km/s"), r.lines[0])
         // the same flight reads the same after being kept
         val kept = Flight.fromJson(f.toJson())
-        assertEquals(lines, Wreck.of(kept, sky)!!.lines())
+        assertEquals(r, Recorder.of(kept, sky))
     }
 
-    @Test fun theReportOfAnEndInTheRings() {
+    @Test fun theRecorderOfAnEndInTheRings() {
         val sky = WreckFlightStill()
         val f = Flight.over(Body.saturn, 500_000.0, 0.0, sky)
-        assertNull(Wreck.Ringed.of(f))
         f.status = Status.Spent(Orb.SATURN, "saturn.b")
         f.worn = 1.2
         f.log.add(Event.Ringed(Orb.SATURN, "saturn.b", 41.0, 100_000.0, 5_000.0, 1.2))
         f.log.add(Event.Spent(Orb.SATURN, "saturn.b", 41.0, 30_000.0))
-        val r = Wreck.Ringed.of(f) ?: throw AssertionError("no read-back")
-        assertTrue(r.lines()[0].contains("the B ring of the rings of Saturn"), r.lines()[0])
-        assertNull(Wreck.of(f, sky), "not a crash into a body")
+        val r = Recorder.of(f, sky) ?: throw AssertionError("no read-back")
+        assertEquals("Saturn", r.title)
+        assertEquals(Body.saturn, r.body)
+        assertEquals(41.0, r.t)
+        assertEquals(Wreck.Ringed.of(f)!!.lines(), r.lines)
+        assertTrue(r.lines[0].contains("the B ring of the rings of Saturn"), r.lines[0])
     }
-
 
     /**
      * The same answers the Swift gives (twin_filing.json): every place's starting heights and its least, the twenty
