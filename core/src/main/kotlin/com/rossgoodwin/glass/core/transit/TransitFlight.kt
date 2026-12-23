@@ -562,7 +562,7 @@ class Flight private constructor(
 
         fun fromKept(v: Any?): Flight {
             val m = Kept.obj(v); val c = Kept.obj(m["craft"])
-            val craft = Craft(Kept.num(c["t"]), Kept.v(c["at"]), Kept.v(c["nose"]), Kept.v(c["up"]), Kept.num(c["speed"]), Kept.num(c["own"]), Kept.num(c["flown"]))
+            val craft = exactly(Kept.num(c["t"]), Kept.num(c["own"]), Kept.v(c["at"]), Kept.v(c["nose"]), Kept.v(c["up"]), Kept.num(c["speed"]), Kept.num(c["flown"]))
             return Flight(craft, Plan.fromKept(m["plan"]), Kept.whole(m["leg"]), Kept.num(m["legBegan"]), Kept.num(m["nearest"]),
                 m["leaving"]?.let { Kept.body(it) }, Status.fromKept(m["status"]), Kept.list(m["log"]).map { Event.fromKept(it) },
                 Mark.fromKept(m["filed"]), m["landed"]?.let { Mark.fromKept(it) }, m["worn"]?.let { Kept.num(it) } ?: 0.0)

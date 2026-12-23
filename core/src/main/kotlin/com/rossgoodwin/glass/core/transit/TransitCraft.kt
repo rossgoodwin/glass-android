@@ -33,7 +33,8 @@ class Craft(
 
     init { square() }
 
-    fun copy(): Craft = Craft(t, at, nose, up, speed, own, flown)
+    /** The same craft, figure for figure: the nose and the roof are taken as they stand, not squared again. */
+    fun copy(): Craft = exactly(t, own, at, nose, up, speed, flown)
     override fun equals(other: Any?): Boolean =
         other is Craft && t == other.t && own == other.own && at == other.at && nose == other.nose && up == other.up && speed == other.speed && flown == other.flown
     override fun hashCode(): Int = arrayOf<Any>(t, own, at, nose, up, speed, flown).contentHashCode()
@@ -92,6 +93,13 @@ class Craft(
         square()
         run(max(0.0, min(1.0, c.throttle)) * Transit.topSpeed, dt)
     }
+}
+
+/** A craft with exactly these figures, as one read back from where it was kept: nothing is made one long or squared. */
+internal fun exactly(t: Double, own: Double, at: V, nose: V, up: V, speed: Double, flown: Double): Craft {
+    val c = Craft(t, at, speed = speed, own = own, flown = flown)
+    c.nose = nose; c.up = up
+    return c
 }
 
 /** What the craft can do. */
