@@ -77,10 +77,10 @@ class ShortcutsTest {
         assertTrue("only Glass's own shortcuts reach the landing", Regex("ShortcutActivity\"\\s+android:exported=\"false\"").containsMatchIn(manifest))
     }
 
-    @Test fun theBetaBuildsShortcutsDifferOnlyInTheirPackage() {
-        val main = published("src/main/res/xml/shortcuts.xml"); val beta = published("src/beta/res/xml/shortcuts.xml")
-        assertEquals(main.map { it - "package" }, beta.map { it - "package" })
-        for (s in beta) assertEquals("com.rossgoodwin.glass.beta", s["package"])
+    @Test fun theBetaBuildSharesThePackageAndSoTheShortcuts() {
+        // Beta goes to Play's test tracks under the listing's own package, so it needs no shortcuts file of its own.
+        assertTrue(!File("src/beta/res/xml/shortcuts.xml").exists())
+        assertTrue(!File("build.gradle.kts").readText().contains("applicationIdSuffix"))
     }
 
     @Test fun theNamesFitALauncher() {
