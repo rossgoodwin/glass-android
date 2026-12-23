@@ -260,6 +260,8 @@ private fun TransitScreenOf(deck: TransitDeck, onClose: () -> Unit, modifier: Mo
         val tall = maxHeight > maxWidth
         AndroidView(factory = { TransitAheadView(it, deck) }, modifier = Modifier.fillMaxSize(),
             update = { v -> v.insets = floatArrayOf(left.value, top.value, right.value, bottom.value); v.running = front })
+        // the cut to white at a crash, edge to edge, under the controls and the cards
+        TransitFlash(deck, calm, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().padding(start = left, top = top, end = right, bottom = bottom)) {
             if (deck.hand) TransitThrottle(deck, this@BoxWithConstraints.maxHeight * 0.36f,
                 Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).offset(y = if (tall) 150.dp else 0.dp))
