@@ -167,7 +167,7 @@ class TransitPostingsTest {
         val earth = sky.places[Orb.EARTH]!!
         val out = V(0.0, 0.0, 1.0)
         val f = wreckCoasting(earth + out * (Orb.EARTH.radius + 3_000_000.0), -out, 2_000.0, sky, 0.0)
-        val wet = Postings.plan(f, Warning.OFF, 0.0, null, sky).postings.single()
+        val wet = Postings.plan(f, Warning.OFF, 0.0, null, sky, land = { _, _ -> false }).postings.single()
         val dry = Postings.plan(f, Warning.OFF, 0.0, null, sky, land = { g, _ -> if (g.status == Status.Crashed(Body.earth)) true else null }).postings.single()
         assertEquals("The craft entered the Earth and ended in the ocean. Four layers passed.", wet.body)
         assertEquals("The craft entered the Earth and ended in the crust. Four layers passed.", dry.body)

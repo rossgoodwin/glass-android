@@ -114,12 +114,11 @@ object Postings {
      * to remember. `warned` is the warning remembered from before, if any. The flight handed in is left as it was.
      *
      * `land` says whether a flight that ended in the Earth ended over land (null: not the Earth, or not known), for
-     * the crash report's own line. The Swift asks the flight recorder's `land(under:sky:)` itself; that file is
-     * ported apart from this one, so here the caller hands it in.
+     * the crash report's own line. Left alone it is the flight recorder's answer (Transit.land), as in the Swift.
      */
     fun plan(flight: Flight, warning: Warning, now: Double, warned: Warned?, sky: TransitSky,
              words: PostingWords = PostingWords.draft, wreck: Wreck.Words = Wreck.Words.draft,
-             land: (Flight, TransitSky) -> Boolean? = { _, _ -> null }): Planned {
+             land: (Flight, TransitSky) -> Boolean? = { f, s -> Transit.land(f, s) }): Planned {
         val f = flight.copy()
         f.advance(now, sky)
         val notices: List<Notice> = Transit.notices(f, warning, now, sky)

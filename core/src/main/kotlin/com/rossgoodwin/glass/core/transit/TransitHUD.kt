@@ -63,7 +63,7 @@ internal fun Picture.rule(g: Pict, p: GPath, pen: Pen, halo: RGBA?) {
 internal fun Picture.width(s: String, size: Double): Double = s.letters().toDouble() * (monoAdvance + hudSpacing) * size
 internal fun Picture.meets(a: Box, b: Box): Boolean = a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
 
-private class Warned(val s: String, val ww: Double, val yy: Double)
+private class HudWarned(val s: String, val ww: Double, val yy: Double)
 private class Seat(val x: Double, val y: Double, val align: Align)
 private val corners = listOf(q(-1.0, -1.0), q(1, -1), q(1, 1), q(-1, 1))
 
@@ -153,12 +153,12 @@ internal fun Picture.hud(g: Pict, flight: Flight, view: View, sights: List<Sight
 
     // ---- the warning
     // its place is kept now; it is drawn last, over everything
-    var warning: Warned? = null
+    var warning: HudWarned? = null
     val hit = Transit.ahead(flight, options.warn, sky)
     if (hit != null && !flight.crashed) {
         val s = legends.name(hit.body) + " " + legends.ahead + "  " + Figures.span(hit.seconds, legends)
         val ww = width(s, 11.0) / 2 + 9; val yy = cy + min(h * 0.16, 96.0)
-        warning = Warned(s, ww, yy)
+        warning = HudWarned(s, ww, yy)
         taken.add(Box(cx - ww - 3, yy - 18, cx + ww + 3, yy + 10))
     }
 
