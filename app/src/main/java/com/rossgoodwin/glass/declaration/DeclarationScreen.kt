@@ -2,6 +2,7 @@ package com.rossgoodwin.glass.declaration
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,6 +58,7 @@ import com.rossgoodwin.glass.R
 import com.rossgoodwin.glass.core.declaration.Declaration
 import com.rossgoodwin.glass.core.declaration.Found
 import com.rossgoodwin.glass.core.declaration.Kind
+import com.rossgoodwin.glass.tuning.TuningDoor
 
 /*
  * The declaration on screen, opened from a row of the settings sheet. It lists every record Glass keeps on the phone,
@@ -92,7 +95,8 @@ fun DeclarationScreen(
     var ticked by remember { mutableStateOf(setOf<String>()) }
     var asking by remember { mutableStateOf<Set<String>?>(null) }
 
-    val kept = Declaration.rows(Kind.KEPT)
+    // the tuning panel's record is listed only in a build that has the panel
+    val kept = Declaration.shown(Kind.KEPT, TuningDoor.HAS)
     val anyHeld = kept.any { Declaration.holds(it, values) }
     fun word(name: String) = DeclarationBook.word(context, name)
 
@@ -137,7 +141,9 @@ fun DeclarationScreen(
             }
         },
     ) { pad ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = pad) {
+        // a column in the middle of a wide screen, so a line of words never runs the width of a tablet
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxSize(), contentPadding = pad) {
             item { Header(stringResource(R.string.declaration_kept)) }
             items(kept, key = { it.id }) { r ->
                 val holds = Declaration.holds(r, values)
@@ -169,6 +175,7 @@ fun DeclarationScreen(
                 Line(word(r.titleKey(found)), word(r.drivesKey(found)), count, Modifier.testTag("declaration.row.${r.id}"))
             }
             item { Note(stringResource(R.string.declaration_googles_note)) }
+        }
         }
     }
 

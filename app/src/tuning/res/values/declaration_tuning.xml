@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The declaration's row for the tuning panel's record: in the Debug and Beta builds only, like the panel. Drafts
+     for the author (docs/words/wiring.md). -->
+<resources>
+    <string name="declaration_tuning">Tuning</string>
+    <string name="declaration_tuning_drives">The tuning panel\'s switches you\'ve set away from this build\'s defaults. Only a Beta build has the panel, and Glass keeps nothing here until you change a switch.</string>
+    <string name="declaration_tuning_after">Every switch goes back to this build\'s default.</string>
+</resources>

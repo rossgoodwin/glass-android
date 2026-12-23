@@ -164,12 +164,14 @@ private fun Code() {
 }
 
 /**
- * Google Play's own promo-code screen, in the Play Store app (or the browser, on a phone without it): the address is
- * play.google.com/redeem, with no code in it. Glass asks nothing of that address itself; it hands the phone the
- * address and the Play Store opens. The code is typed there, never here.
+ * Google Play's own promo-code screen, in the Play Store app (or the browser, on a phone without it), with no code in
+ * the address. Glass asks nothing of that address itself; it hands the phone the address and the Play Store opens.
+ * The code is typed there, never here. The address is on the declaration's list of addresses handed on (core's
+ * Declaration.opens), and the app's DeclarationTest holds that nothing here asks it anything.
  */
 object Redeem {
-    val address: Uri = Uri.Builder().scheme("https").authority("play.google.com").path("redeem").build()
+    const val ADDRESS = "https://play.google.com/redeem"
+    val address: Uri get() = Uri.parse(ADDRESS)
     fun intent(): Intent = Intent(Intent.ACTION_VIEW, address).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     /** False if nothing on the phone can open it. */
     fun open(c: Context): Boolean = try { c.startActivity(intent()); true } catch (e: Exception) { false }

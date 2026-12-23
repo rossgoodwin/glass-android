@@ -11,8 +11,9 @@ import java.lang.reflect.Modifier
 /*
  * The declaration (core's Declaration) held to the app's own code.
  *
- * What goes out: the test reads every file under both modules' main sources, resources and assets and fails on any
- * web address that isn't one of Declaration.calls. A new call is a flag to bring the author first; then it goes on
+ * What goes out: the test reads every file under both modules' main sources, resources and assets, and the two folders
+ * the builds differ by (src/tuning, src/release), and fails on any web address that isn't one of Declaration.calls or
+ * Declaration.opens (an address the phone is handed and the app never asks itself). A new call is a flag to bring the author first; then it goes on
  * that list, with its row.
  *
  * What's kept: every key the store names (a constant in Book) has exactly one row, and every key a row names is one
@@ -30,7 +31,7 @@ class DeclarationTest {
     /** Files that aren't text, which the scan passes over. */
     private val pictures = setOf("png", "webp", "jpg", "jpeg", "gif", "ttf", "otf", "ogg", "mp3", "m4a", "wav", "flac", "bin")
 
-    private fun roots() = listOf("src/main", "../core/src/main").map { File(it) }.filter { it.exists() }
+    private fun roots() = listOf("src/main", "src/tuning", "src/release", "../core/src/main").map { File(it) }.filter { it.exists() }
 
     /** What a file may hold besides the calls: an XML namespace in an XML file, and the licence's own page in a font's licence. */
     private fun excused(file: File, found: String): Boolean =
@@ -51,7 +52,7 @@ class DeclarationTest {
 
     @Test fun noAddressButTheDeclarationsCalls() {
         val roots = roots()
-        assertEquals("run from the app module", 2, roots.size)
+        assertEquals("run from the app module", 4, roots.size)
         val hits = ArrayList<String>()
         var read = 0
         for (r in roots) r.walkTopDown().filter { it.isFile && it.extension.lowercase() !in pictures }.forEach { f ->
@@ -70,6 +71,21 @@ class DeclarationTest {
         assertTrue(strays(f, text).isEmpty())
     }
 
+    /** An address in Declaration.opens is one the phone is handed: written in the one file that hands it on, and that
+     *  file asks no address anything. */
+    @Test fun anAddressHandedOnIsWrittenOnceAndNeverAsked() {
+        assertEquals(listOf(com.rossgoodwin.glass.fares.Redeem.ADDRESS), Declaration.opens)
+        val asking = Regex("""\bNet\b|\bHttp\b|HttpURLConnection|HttpsURLConnection|openConnection|openStream|\bURL\(|Socket""")
+        for (a in Declaration.opens) {
+            val holders = roots().flatMap { r -> r.walkTopDown().filter { it.isFile && it.extension == "kt" && it.readText().contains(a) }.toList() }.map { it.name }
+            assertEquals("$a is written where it is listed and where it is handed on, nowhere else", setOf("Declaration.kt", "FareScreen.kt"), holders.toSet())
+            val hands = File("src/main/java/com/rossgoodwin/glass/fares/FareScreen.kt").readText()
+            assertTrue("the fare screen hands it to the phone to open", hands.contains("Intent(Intent.ACTION_VIEW, address)"))
+            assertTrue("the fare screen asks no address anything: ${asking.find(hands)?.value}", !asking.containsMatchIn(hands))
+            assertTrue("$a is not one the app calls", !Declaration.asks(a))
+        }
+    }
+
     @Test fun theScanCatchesAnyOtherAddress() {
         val kt = File("src/main/java/com/rossgoodwin/glass/Anything.kt")
         fun caught(line: String) = strays(kt, line).size
@@ -84,6 +100,10 @@ class DeclarationTest {
         assertEquals(0, caught("""val u = "https://board.rossgoodwin.com/sea""""))
         assertEquals(0, caught("""val u = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${'$'}lat""""))
         assertEquals(0, caught("// the board (https://board.rossgoodwin.com/board)."))
+        // the one address handed on passes exactly as written, and with nothing after it
+        assertEquals(0, caught("""const val ADDRESS = "https://play.google.com/redeem""""))
+        assertEquals(1, caught("""val u = "https://play.google.com/redeem?code=ABC""""))
+        assertEquals(1, caught("""val u = "https://play.google.com/store/apps""""))
         // the two excuses hold only where they belong
         assertEquals(0, strays(File("src/main/AndroidManifest.xml"), """<manifest xmlns:android="http://schemas.android.com/apk/res/android">""").size)
         assertEquals(1, strays(File("src/main/AndroidManifest.xml"), """<data android:host="https://example.com" />""").size)
