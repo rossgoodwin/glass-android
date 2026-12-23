@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -267,7 +268,8 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize()) {
             if (showGlass) {
                 AndroidView(factory = { glass }, modifier = Modifier.fillMaxSize().zIndex(Layers.z(Layer.GLASS)))
-                InstrumentVoices(lines, onOpen = { id -> instrument(id) }) { id -> InstrumentWords.frame(glass, id) }
+                // over the glass's own view, or the view covers TalkBack's elements and none of them is ever found
+                Box(Modifier.zIndex(Layers.z(Layer.FIGURES))) { InstrumentVoices(lines, onOpen = { id -> instrument(id) }) { id -> InstrumentWords.frame(glass, id) } }
                 PassClockHost(store, glass.pass)
             }
             if (intro) AppleIntroScreen(
@@ -296,7 +298,8 @@ class MainActivity : ComponentActivity() {
                     Layer.SEA_CARD -> SeaCard(
                         state = seaState, metric = UnitsBook.metric(),
                         onTryAgain = { hub.tryAgain() }, onDone = { wanting = wanting - Layer.SEA_CARD },
-                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.SEA_CARD)).testTag("sea.card"),
+                        // the keyboard lifts the card, so the place typed into it stays in sight
+                        modifier = Modifier.align(Alignment.BottomCenter).imePadding().navigationBarsPadding().statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.SEA_CARD)).testTag("sea.card"),
                         // the Sea standing empty may mean the place is wrong: a way to type one
                         place = { PlaceFold(onPlaced = { placed() }, source = place) })
                     Layer.TONE_CARD -> ToneCard(
@@ -324,6 +327,8 @@ class MainActivity : ComponentActivity() {
                 if (ledger) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     RuneLedgerScreen(onKeyboard = { ledger = false; keys = true }, onDone = { ledger = false })
                 }
+                // Listen's card comes from its row in settings: the sheet goes, or the card stands behind it unseen
+                LaunchedEffect(listen.card) { if (listen.card) settings = false }
                 if (listen.card) ListenCard(onDone = {}, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LISTEN_CARD)))
                 if (listen.notice) ListenPaused(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp).zIndex(Layers.z(Layer.NOTICE)))
                 if (listen.note) ListenNote(Modifier.align(Alignment.Center).zIndex(Layers.z(Layer.NOTICE)))
@@ -344,7 +349,7 @@ class MainActivity : ComponentActivity() {
                 if (astrology) AstrologySheet(onClose = { astrology = false }, onChanged = { glass.read() })
                 if (faresSheet) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     androidx.activity.compose.BackHandler { faresSheet = false }
-                    FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true)
+                    FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true, onClose = { faresSheet = false })
                 }
                 Box(Modifier.zIndex(Layers.z(Layer.SCREEN))) { SettingsHost(
                     open = settings, brightly = look.brightly,

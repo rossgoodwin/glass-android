@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -101,7 +102,9 @@ fun AstrologyRows(
 
     fun keep(r: AstrologyRecord) { if (r == record) return; record = r; AstrologyBook.keep(book, r); onChanged() }
 
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
+    // the sheet's whole height, as the settings sheet has: at just about a screen of rows the sheet, drawn up, never
+    // settled, and no tap on it landed (seen on the emulator)
+    Column(Modifier.fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.astrology_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
             TextButton(onClick = onDone, modifier = Modifier.testTag("astrology.done")) { Text(stringResource(R.string.settings_done)) }
