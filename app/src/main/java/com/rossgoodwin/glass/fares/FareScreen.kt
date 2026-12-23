@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.fares
 
+import com.rossgoodwin.glass.ui.TallButtonShape
+import com.rossgoodwin.glass.core.tuning.Tuning
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -87,12 +89,12 @@ fun FareScreen(
         contentAlignment = Alignment.TopCenter,
     ) {
         // wide (a tablet, a foldable open): timed glass on the left, untimed on the right; otherwise one column
-        val split = maxWidth >= 720.dp
+        val split = maxWidth >= 720.dp && Tuning.now["fares.split"] >= 0.5
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).safeDrawingPadding()
                     .padding(horizontal = 28.dp, vertical = 32.dp)
-                    .then(if (split) Modifier.fillMaxWidth() else Modifier.widthIn(max = 560.dp).fillMaxWidth()),
+                    .then(if (split) Modifier.widthIn(max = 960.dp).fillMaxWidth() else Modifier.widthIn(max = 560.dp).fillMaxWidth()),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 if (!inSheet) {
@@ -201,7 +203,7 @@ private fun PassButton(store: Store, activity: Activity?, pass: Pass) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(pass.words), style = MaterialTheme.typography.titleMedium)
                 // the line's room is held while the price loads, so nothing moves when it lands
-                Text(offer?.let { perDay(it) } ?: " ", style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
+                if (Tuning.now["fares.perDay"] >= 0.5) Text(offer?.let { perDay(it) } ?: " ", style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
             }
             Spacer(Modifier.width(12.dp))
             if (store.buying == pass) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
@@ -209,8 +211,9 @@ private fun PassButton(store: Store, activity: Activity?, pass: Pass) {
         }
     }
     val click = { store.buy(activity, pass) }
-    if (pass.timed) FilledTonalButton(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth()) { content() }
-    else Button(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth()) { content() }
+    // two lines of words: a rounded rectangle, not Material's capsule
+    if (pass.timed) FilledTonalButton(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth(), shape = TallButtonShape) { content() }
+    else Button(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth(), shape = TallButtonShape) { content() }
 }
 
 /** "$0.37 a day", in the currency Play priced the pass in; forever has no days and says so in words. */

@@ -25,6 +25,8 @@ class TuningTest {
         assertEquals(0.5, t["listen.sensitivity"]); assertEquals(1.5, t["listen.weight"]); assertEquals(1.0, t["listen.veil"])
         assertEquals(15.0, t["listen.arrow"]); assertEquals(1.0, t["listen.heading"]); assertEquals(1.0, t["listen.dance"])
         assertEquals(1.0, t["fares.split"]); assertEquals(1.0, t["fares.perDay"])
+        assertEquals(1.0, t["fares.testerPass"], "a Beta's testers go past the fares unless it is switched off"); assertEquals(0.0, t["fares.act"], "the truth")
+        assertEquals(2.0, t.with("fares.act", 7.0)["fares.act"], "one of three")
         assertTrue(t.changed.isEmpty())
         assertEquals(Tuning.knobs.size, Tuning.knobs.map { it.key }.toSet().size, "every key once")
         for (k in Tuning.knobs) {

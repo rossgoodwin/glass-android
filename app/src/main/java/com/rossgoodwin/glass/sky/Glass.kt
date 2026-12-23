@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass.sky
 
+import com.rossgoodwin.glass.core.tuning.Tuning
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -125,23 +126,26 @@ class Glass {
     }
 
     fun lean(x: Double, y: Double, now: Long) {
-        val dt = if (lt != 0L) min(1.0, (now - lt) / 1000.0) else 1.0; val k = 1 - exp(-dt / 0.15)
+        val dt = if (lt != 0L) min(1.0, (now - lt) / 1000.0) else 1.0; val k = 1 - exp(-dt / max(0.001, Tuning.now["compass.leanSmooth"]))
         if (lt == 0L || now - lt > 3000) { fx = x; fy = y } else { fx += k * (x - fx); fy += k * (y - fy) }
         lt = now
         val a = ax; val b = ay
         if (a == null || b == null || (fx - a) * (fx - a) + (fy - b) * (fy - b) > 0.0004) { ax = fx; ay = fy }
     }
 
-    /** A magnetic heading in degrees: smoothed, corrected by the declination, and aimed at past a 1.5 degree wobble. */
+    /** A magnetic heading in degrees: smoothed, corrected by the declination, and aimed at past a 1.5 degree wobble
+     *  (the three figures are the tuning panel's, at their defaults in a build without it). */
     fun heading(mag: Double, now: Long) {
         live = true
-        val dt = if (seen != 0L) min(1.0, (now - seen) / 1000.0) else 1.0; val k = 1 - exp(-dt / 0.15); val hd = wrap(mag + dec)
+        val T = Tuning.now
+        val dt = if (seen != 0L) min(1.0, (now - seen) / 1000.0) else 1.0; val k = 1 - exp(-dt / max(0.001, T["compass.headingSmooth"]))
+        val hd = wrap(mag + (if (T.trueNorth) dec else 0.0))
         if (seen == 0L || now - seen > 3000) { sx = sin(hd * RAD); sy = cos(hd * RAD) }
         else { sx += k * (sin(hd * RAD) - sx); sy += k * (cos(hd * RAD) - sy) }
         seen = now
         val sm = wrap(atan2(sx, sy) / RAD)
         val a = aim
-        if (a == null || abs(diff(sm, a)) > 1.5) aim = sm
+        if (a == null || abs(diff(sm, a)) > T["compass.headingWobble"]) aim = sm
     }
 
     /** cpsShake: the phone's linear acceleration across and up the screen (already turned for the screen), m/s². */

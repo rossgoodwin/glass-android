@@ -381,6 +381,13 @@ sealed interface FareGate {
      */
     fun tester(on: Boolean): FareGate = if (on && !boarded) Open(null) else this
 
+    /**
+     * The tuning panel's "Act as", in a build that has the panel: the fare screen again on an account that holds a
+     * pass, as no pass (1) or as one just ended (2); 0, and any other figure, is the truth. A gate that isn't open
+     * is never changed, and nothing the user holds is.
+     */
+    fun acting(act: Int): FareGate = if (!boarded) this else when (act) { 1 -> Unboarded; 2 -> Ended; else -> this }
+
     companion object {
         fun of(access: Access): FareGate = when (access) {
             Access.None -> Unboarded

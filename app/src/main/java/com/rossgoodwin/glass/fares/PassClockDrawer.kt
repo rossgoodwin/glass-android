@@ -75,6 +75,14 @@ class PassClockDrawer(private val view: View, private val scene: Scene) {
         line.lay(PassLine.Places(c.takeoff != null, c.y, c.ey, c.cf, c.lf, r[0], r[2]), if (phone) 30.0 else 19.0)
     }
 
+    /** The row the glass's clock keeps clear for the count (Clock.under), in the glass's units: PassLine's own figure,
+     *  0 with nothing to count or with no flight up, where the count stands in the clock's own first row. */
+    fun under(): Double {
+        if (view.width == 0 || view.height == 0) return 0.0
+        lay(phone())
+        return line.under
+    }
+
     /** At the end of the glass's draw. `apple`: the apple stands in the rune's place, so the supporter's mark goes under it. */
     fun draw(c: Canvas, now: Long, apple: Boolean = false) {
         val w = view.width; val h = view.height

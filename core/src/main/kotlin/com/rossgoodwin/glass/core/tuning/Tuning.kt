@@ -145,6 +145,13 @@ class Tuning private constructor(
                 "Wide: timed on the left, untimed on the right; off for one column", Kind.Toggle, 1.0),
             Knob("fares.perDay", "Fares", "Per-day figure",
                 "The price a day under each pass", Kind.Toggle, 1.0),
+            // a Beta's testers past the fare screen without buying (FareGate.tester), and the fare screen seen again
+            // on an account that holds a pass (FareGate.acting)
+            Knob("fares.testerPass", "Fares", "Tester pass",
+                "A Beta build only: on, Glass opens without a pass; off, the fare screen shows as it would to a buyer", Kind.Toggle, 1.0),
+            Knob("fares.act", "Fares", "Act as",
+                "See the fare screen again on an account that holds a pass: as no pass, or as one just ended",
+                Kind.Choice(listOf("Off", "No pass", "Ended")), 0.0),
         )
 
         private val byKey: Map<String, Knob> = knobs.associateBy { it.key }
