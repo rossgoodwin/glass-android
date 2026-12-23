@@ -27,8 +27,8 @@ What differs on Android, and why:
   the launcher something about the user (the sky chosen, the last body asked about), and none of the three needs it.
 - **No voice phrases.** Android has no twin of an App Shortcut's phrases short of an Assistant integration, which
   would be a new party on the declaration. Left out.
-- **The beta build has its own `shortcuts.xml`** (`app/src/beta/res/xml/`), since a static shortcut's intent names its
-  package as a literal and the beta's ends in `.beta`. `ShortcutsTest` holds the two files alike in everything else.
+- **One `shortcuts.xml` for every build.** A static shortcut's intent names its package as a literal, and the Beta
+  build shares the production package, so it needs no file of its own. `ShortcutsTest` holds that there is none.
 
 ## Tablets and large screens
 

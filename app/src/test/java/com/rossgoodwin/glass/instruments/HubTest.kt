@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.instruments
 
+import com.rossgoodwin.glass.core.units.TempUnit
+import com.rossgoodwin.glass.units.UnitsBook
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -164,7 +166,13 @@ class HubTest {
     @Test fun talkBacksLinesForAllEight() {
         val net = FakeNet(); Samples.all(net)
         val w = works(net, PressureSource(book, null)); w.round(oslo, noon)
+        // this made-up phone is set to the United States, so the Air is spoken in Fahrenheit, as the ring prints it
+        UnitsBook.forget(Book.of(c))
+        assertEquals("28 degrees Fahrenheit", InstrumentWords.lines(c, w.copy(), noon).first { it.id == "temp" }.value)
+        // the words read the app's one book (Book.of), which on this made-up phone may outlive a test: chosen and put back there
+        UnitsBook.choose(Book.of(c), TempUnit.c)
         val lines = InstrumentWords.lines(c, w.copy(), noon)
+        UnitsBook.forget(Book.of(c))
         assertEquals(listOf(
             "Pressure: 1008 hectopascals", "Wind: From 216 degrees, 8 knots", "Air: -2 degrees Celsius", "Sea: Rising",
             "Kp: 2.0", "News tone: Minus 0.2", "Chatter: 38 posts a second", "Cloud: 88 percent"), lines.map { it.label + ": " + it.value })

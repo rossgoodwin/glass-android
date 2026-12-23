@@ -42,8 +42,9 @@ import com.rossgoodwin.glass.risk.RiskAgain
 import kotlinx.coroutines.launch
 
 /*
- * The settings sheet: a Material 3 modal bottom sheet over the glass. Its rows: Darkly or Brightly, whatever other
- * features add (`extra`), the risk screen to read again, and the declaration. Call it inside GlassTheme.
+ * The settings sheet: a Material 3 modal bottom sheet over the glass. Its rows: Darkly or Brightly, what the glass
+ * reads by (`extra`: the units, the place, the altitude, the fares), the risk screen to read again, the declaration,
+ * and the rest (`after`). Call it inside GlassTheme.
  *
  *   SettingsHost   the whole of settings in one call: the sheet, and the two screens its rows open
  *   SettingsSheet  the sheet alone, its rows reporting through callbacks
@@ -58,6 +59,7 @@ import kotlinx.coroutines.launch
  * @param onClose the sheet was dismissed: set `open` false.
  * @param found, purchasesRead, onForgot passed to DeclarationScreen.
  * @param extra rows other features add, between the look and the risk screen's row. Use SettingsRow.
+ * @param after rows under the declaration's: the screens that open over the glass, the test again, and the notes.
  */
 @Composable
 fun SettingsHost(
@@ -69,6 +71,7 @@ fun SettingsHost(
     purchasesRead: Int? = null,
     onForgot: (Set<String>) -> Unit = {},
     extra: @Composable ColumnScope.() -> Unit = {},
+    after: @Composable ColumnScope.() -> Unit = {},
 ) {
     var page by rememberSaveable { mutableStateOf<String?>(null) }
     if (!open) { if (page != null) page = null; return }
@@ -77,7 +80,7 @@ fun SettingsHost(
         "declaration" -> DeclarationScreen(onClose = { page = null }, found = found, purchasesRead = purchasesRead, onForgot = onForgot)
         else -> SettingsSheet(
             brightly = brightly, onMode = onMode, onRisk = { page = "risk" }, onDeclaration = { page = "declaration" },
-            onDismiss = onClose, extra = extra,
+            onDismiss = onClose, extra = extra, after = after,
         )
     }
 }
@@ -92,6 +95,7 @@ fun SettingsSheet(
     onDeclaration: () -> Unit,
     onDismiss: () -> Unit,
     extra: @Composable ColumnScope.() -> Unit = {},
+    after: @Composable ColumnScope.() -> Unit = {},
 ) {
     val state = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
@@ -100,7 +104,7 @@ fun SettingsSheet(
             brightly = brightly, onMode = onMode, onRisk = onRisk, onDeclaration = onDeclaration,
             // Done slides the sheet away before it goes
             onDone = { scope.launch { state.hide() }.invokeOnCompletion { onDismiss() } },
-            extra = extra,
+            extra = extra, after = after,
         )
     }
 }
@@ -115,6 +119,7 @@ internal fun SettingsRows(
     onDeclaration: () -> Unit,
     onDone: () -> Unit,
     extra: @Composable ColumnScope.() -> Unit = {},
+    after: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -141,6 +146,8 @@ internal fun SettingsRows(
 
         SettingsRow(stringResource(R.string.settings_risk), onClick = onRisk, modifier = Modifier.testTag("settings.risk"))
         SettingsRow(stringResource(R.string.settings_declaration), onClick = onDeclaration, modifier = Modifier.testTag("settings.declaration"))
+
+        after()
     }
 }
 

@@ -25,12 +25,45 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.platform.testTag
 import com.rossgoodwin.glass.apple.AppleBook
+import com.rossgoodwin.glass.core.fares.Access
+import com.rossgoodwin.glass.core.instruments.Tone
+import com.rossgoodwin.glass.core.senses.Senses
+import com.rossgoodwin.glass.fares.MeterBook
+import com.rossgoodwin.glass.fares.MeterRunner
+import com.rossgoodwin.glass.fares.PassClockHost
+import com.rossgoodwin.glass.fares.PassFlags
+import com.rossgoodwin.glass.fares.PassWords
+import com.rossgoodwin.glass.funnel.FunnelBook
+import com.rossgoodwin.glass.funnel.FunnelFlags
+import com.rossgoodwin.glass.funnel.FunnelGate
+import com.rossgoodwin.glass.funnel.FunnelIntroGate
+import com.rossgoodwin.glass.funnel.FunnelResume
+import com.rossgoodwin.glass.funnel.FunnelSettings
+import com.rossgoodwin.glass.instruments.AltitudeFold
+import com.rossgoodwin.glass.instruments.AltitudeSection
+import com.rossgoodwin.glass.instruments.SeaCard
+import com.rossgoodwin.glass.instruments.SeaState
+import com.rossgoodwin.glass.instruments.ToneCard
+import com.rossgoodwin.glass.place.PlaceFold
+import com.rossgoodwin.glass.place.PlaceSection
+import com.rossgoodwin.glass.place.TypedPlaceBook
+import com.rossgoodwin.glass.senses.CompassNote
+import com.rossgoodwin.glass.senses.SensesBook
+import com.rossgoodwin.glass.shortcuts.ShortcutHost
+import com.rossgoodwin.glass.sky.Readings
+import com.rossgoodwin.glass.tuning.TuningDoor
+import com.rossgoodwin.glass.tuning.TuningDoor.tuningHold
+import com.rossgoodwin.glass.units.UnitsBook
+import com.rossgoodwin.glass.units.UnitsRow
 import com.rossgoodwin.glass.astrology.AstrologyFlags
 import com.rossgoodwin.glass.astrology.AstrologySheet
 import com.rossgoodwin.glass.apple.AppleIntroScreen
@@ -41,7 +74,6 @@ import com.rossgoodwin.glass.feel.Knock
 import com.rossgoodwin.glass.core.apple.AppleIntro
 import com.rossgoodwin.glass.core.declaration.Found
 import com.rossgoodwin.glass.core.fares.FareGate
-import com.rossgoodwin.glass.core.fares.Step
 import com.rossgoodwin.glass.core.goat.Goat
 import com.rossgoodwin.glass.core.goat.GoatTier
 import com.rossgoodwin.glass.core.layers.Layer
@@ -82,20 +114,21 @@ import com.rossgoodwin.glass.widget.GlassWidgetProvider
 import com.rossgoodwin.glass.widget.Still
 
 /*
- * The app's one screen and the order things come in: the risk screen, then the fares until a pass is held, then the
- * sky test until it is first finished, then the apple's introduction the first time, then the glass at the sky the
- * test chose. Over the glass, one card at a time, by the one order in core's Layers.
+ * The app's one screen and the order things come in (core's Funnel.step; FirstOpen below): the risk screen, the
+ * general introduction, the fares until a pass is held, the funnel (the sky test and its sheets) until it is finished
+ * or skipped, the apple's introduction the first time, then the glass at the sky the funnel chose. Over the glass,
+ * one card at a time, by the one order in core's Layers.
  */
 class MainActivity : ComponentActivity() {
     private lateinit var book: Book
     private lateinit var glass: GlassView
     private lateinit var hub: InstrumentHub
     private lateinit var place: PlaceSource
-    private val store by lazy { Store(PlayBilling(this)) }
+    internal val store by lazy { Store(PlayBilling(this), kept = MeterBook.of(this)) }
     private val boarding by lazy { BoardingPass(this) }
 
     private var risk by mutableStateOf(false)               // the risk screen has been accepted
-    private var sky by mutableStateOf<GoatTier?>(null)      // the sky the test chose, or null: the test is due
+    private var sky by mutableStateOf<GoatTier?>(null)      // the sky the funnel chose, or null: the funnel still shows, and nothing of the glass starts
     private var intro by mutableStateOf(false)              // the apple's introduction is due
     private var under by mutableStateOf(false)              // the glass is built under the introduction
     private lateinit var look: Look
@@ -109,6 +142,12 @@ class MainActivity : ComponentActivity() {
     private var retake by mutableStateOf(false)
     private var faresSheet by mutableStateOf(false)
     private var astrology by mutableStateOf(false)          // the Astrology view is open
+    private var resuming by mutableStateOf(false)           // a skipped funnel, opened again from settings
+    private var tuning by mutableStateOf(false)             // a Debug or Beta build's tuning panel is open
+    private var appleOpen by mutableStateOf(false)          // the apple was introduced at this open (AppleIntro.thisOpen, where the screen can see it change)
+    private var seaState by mutableStateOf(SeaState())      // what the Sea's card says, as the hub last handed it over
+    private var toneShown by mutableStateOf<Tone.Shown?>(null)   // the tone the ring holds, for the News tone's card
+    private var lastSky: Readings? = null                   // the readings as last handed over, to print again when the units change
     private var wanting by mutableStateOf(setOf<Layer>())   // the cards that want the one place
     private var touchedAt by mutableStateOf(0L)
     private var lines by mutableStateOf(emptyList<InstrumentWords.Line>())
@@ -118,13 +157,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(b)
         enableEdgeToEdge()
         book = Book.of(this)
-        AstrologyFlags.apply(intent, book)   // a debug launch's record, before the glass reads it
+        // a debug launch's records and stand-ins, before anything reads them
+        FunnelFlags.apply(intent, book, BuildConfig.DEBUG)
+        SensesBook.standIn(intent.getStringExtra("senses.as"), BuildConfig.DEBUG)
+        AstrologyFlags.apply(intent, book)
+        TuningDoor.load(this) { glass.frames() }   // a Beta's kept switches, in use before anything draws
         glass = GlassView(this, book)
         glass.onTouch = { touchedAt = System.currentTimeMillis() }
         hub = InstrumentHub(this, book); place = PlaceSource(this, book)
         GlassWidgetProvider.watch(this)
         risk = !RiskBook.of(this).mustShow()
-        sky = GoatBook.record(book).sky
+        sky = FunnelBook.sky(book)
         intro = AppleIntro.due(AppleBook.record(book))
         look = Look(book); fold = FoldWatcher(this); listen = Listen.of(this); runes = RuneKeys.of(this)
         look.calm = glass.scene.glass.calm; fold.calm = glass.scene.glass.calm
@@ -136,7 +179,8 @@ class MainActivity : ComponentActivity() {
         glass.scene.extra = listen.visualizer; inks()
         listen.onChange = { glass.frames(); if (listen.listening) runes.dance(listen.levels()[0], listen.levels()[1]) }
         runes.onChanged = { glass.read() }
-        glass.onRune = { if (!runes.met) wanting = wanting + Layer.RUNE_CARD else keys = true }
+        glass.onRune = { if (!runes.met) want(Layer.RUNE_CARD) else keys = true }
+        glass.onInstrument = { id -> instrument(id) }
         if (risk) boardStore()
         setContent { GlassTheme(look.brightly && !camera.on) { Flow() } }
     }
@@ -145,7 +189,20 @@ class MainActivity : ComponentActivity() {
     private fun boardStore() {
         store.start()
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
+        PassFlags.apply(intent, store)
     }
+
+    /** A card asks for the one place. The instruments' cards under a higher one are let go, never kept waiting (core's Layers). */
+    private fun want(l: Layer) { val w = wanting + l; wanting = w - Layers.letGo(w) }
+
+    /** A touch on an instrument that has a card of its own (the glass's tap, or TalkBack's action on its element). */
+    private fun instrument(id: String) {
+        if (intro || keys) return
+        when (id) { "tide" -> want(Layer.SEA_CARD); "tone" -> want(Layer.TONE_CARD) }
+    }
+
+    /** The place in the book changed: the glass and the instruments read it again. */
+    private fun placed() { glass.read(); hub.placed() }
 
     /** Listen's graph takes the glass's ink, as the look stands. */
     private fun inks() {
@@ -158,23 +215,35 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (AstrologyFlags.apply(intent, book)) glass.read()
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
+        PassFlags.apply(intent, store)
     }
 
     @Composable private fun Flow() {
-        LaunchedEffect(store.access) { boarding.sync(store.access) }
+        MeterRunner(store)   // the usage clock: read each second while Glass is in front
+        LaunchedEffect(store.access, store.banked) { boarding.sync(store.access, store.banked) }
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            when (Step.now(risk, store.gate)) {
-                Step.RISK -> RiskScreen(onAccept = { risk = true; boardStore() })
-                Step.FARES -> if (store.loaded) {
-                    if (store.gate == FareGate.Ended) AndroidView(factory = { glass }, modifier = Modifier.fillMaxSize().alpha(0.28f))
-                    FareScreen(store, onBoarded = {})
-                }
-                Step.REST -> when {
-                    sky == null -> GoatScreen(onChosen = { sky = it })
-                    else -> Concourse()
-                }
-            }
+            FirstOpen(
+                risk = risk, boarded = store.gate.boarded,
+                onSky = { sky = it },
+                weather = { FunnelAltitude() },
+                riskScreen = { RiskScreen(onAccept = { risk = true; boardStore() }) },
+                fares = {
+                    if (store.loaded) {
+                        if (store.gate == FareGate.Ended) AndroidView(factory = { glass }, modifier = Modifier.fillMaxSize().alpha(0.28f))
+                        FareScreen(store, onBoarded = {})
+                    }
+                },
+                glass = { Concourse() },
+            )
         }
+    }
+
+    /** The foot of the funnel's Weather sheet: the typed altitude, folded, where this phone has a barometer for it to
+     *  matter to. The hub isn't running yet; Pressure reads the kept figure when it starts. */
+    @Composable private fun ColumnScope.FunnelAltitude() {
+        if (!Senses.pressure(SensesBook.report(this@MainActivity))) return
+        Text(stringResource(R.string.funnel_p02_altitude), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        AltitudeFold(metric = UnitsBook.metric(), changed = { hub.altitudeChanged() })
     }
 
     /** The glass, and everything over it. */
@@ -184,11 +253,12 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize()) {
             if (showGlass) {
                 AndroidView(factory = { glass }, modifier = Modifier.fillMaxSize().zIndex(Layers.z(Layer.GLASS)))
-                InstrumentVoices(lines) { id -> InstrumentWords.frame(glass, id) }
+                InstrumentVoices(lines, onOpen = { id -> instrument(id) }) { id -> InstrumentWords.frame(glass, id) }
+                PassClockHost(store, glass.pass)
             }
             if (intro) AppleIntroScreen(
-                onWarm = { AppleIntro.thisOpen = true; under = true },
-                onDone = { intro = false; cards() },
+                onWarm = { AppleIntro.thisOpen = true; appleOpen = true; AppleIntro.showing = true; under = true },
+                onDone = { intro = false; AppleIntro.showing = false; cards() },
                 modifier = Modifier.zIndex(Layers.z(Layer.SCREEN)).pointerInput(Unit) { detectTapGestures { } })   // no tap reaches the glass warming underneath
             else {
                 // the gear's corner: it comes up with the glyphs on a touch and fades with them
@@ -197,8 +267,10 @@ class MainActivity : ComponentActivity() {
                 val word = stringResource(R.string.settings_button)
                 if (up || true) FilledTonalIconButton(
                     onClick = { settings = true },
+                    // held three seconds, in a build that has it: the tuning panel (nothing more in the production build)
                     modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp)
-                        .zIndex(Layers.z(Layer.CORNERS)).alpha(if (up) 1f else 0.35f).semantics { contentDescription = word },
+                        .zIndex(Layers.z(Layer.CORNERS)).alpha(if (up) 1f else 0.35f).tuningHold { settings = false; tuning = true }
+                        .testTag("settings.button").semantics { contentDescription = word },
                 ) { Text("⚙", fontSize = 20.sp) }
                 // the camera's corner, above the gear
                 CameraButton(camera, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 76.dp)
@@ -206,6 +278,17 @@ class MainActivity : ComponentActivity() {
                 CameraCardHost(camera, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.CAMERA_CARD)))
 
                 when (Layers.card(wanting)) {
+                    // the instruments' cards, called by a touch on the figure
+                    Layer.SEA_CARD -> SeaCard(
+                        state = seaState, metric = UnitsBook.metric(),
+                        onTryAgain = { hub.tryAgain() }, onDone = { wanting = wanting - Layer.SEA_CARD },
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.SEA_CARD)).testTag("sea.card"),
+                        // the Sea standing empty may mean the place is wrong: a way to type one
+                        place = { PlaceFold(onPlaced = { placed() }, source = place) })
+                    Layer.TONE_CARD -> ToneCard(
+                        shown = toneShown, have = hub.latest?.have("tone", System.currentTimeMillis()) == true,
+                        onDone = { wanting = wanting - Layer.TONE_CARD },
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.TONE_CARD)).testTag("tone.card"))
                     Layer.PLACE_CARD -> PlaceCard(
                         onDone = { wanting = wanting - Layer.PLACE_CARD; fixPlace(); cards() },
                         refused = !place.allowed() && PlaceBook.asked(book),
@@ -218,12 +301,20 @@ class MainActivity : ComponentActivity() {
                     RuneLedgerScreen(onKeyboard = { ledger = false; keys = true }, onDone = { ledger = false })
                 }
                 if (listen.card) ListenCard(onDone = {}, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LISTEN_CARD)))
-                if (listen.paused) ListenPaused(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp).zIndex(Layers.z(Layer.NOTICE)))
+                if (listen.notice) ListenPaused(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp).zIndex(Layers.z(Layer.NOTICE)))
                 if (listen.note) ListenNote(Modifier.align(Alignment.Center).zIndex(Layers.z(Layer.NOTICE)))
-                BoardingPassHost(boarding, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LIVE_CARD)))
+                // a first-time card: on a clear glass only, and never at the open the apple was introduced at
+                if (!appleOpen && Layers.clear(Layer.LIVE_CARD, wanting) && !listen.card)
+                    BoardingPassHost(boarding, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LIVE_CARD)))
+                // what an app shortcut opened: Find in the Sky, or the instruments read out
+                ShortcutHost(lines, Modifier.align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)))
 
                 if (retake) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     GoatScreen(onChosen = { sky = it; retake = false; glassOn() }, onClose = { retake = false })
+                }
+                // a skipped funnel, at the place left, from settings
+                if (resuming) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN))) {
+                    FunnelResume(onClose = { resuming = false }, onFinished = { sky = it; resuming = false; glassOn() }, weather = { FunnelAltitude() })
                 }
                 // the Astrology view: a sheet of its own, the glass showing above it, each change drawn at once
                 if (astrology) AstrologySheet(onClose = { astrology = false }, onChanged = { glass.read() })
@@ -238,24 +329,44 @@ class MainActivity : ComponentActivity() {
                     found = Found(core = AppleBook.taken(book) >= 6, rune = true),
                     purchasesRead = store.read,
                     onForgot = { forgot(it) },
+                    // in the order of the iOS sheet: units, place, altitude, fares; then the screens to read; then the test
                     extra = {
+                        UnitsRow(onPicked = { again() })
+                        PlaceSection(onPlaced = { placed() }, source = place)
+                        SettingsRow(stringResource(R.string.settings_place), onClick = { settings = false; want(Layer.PLACE_CARD) })
+                        AltitudeSection(state = { hub.pressureState() }, metric = UnitsBook.metric(), changed = { hub.altitudeChanged() })
+                        // hours of use (a six-hour or day pass): what is left in the bank, to the minute
+                        SettingsRow(stringResource(R.string.settings_fares), onClick = { settings = false; faresSheet = true },
+                            note = (store.access as? Access.Hours)?.let { stringResource(R.string.settings_fares_hours, PassWords.span(it.left)) })
                         ListenRow(Modifier.padding(horizontal = 8.dp))
-                        SettingsRow(stringResource(R.string.rune_ledger_title), onClick = { settings = false; ledger = true })
-                        SettingsRow(stringResource(R.string.settings_fares), onClick = { settings = false; faresSheet = true })
-                        SettingsRow(stringResource(R.string.settings_goat), onClick = { settings = false; retake = true }, note = stringResource(R.string.settings_goat_note))
-                        SettingsRow(stringResource(R.string.settings_place), onClick = { settings = false; wanting = wanting + Layer.PLACE_CARD })
+                    },
+                    after = {
                         SettingsRow(stringResource(R.string.settings_astrology), onClick = { settings = false; astrology = true })
+                        SettingsRow(stringResource(R.string.rune_ledger_title), onClick = { settings = false; ledger = true })
                         SettingsRow(stringResource(R.string.settings_wallpaper), onClick = { openWallpaperPicker(this@MainActivity) })
+                        SettingsRow(stringResource(R.string.settings_goat), onClick = { settings = false; retake = true }, note = stringResource(R.string.settings_goat_note))
+                        // a skipped funnel's way back in, or why a sky holds only the compass
+                        FunnelSettings(onResume = { settings = false; resuming = true })
+                        // a device that reports no compass: why north stays at the top
+                        CompassNote()
                     },
                 ) }
             }
+            // a Debug or Beta build's tuning panel, over everything
+            TuningDoor.Panel(open = tuning, onClose = { tuning = false })
         }
     }
 
-    /** The first-time cards that want to stand: each rises only on a clear glass, and never with the introduction. */
+    /**
+     * The first-time cards that want to stand: each rises only on a clear glass, and never with the introduction on
+     * screen. At the apple's own open the place's card may still come once the apple has landed, where the sky chosen
+     * draws something that needs a place (AppleIntro.placeCardMay); every other first-time card waits for the next open.
+     */
     private fun cards() {
-        if (intro || AppleIntro.thisOpen) return
-        if (PlaceBook.wants(this, book)) wanting = wanting + Layer.PLACE_CARD
+        if (intro) return
+        val tier = sky ?: Goat.sky(GoatBook.record(book))
+        if (AppleIntro.placeCardMay(AppleIntro.thisOpen, AppleIntro.showing, tier) && PlaceBook.wants(this, book) && Layers.clear(Layer.PLACE_CARD, wanting))
+            wanting = wanting + Layer.PLACE_CARD
     }
 
     /** The glass takes its sky, its apple and its readings, and starts. */
@@ -266,29 +377,77 @@ class MainActivity : ComponentActivity() {
         glass.read()
         if (resumed) { glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
     }
-    private fun startHub() {
-        hub.start { r -> glass.readings(r); Still.readings(this, r); lines = InstrumentWords.lines(this, hub.latest) }
+    private fun startHub() { hub.start { r -> hand(r) } }
+
+    /** The readings to the glass, the widget and TalkBack's lines, the Air in the units in use (UnitsBook), and the cards' state. */
+    internal fun hand(r: Readings) {
+        lastSky = r
+        r.units = UnitsBook.now(this).units
+        glass.readings(r); Still.readings(this, r); lines = InstrumentWords.lines(this, hub.latest)
+        seaState = hub.sea; toneShown = hub.tone
     }
+    /** The units changed: what was last handed over, printed again. */
+    private fun again() { lastSky?.let { hand(it) } }
     private fun fixPlace() { if (place.allowed()) place.fix { moved -> if (moved) { glass.read(); hub.placed() } } }
 
-    /** The declaration deleted these rows: each starts over. */
-    private fun forgot(ids: Set<String>) {
+    /**
+     * The declaration deleted these rows: each starts over. A row with no line here needs none: the funnel's and the
+     * sky's are read again at the next open (FunnelGate), so nothing jumps under the open sheet.
+     */
+    internal fun forgot(ids: Set<String>) {
         if ("listen" in ids) listen.forget()
         if ("runes" in ids || "runeSeed" in ids) runes.reload()
         if ("pressure" in ids) hub.forgot()
         if ("live" in ids) boarding.forget()
-        if ("sky" in ids) { sky = null }
         if ("apple" in ids) glass.apple = AppleBook.opened(book)
+        if ("meter" in ids) store.meterForgot()                 // the bank starts over from Play's list
+        if ("units" in ids) again()                             // the phone's own units again
+        if ("altitude" in ids) hub.altitudeChanged()            // Pressure back to the ground's height
+        if ("typedPlace" in ids) TypedPlaceBook.cleared(book, place) { placed() }   // the phone's own place again
+        if ("tuning" in ids) TuningDoor.forget(this)            // every switch at the build's default, in use at once
+        if ("place" in ids && TypedPlaceBook.seat(book, System.currentTimeMillis())) hub.placed()   // a typed place still stands: it is the place
         glass.read()
     }
 
     override fun onResume() {
         super.onResume(); resumed = true
-        if (risk) { store.resume(); boarding.sync(store.access) }
+        if (risk) { store.resume(); boarding.sync(store.access, store.banked) }
         look.start(); inks()
         if (risk && sky != null && (!intro || under)) { glass.apple = Knock.opened(this); glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
     }
     override fun onPause() { resumed = false; camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
-    override fun onStop() { AppleIntro.thisOpen = false; super.onStop() }
+    override fun onStart() {
+        super.onStart()
+        // the sky as the records stand at this open (the declaration may have deleted it): null, and nothing of the glass starts
+        if (::book.isInitialized) sky = FunnelBook.sky(book)
+    }
+    override fun onStop() { AppleIntro.thisOpen = false; AppleIntro.showing = false; appleOpen = false; super.onStop() }
     override fun onDestroy() { store.end(); super.onDestroy() }
+}
+
+/**
+ * The order of the first open, as core's Funnel.step has it: the risk screen; the general introduction; the fares
+ * until a pass is held; the funnel until it is finished or skipped; then the glass (the apple's introduction is the
+ * glass's own first screen). Nothing is for sale before the risk screen, and nothing of the glass is composed before
+ * the funnel's end.
+ *
+ * @param risk the risk screen has been accepted. @param boarded a pass is held (FareGate.boarded).
+ * @param onSky the sky the glass stands at, or null while the funnel shows (FunnelGate).
+ * @param weather the foot of the funnel's Weather sheet, if anything.
+ */
+@Composable
+internal fun FirstOpen(
+    risk: Boolean,
+    boarded: Boolean,
+    onSky: (GoatTier?) -> Unit,
+    weather: (@Composable ColumnScope.() -> Unit)? = null,
+    riskScreen: @Composable () -> Unit,
+    fares: @Composable () -> Unit,
+    glass: @Composable () -> Unit,
+) {
+    if (!risk) riskScreen()
+    else FunnelIntroGate {
+        if (!boarded) fares()
+        else FunnelGate(onSky = onSky, weather = weather) { glass() }
+    }
 }

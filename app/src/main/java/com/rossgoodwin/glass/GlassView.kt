@@ -11,6 +11,8 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
+import com.rossgoodwin.glass.core.senses.Senses
+import com.rossgoodwin.glass.instruments.InstrumentTouch
 import com.rossgoodwin.glass.sky.Buttons
 import com.rossgoodwin.glass.sky.Picture
 import com.rossgoodwin.glass.sky.RAD
@@ -44,6 +46,12 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
     var moving: (() -> Boolean)? = null
     /** A tap at the middle, on the rune. */
     var onRune: (() -> Unit)? = null
+    /** A tap on an instrument that has a card of its own, by its id ("tide", "tone", ...). */
+    var onInstrument: ((String) -> Unit)? = null
+    /** The pass's clock under the rune (PassClockHost hands it what the store holds). */
+    val pass = com.rossgoodwin.glass.fares.PassClockDrawer(this, scene)
+    /** What the device reports (SensesBook): which rotation vector the attitude is asked against, and whether anything leans or turns the glass. */
+    private val senses = com.rossgoodwin.glass.senses.SensesBook.report(c)
 
     /** A double tap that missed every button, for the app's chrome. */
     var onDoubleTap: (() -> Unit)? = null
@@ -71,9 +79,12 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
     fun readings(r: Readings) { scene.readings(r, System.currentTimeMillis()); frames() }
 
     fun resume() {
-        shown = true; motion.start(this)
-        if (!motion.tilts) { scene.glass.tilt(90.0); scene.glass.settle() }
-        if (scene.glass.aim == null && !motion.compass) scene.glass.aim = 0.0
+        shown = true
+        // no compass reports: the attitude against an arbitrary heading, and north stays at the top (core's Senses)
+        motion.frame = Senses.frame(senses); motion.leans = Senses.leans(senses)
+        motion.start(this)
+        if (!Senses.leans(senses) || !motion.tilts) { scene.glass.tilt(90.0); scene.glass.settle() }
+        if (scene.glass.aim == null && (Senses.heading(senses) == Senses.Heading.northUp || !motion.compass)) scene.glass.aim = 0.0
         scene.extra?.shown(true)
         frames(); skyLater()
     }
@@ -114,8 +125,13 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
             }
             MotionEvent.ACTION_UP -> if (now - downAt < 300) {
                 val s = kotlin.math.min(width, height) / 1000.0
-                if (kotlin.math.hypot(e.x - width / 2.0, e.y - height / 2.0) < 60 * s) onRune?.invoke()
-                else if (now - lastTap < 350) { lastTap = 0; onDoubleTap?.invoke() } else lastTap = now
+                // the pass's clock first: its frame reaches down from under the rune, and a tap there is never the rune's
+                if (pass.tap(e.x, e.y, now)) { frames(); fadeLater() }
+                else if (kotlin.math.hypot(e.x - width / 2.0, e.y - height / 2.0) < 60 * s) onRune?.invoke()
+                else {
+                    InstrumentTouch.at(this, e.x, e.y)?.let { onInstrument?.invoke(it) }
+                    if (now - lastTap < 350) { lastTap = 0; onDoubleTap?.invoke() } else lastTap = now
+                }
             }
         }
         return true
@@ -159,6 +175,10 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
         scene.loop(now, scene.looping(shown))
         Picture.draw(c, width, height, Picture.Frame(now, resources.displayMetrics.density, null, scene))
         apple?.let { fruit.draw(c, width, height, resources.displayMetrics.density, it, scene) }
+        // the pass's line stands in a row of its own under the time aloft: the clock's box grows by it, so nothing is lettered over it
+        val under = pass.under()
+        if (scene.clock.under != under) { scene.clock.under = under; scene.labels.placed = false; invalidate() }
+        pass.draw(c, now, apple != null)
     }
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { scene.labels.placed = false; frames() }
 

@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.instruments
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.onClick
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -17,6 +19,8 @@ import com.rossgoodwin.glass.core.instruments.BoardVoice
 import com.rossgoodwin.glass.core.instruments.InstrumentVoice
 import com.rossgoodwin.glass.core.instruments.Readings
 import com.rossgoodwin.glass.sky.Instruments
+import com.rossgoodwin.glass.core.units.TempUnit
+import com.rossgoodwin.glass.units.UnitsBook
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -26,6 +30,9 @@ import kotlin.math.roundToInt
  * draws nothing there. Core's InstrumentVoice picks which words and with what figure; the words are the app's strings.
  */
 object InstrumentWords {
+    /** The instruments a touch opens a card for. */
+    val CARDS = setOf("tide", "tone")
+
     /** One instrument: its id (baro, wind, temp, tide, kp, tone, hush, cloud), its name, and what it reads now. */
     data class Line(val id: String, val label: String, val value: String)
 
@@ -55,7 +62,10 @@ object InstrumentWords {
             }
         }
         is InstrumentVoice.Said.Wind -> c.getString(R.string.weather_voice_wind, said.from, said.knots)
-        is InstrumentVoice.Said.Air -> c.getString(R.string.weather_voice_temp, said.celsius)
+        // in the units the ring prints the Air in (UnitsBook): the same figure, rounded after the change as the ring rounds it
+        is InstrumentVoice.Said.Air ->
+            if (UnitsBook.now(c) == TempUnit.f) c.getString(R.string.weather_voice_temp_f, Math.round(TempUnit.f.fromCelsius(said.tempC)).toInt())
+            else c.getString(R.string.weather_voice_temp, said.celsius)
         is InstrumentVoice.Said.Cloud -> c.getString(R.string.weather_voice_cloud, said.percent)
         is InstrumentVoice.Said.Sea -> c.getString(when {
             said.rising && said.tide -> R.string.sea_voice_rising_tide
@@ -93,10 +103,11 @@ object InstrumentWords {
 
 /*
  * TalkBack's elements for the instruments: one unseen box over each instrument where it stands, saying its name and
- * its reading. Lay it over the glass, the same size as the glass. None of them opens anything, so they carry no action.
+ * its reading. Lay it over the glass, the same size as the glass. The Sea's and the News tone's carry an action, as a
+ * touch on either opens its card (`onOpen`, with the instrument's id); the others open nothing and carry none.
  */
 @Composable
-fun InstrumentVoices(lines: List<InstrumentWords.Line>, frame: (String) -> IntArray?) {
+fun InstrumentVoices(lines: List<InstrumentWords.Line>, onOpen: ((String) -> Unit)? = null, frame: (String) -> IntArray?) {
     val d = LocalDensity.current
     Box {
         for (l in lines) {
@@ -105,7 +116,11 @@ fun InstrumentVoices(lines: List<InstrumentWords.Line>, frame: (String) -> IntAr
                 Modifier
                     .offset { IntOffset(f[0], f[1]) }
                     .size(with(d) { (f[2] - f[0]).toDp() }, with(d) { (f[3] - f[1]).toDp() })
-                    .semantics { contentDescription = l.label; stateDescription = l.value }
+                    .testTag("instrument.${l.id}")
+                    .semantics {
+                        contentDescription = l.label; stateDescription = l.value
+                        if (onOpen != null && l.id in InstrumentWords.CARDS) onClick { onOpen(l.id); true }
+                    }
             )
         }
     }
