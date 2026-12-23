@@ -26,7 +26,7 @@ KEEP = {
 SUBS = [
     # "the same copy for every phone" means every user's device: "every Glass", as the board's words say elsewhere
     (r"\bevery phone\b", "every Glass"),
-    (r"\b([Tt]he|[Yy]our|[Tt]his|[Aa]|[Ee]ach) phone\b", r"\1 tablet"),
+    (r"\b([Tt]he|[Yy]our|[Tt]his|[Aa]|[Ee]ach|[Oo]ther) phone\b", r"\1 tablet"),
 ]
 TOUCH = re.compile(r"\bphone\b")
 STRING = re.compile(r'<string name="([^"]+)">(.*?)</string>', re.S)

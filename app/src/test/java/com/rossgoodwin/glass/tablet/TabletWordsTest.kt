@@ -24,7 +24,7 @@ class TabletWordsTest {
     private val kept = setOf("listen_card_story", "declaration_hinge_drives")
     private val subs = listOf(
         Regex("\\bevery phone\\b") to "every Glass",
-        Regex("\\b([Tt]he|[Yy]our|[Tt]his|[Aa]|[Ee]ach) phone\\b") to "$1 tablet",
+        Regex("\\b([Tt]he|[Yy]our|[Tt]his|[Aa]|[Ee]ach|[Oo]ther) phone\\b") to "$1 tablet",
     )
     private val phone = Regex("\\bphone\\b")
     private val string = Regex("<string name=\"([^\"]+)\">(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
