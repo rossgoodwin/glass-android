@@ -8,3 +8,6 @@ dependencies {
     testImplementation("org.json:json:20250517")
 }
 tasks.test { useJUnitPlatform() }
+// Answers recorded from files that are the author's alone live outside this repository; a test that needs one skips
+// where private/ is absent.
+sourceSets { test { resources.srcDir(rootProject.file("private/test-resources")) } }

@@ -59,6 +59,9 @@ android {
     // The tuning panel's code and words (src/tuning) are compiled into Debug and Beta only. Release compiles
     // src/release's empty stand-in, so nothing of the panel is in the production build.
     sourceSets {
+        // Files that are the author's alone (a story, a prompt) are not in this repository. Where a checkout has
+        // them, under private/ (never committed), the app carries them; where it doesn't, the app does without.
+        getByName("main") { assets.directories.add(rootProject.file("private/assets").path) }
         getByName("debug") { kotlin.directories.add("src/tuning/java"); res.directories.add("src/tuning/res") }
         getByName("beta") { kotlin.directories.add("src/tuning/java"); res.directories.add("src/tuning/res") }
     }
