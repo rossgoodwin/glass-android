@@ -9,6 +9,7 @@ import com.rossgoodwin.glass.Book
 import com.rossgoodwin.glass.core.instruments.Barometer
 import com.rossgoodwin.glass.core.instruments.PressureRecord
 import com.rossgoodwin.glass.core.instruments.Readings
+import com.rossgoodwin.glass.core.instruments.TypedAltitude
 
 /*
  * Pressure on the instrument ring from the phone itself (core's Barometer holds the rules): the barometer's pressure
@@ -17,15 +18,19 @@ import com.rossgoodwin.glass.core.instruments.Readings
  *
  * What it reads, and what it keeps:
  * - the barometer, while the glass shows; taken about once a second; kept nowhere itself;
- * - an altitude for the reduction, handed in by the hub and held in memory only. Android gives an approximate fix no
- *   altitude, so the altitude is the ground's height at the rounded place, which comes with the weather's answer. Until
- *   one has come there is no sea-level figure, and Pressure stands empty;
+ * - an altitude for the reduction. Android gives an approximate fix no altitude, so it comes from the first of:
+ *   the one the user typed in (AltitudeBook, the declaration's `altitude` row); the ground's height at the rounded
+ *   place, which comes with the weather's answer, handed in by the hub and held in memory only; or one worked out
+ *   once from the weather service's sea-level pressure for the place and the barometer's own reading
+ *   (Barometer.altitude), in memory only, gone when the glass goes or the place moves. Until one has come there is no
+ *   sea-level figure, and Pressure stands empty; after a while of that, `state` says an altitude is wanted;
  * - kept (Book's `pressure`): sea-level pressure in tenths of a hectopascal with the minute it was read, one every five
  *   minutes at most, nothing older than three hours and a quarter. Never the pressure where the phone was, never the
  *   altitude, never a place.
  *
  * A phone with no barometer takes the weather service's sea-level pressure instead (`fallback`), through the same
- * record, so its arrow follows the same rule.
+ * record, so its arrow follows the same rule. The figure comes with the answer already asked for Wind, Air and Cloud:
+ * no call is made for it.
  *
  * Not safe to call from two threads at once: the hub reads it on its one worker thread, where the sensor reports too.
  */
@@ -35,7 +40,11 @@ class PressureSource(private val book: Book, private val sensors: SensorManager?
     val available: Boolean get() = sensor != null
 
     private var record = PressureRecord.from(book.prefs.getString(Book.PRESSURE, null))
-    private var altitude: Double? = null
+    private var altitude: Double? = null                           // the ground's height at the place: memory only
+    private var fromWeather: Double? = null                        // worked out from the weather's pressure: memory only
+    private var from: TypedAltitude.From? = null                   // where the altitude in use came from
+    private var unplacedSince: Long? = null                        // the barometer reads, with no altitude, since
+    private var wants = false
     private var raw: Double? = null; private var rawAt = 0L        // the last pressure where the phone is: memory only
     private var wx: Readings.Wx? = null; private var at = 0L       // the ring's figure and when it was read
     private var took = 0L
@@ -54,7 +63,13 @@ class PressureSource(private val book: Book, private val sensors: SensorManager?
         if (running) sensors?.unregisterListener(this)
         running = false; onChange = null
         raw = null; altitude = null   // the altitude and the phone's own pressure go when the glass does
+        fromWeather = null; unplacedSince = null
     }
+
+    /** What the app's words about Pressure need: whether the phone has a barometer, where the altitude in use came
+     *  from (null: none yet, or no barometer to need one), and whether the barometer has read for a while with none. */
+    data class State(val barometer: Boolean, val from: TypedAltitude.From?, val wantsAltitude: Boolean)
+    @Synchronized fun state() = State(available, from, wants)
 
     override fun onAccuracyChanged(s: Sensor?, accuracy: Int) {}
     override fun onSensorChanged(e: SensorEvent) {
@@ -68,8 +83,19 @@ class PressureSource(private val book: Book, private val sensors: SensorManager?
     @Synchronized fun altitude(h: Double?, now: Long): Boolean {
         if (h == altitude) return false
         altitude = h
+        return again(now)
+    }
+
+    /** The typed altitude changed or went (Settings, the declaration): what stands is used at once. */
+    @Synchronized fun typedChanged(now: Long): Boolean = again(now)
+
+    /** The sky's place moved: the altitude worked out for the old one goes, and the weather's next answer gives a new one. */
+    @Synchronized fun placeMoved() { fromWeather = null }
+
+    /** The last reading of the phone's own pressure reduced again, if it is recent enough. */
+    private fun again(now: Long): Boolean {
         val p = raw ?: return false
-        return if (now - rawAt <= STALE) station(p, now) else false
+        return if (now - rawAt <= STALE) reduce(p, now) else false
     }
 
     /** A reading of the pressure where the phone is, hPa: reduced, kept every five minutes, its trend worked out. True
@@ -77,15 +103,33 @@ class PressureSource(private val book: Book, private val sensors: SensorManager?
     @Synchronized fun station(hPa: Double, now: Long): Boolean {
         if (!hPa.isFinite() || hPa < 300 || hPa > 1100) return false
         raw = hPa; rawAt = now
-        val h = altitude ?: return false   // no altitude yet: no sea-level figure, and the instrument stands empty
-        return seaLevel(Barometer.seaLevel(hPa, h), now, now)
+        return reduce(hPa, now)
     }
 
-    /** For a phone with no barometer: the weather service's sea-level pressure, hPa, and when the service last stood
-     *  by it. Ignored on a phone that has one. */
+    private fun reduce(hPa: Double, now: Long): Boolean {
+        val pick = TypedAltitude.pick(AltitudeBook.typed(book.prefs), altitude, fromWeather)
+        from = pick?.first
+        if (pick == null) {
+            // no altitude yet: no sea-level figure, and the instrument stands empty; after a while the app offers the
+            // typed one
+            val since = unplacedSince ?: now.also { unplacedSince = it }
+            if (now - since >= TypedAltitude.WAIT) wants = true
+            return false
+        }
+        unplacedSince = null; wants = false
+        return seaLevel(Barometer.seaLevel(hPa, pick.second), now, now)
+    }
+
+    /** The weather service's sea-level pressure, hPa, and when the service last stood by it. For a phone with no
+     *  barometer it is Pressure's figure. On a phone with one it is never drawn: it only gives an altitude, once,
+     *  where no other is known (none typed, no ground's height), and the barometer moves the needle from there. */
     @Synchronized fun fallback(hPa: Double?, answered: Long, now: Long): Boolean {
-        if (available || hPa == null) return false
-        return seaLevel(hPa, answered, now)
+        if (hPa == null) return false
+        if (!available) return seaLevel(hPa, answered, now)
+        if (fromWeather != null || altitude != null || AltitudeBook.typed(book.prefs) != null) return false
+        val p = raw?.takeIf { now - rawAt <= STALE } ?: return false
+        fromWeather = Barometer.altitude(p, hPa) ?: return false
+        return reduce(p, now)
     }
 
     private fun seaLevel(sl: Double, read: Long, now: Long): Boolean {

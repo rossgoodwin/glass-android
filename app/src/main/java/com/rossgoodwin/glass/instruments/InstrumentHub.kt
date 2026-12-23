@@ -8,6 +8,7 @@ import android.os.Looper
 import com.rossgoodwin.glass.Book
 import com.rossgoodwin.glass.BuildConfig
 import com.rossgoodwin.glass.core.instruments.Readings
+import com.rossgoodwin.glass.core.instruments.Weather
 import com.rossgoodwin.glass.sky.Readings as SkyReadings
 
 /*
@@ -65,6 +66,12 @@ class InstrumentHub(
     /** The place in the book changed: look now rather than at the next round. */
     fun placed() { val h = worker ?: return; val mine = run; h.post { round(mine, h, again = false) } }
 
+    /** The typed altitude changed or went: Pressure uses what stands, now. */
+    fun altitudeChanged() { val h = worker ?: return; val mine = run; h.post { if (works.typed(clock())) deliver(mine) } }
+
+    /** Where Pressure's figure comes from now, for the app's words (PressureSource.State). */
+    fun pressureState(): PressureSource.State = pressure.state()
+
     /** The declaration deleted the pressure record. */
     fun forgot() { val h = worker; if (h != null) h.post { pressure.forgot() } else pressure.forgot() }
 
@@ -93,6 +100,7 @@ class InstrumentHub(
 class Works(private val weather: WeatherSource, private val board: BoardSource, private val sea: SeaSource, private val pressure: PressureSource) {
     private val held = Readings()
     private var told: String? = null
+    private var spot: Weather.Spot? = null   // the place the last round was for, rounded
 
     /** One round at `now` for the place (rounded, or null: none yet). True when the readings should be handed over:
      *  a figure changed, or the minute did. */
@@ -106,13 +114,22 @@ class Works(private val weather: WeatherSource, private val board: BoardSource, 
     /** The barometer reported a change between rounds. */
     @Synchronized fun pressed(place: Pair<Double, Double>?, now: Long): Boolean = gather(place, now)
 
+    /** The typed altitude changed between rounds. */
+    @Synchronized fun typed(now: Long): Boolean { if (!pressure.typedChanged(now)) return false; pressure.into(held); return tell(now) }
+
     private fun gather(place: Pair<Double, Double>?, now: Long): Boolean {
+        val here = place?.let { Weather.Spot(it.first, it.second) }
+        if (here != spot) { spot = here; pressure.placeMoved() }
         weather.into(held, place, now)
         pressure.altitude(weather.altitude(place), now)
         weather.pressure(place, now)?.let { pressure.fallback(it.first, it.second, now) }
         pressure.into(held)
         board.into(held)
         sea.into(held, place, now)
+        return tell(now)
+    }
+
+    private fun tell(now: Long): Boolean {
         val sig = "${now / 60000} ${held.wx} ${held.kp} ${held.tone} ${held.hush} ${held.sea?.state} ${held.got.filterKeys { it != "gnd" }.toSortedMap()}"
         if (sig == told) return false
         told = sig; return true

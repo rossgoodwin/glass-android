@@ -22,8 +22,16 @@ object Place {
     const val HORIZONTAL = 2500.0
     /** The sky moves to a new fix only this far, kilometers, from the place it's drawn for. */
     const val MOVE_KM = 5.0
-    /** A fix older than this, when the system hands back the last one it had, is asked for again. */
-    const val FRESH = 30 * 60000L
+    /** A fix older than this, seconds, is the phone's memory of where it was, not where it is: the system hands
+     *  back the last fix it had, which can be hours old and kilometers off. Never taken. */
+    const val AGE = 120.0
+
+    /** Whether a fix is recent enough to place anything. */
+    fun fresh(ageSeconds: Double): Boolean = ageSeconds.isFinite() && ageSeconds <= AGE
+
+    /** Whether a fix is good enough to place the sky when the user asks the phone to look again, however near the
+     *  place held (the sky's own moves wait for MOVE_KM). */
+    fun good(accuracy: Double): Boolean = accuracy > 0 && accuracy <= HORIZONTAL
 
     /** Great-circle distance, kilometers (the mean Earth radius). */
     fun km(lat0: Double, lon0: Double, lat1: Double, lon1: Double): Double {
