@@ -9,6 +9,7 @@ import android.content.Intent
 import com.rossgoodwin.glass.Book
 import com.rossgoodwin.glass.R
 import com.rossgoodwin.glass.core.fares.Access
+import com.rossgoodwin.glass.core.live.Live
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -44,7 +45,7 @@ class BoardingPassTest {
 
     @Test fun theCardComesFirstAndNothingIsPostedBeforeContinue() {
         pass.sync(Access.Timed(clock + 6 * hour))
-        assertEquals(clock + 6 * hour, pass.asking)
+        assertEquals(Live.Plan.Show(clock + 6 * hour), pass.asking)
         assertTrue(pass.needsPrompt())
         assertNull(standing())
         assertFalse(Book.of(app).prefs.contains(BoardingPass.CARD))
@@ -128,6 +129,50 @@ class BoardingPassTest {
         assertNull("swiped away: not brought back", standing())
         pass.sync(Access.Timed(until + hour))
         assertNotNull("a pass bought on top brings it back", standing())
+    }
+
+    // ---------------------------------------------------------------- hours of use
+    private fun seen() { allow(); Book.of(app).prefs.edit().putBoolean(BoardingPass.CARD, true).commit() }
+
+    @Test fun hoursOfUseShowTheirTimeLeftStandingStill() {
+        seen()
+        pass.sync(Access.Hours(23 * 3600.0), banked = 1)
+        val n = standing()!!
+        assertEquals(app.getString(R.string.live_use), n.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("the hours and minutes of use left", "23:00", n.extras.getCharSequence(Notification.EXTRA_SUB_TEXT).toString())
+        assertFalse("nothing counts them down while Glass is hidden", n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
+        assertEquals("and nothing clears it by the calendar", 0L, n.timeoutAfter)
+        assertTrue(n.flags and Notification.FLAG_ONGOING_EVENT != 0)
+        // as the meter runs, the figure is set again
+        pass.sync(Access.Hours(5 * 3600.0 + 41 * 60 + 60), banked = 1)
+        assertEquals("5:42", standing()!!.extras.getCharSequence(Notification.EXTRA_SUB_TEXT).toString())
+        pass.sync(Access.Expired(null), banked = 1)
+        assertNull("cleared when the hours run out", standing())
+    }
+
+    @Test fun theCardComesFirstForHoursOfUseToo() {
+        pass.sync(Access.Hours(6 * 3600.0), banked = 1)
+        assertEquals(Live.Plan.Use(6 * 3600.0), pass.asking); assertNull(standing())
+        allow(); pass.answered(true)
+        assertNotNull(standing()); assertNull(pass.asking)
+    }
+
+    @Test fun aSwipeOnTheHoursHoldsUntilMoreAreBought() {
+        seen()
+        pass.sync(Access.Hours(900.0), banked = 2)
+        assertNotNull(standing())
+        nm.cancel(BoardingPass.ID)
+        BoardingPass.Swiped().onReceive(app, Intent().putExtra("banked", 2))
+        assertEquals("the count of passes banked, under the same key", 2L, Book.of(app).prefs.getLong(BoardingPass.GONE, -1))
+        pass.sync(Access.Hours(840.0))
+        assertNull("swiped away: not brought back, the count as last told", standing())
+        pass.sync(Access.Hours(840.0 + 6 * 3600), banked = 3)
+        assertNotNull("a pass bought on top brings it back", standing())
+        // and the hours' swipe says nothing of a pass on the calendar
+        nm.cancel(BoardingPass.ID)
+        BoardingPass.Swiped().onReceive(app, Intent().putExtra("banked", 3))
+        pass.sync(Access.Timed(clock + hour), banked = 3)
+        assertNotNull(standing())
     }
 
     @Test fun theDeclarationsDeleteClearsItAndForgets() {

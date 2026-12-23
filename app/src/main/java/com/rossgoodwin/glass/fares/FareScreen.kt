@@ -3,6 +3,9 @@ package com.rossgoodwin.glass.fares
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,12 +32,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +61,8 @@ import java.util.Currency
 /*
  * The fare screen, after Glass for iOS: timed glass and untimed, the prices Play's in the user's own currency with a
  * per-day figure under each, Restore Purchases, and the asterisk with its small print and a way to the declaration,
- * so a user with no pass can still see and delete everything Glass keeps.
+ * so a user with no pass can still see and delete everything Glass keeps. "Have a code?" opens Google Play's own
+ * promo-code screen for a Forever code.
  *
  * It shows the "ended" words when a pass ran out (store.gate), and then sits over whatever is behind it (the glass,
  * dimmed by the caller); otherwise it paints the ground itself. `onBoarded` is called once a pass is held.
@@ -114,6 +125,7 @@ fun FareScreen(
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
                 OutlinedButton(onClick = { store.restore() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fares_restore)) }
+                Code()
                 Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.fares_asterisk), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.fares_asterisk_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
@@ -122,6 +134,45 @@ fun FareScreen(
             }
         }
     }
+}
+
+/**
+ * A code for Forever: folded away under one line until asked for, then Google Play's own screen takes the code. The
+ * codes are Play's promo codes for `glass.forever`, made in the Play Console, so a code redeemed is a Forever purchase
+ * like any other: Play hands it over when the app comes back to the front (Store.resume reads the purchases again),
+ * and Restore Purchases brings it back. Nothing of the app's own checks a code, and no code passes through the app.
+ */
+@Composable
+private fun Code() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val state = stringResource(if (open) R.string.fares_code_open else R.string.fares_code_closed)
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = 8.dp)
+                .semantics { stateDescription = state },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.fares_code), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(if (open) "▴" else "▾", modifier = Modifier.clearAndSetSemantics { })
+        }
+        if (open) {
+            Text(stringResource(R.string.fares_code_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
+            OutlinedButton(onClick = { Redeem.open(context) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fares_code_redeem)) }
+        }
+    }
+}
+
+/**
+ * Google Play's own promo-code screen, in the Play Store app (or the browser, on a phone without it): the address is
+ * play.google.com/redeem, with no code in it. Glass asks nothing of that address itself; it hands the phone the
+ * address and the Play Store opens. The code is typed there, never here.
+ */
+object Redeem {
+    val address: Uri = Uri.Builder().scheme("https").authority("play.google.com").path("redeem").build()
+    fun intent(): Intent = Intent(Intent.ACTION_VIEW, address).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /** False if nothing on the phone can open it. */
+    fun open(c: Context): Boolean = try { c.startActivity(intent()); true } catch (e: Exception) { false }
 }
 
 @Composable
@@ -164,6 +215,8 @@ private fun PassButton(store: Store, activity: Activity?, pass: Pass) {
 @Composable
 private fun perDay(offer: Offer): String {
     val d = Fares.perDay(offer.pass, BigDecimal(offer.micros).movePointLeft(6)) ?: return stringResource(R.string.fares_forever_perDay)
+    // six hours and a day are hours of use, so their figure is for a day of use, not a day on the calendar
+    if (offer.pass.metered) return stringResource(R.string.fares_perDay_use, money(d, offer.currency))
     return stringResource(R.string.fares_perDay, money(d, offer.currency))
 }
 
