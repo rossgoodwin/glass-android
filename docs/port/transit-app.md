@@ -162,7 +162,7 @@ What Android allows, from the `AlarmManager` reference and the platform's `Alarm
 - No alarm starts sooner than five seconds from now.
 - `setWindow` has no "while idle" form. In Doze its alarm waits for the phone to wake or for a maintenance window.
 - `setAndAllowWhileIdle` does come in Doze, not before its time, and late by up to three quarters of the wait (an
-  hour at most); in Doze an app gets one about every nine to fifteen minutes.
+  hour at most); in Doze Android gives an app such alarms far apart (the reference says "such as 15 minutes").
 
 What Glass does with it:
 

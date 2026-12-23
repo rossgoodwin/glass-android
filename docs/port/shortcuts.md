@@ -80,7 +80,8 @@ What differs on Android, and why:
 
 - **The sky comes in as functions** (`Notes.NoteSky`): `core` has no astronomy library, so the body's place, the
   Moon's phase angle and its lit share are handed in, as `Where` already takes them.
-- **No model in this build.** The phone's own model on Android needs a Google library, and none was added. With
+- **No model in this build.** The phone's own model on Android needs a Google library, and none was added
+  (`docs/port/notes-model.md` has why, and where the band now stands). With
   `NoNotesModel`, `NoteWriter.canWrite` is false and no note is ever written. The compass sky's fixed line is not the
   model's, and has its band whether or not there is a model, as on iOS.
 - **The model's standing instructions are not in the source.** `NotesBrief.read` takes them from

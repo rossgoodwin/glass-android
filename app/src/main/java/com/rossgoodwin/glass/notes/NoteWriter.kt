@@ -18,9 +18,11 @@ import java.util.concurrent.Executors
  * so a frame never waits on it, and shows only once checked. With no model, the model not ready, or nothing to tell it
  * (NotesBrief), nothing shows. The compass sky gets a fixed line, never the model.
  *
- *   val notes = NoteWriter()                               // this build: no model, so no note
- *   notes.wanted(tier, Notes.facts(tier, place, now, NoteSkies.glass, pressure, trend), now)
- *   if (notes.band(tier)) NoteBand(notes)
+ *   val notes = NoteWriter(brief = NotesBrief.read(context))   // this build: no model, so no note is written
+ *   NoteFoot(notes, tier) { now -> Notes.facts(tier, place, now, NoteSkies.glass, pressure, trend) }
+ *
+ * NoteFoot is the band where the instruments are read out (the Instruments card): it shows only where `band(tier)`
+ * says a band is kept, and asks for the note for the sky as it stands when it comes up.
  */
 class NoteWriter(
     private val model: NotesModel = NoNotesModel,
@@ -38,12 +40,16 @@ class NoteWriter(
 
     private var key: String? = null
     private var turn = 0
+    /** A debug build's fixed note (NoteFlags), shown in place of a written one so the band can be seen on a device
+     *  with no model. Never set in a build for testers or for production. */
+    private var stood: String? by mutableStateOf(null)
+    fun stand(note: String?) { stood = note?.trim()?.takeIf { it.isNotEmpty() }; drop() }
 
     /** Whether the screen keeps a band for a note at this sky. */
     fun band(tier: GoatTier?): Boolean = when (Notes.plan(tier)) {
         Notes.Plan.NONE -> false
         Notes.Plan.COMPASS -> true
-        Notes.Plan.WRITE -> canWrite
+        Notes.Plan.WRITE -> canWrite || stood != null
     }
 
     /** The band has opened on these facts: the note it has stands if the sky hasn't moved on; otherwise a new one
@@ -54,6 +60,7 @@ class NoteWriter(
             Notes.Plan.COMPASS -> { compass = true; drop() }
             Notes.Plan.WRITE -> {
                 compass = false
+                stood?.let { drop(); text = it; return }
                 val b = brief
                 if (!canWrite || b == null || facts.isEmpty) { drop(); return }
                 val k = Notes.key(facts, ms)

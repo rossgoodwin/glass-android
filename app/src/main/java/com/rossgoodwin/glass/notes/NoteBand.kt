@@ -28,7 +28,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
 import com.rossgoodwin.glass.R
+import com.rossgoodwin.glass.core.goat.GoatTier
+import com.rossgoodwin.glass.core.notes.Notes
 
 /*
  * The band the Pilot's note stands in: the title, then the note, or, with the title touched, the account of how it's
@@ -55,6 +58,18 @@ fun NoteBand(notes: NoteWriter, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/**
+ * The band at the foot of the instruments read out: nothing where no band is kept for this sky (no sky yet, or a sky
+ * to write about and no model to write); otherwise the band, and the note asked for as it comes up and whenever the
+ * sky changes. `facts` are worked out then, for the moment handed in.
+ */
+@Composable
+fun NoteFoot(notes: NoteWriter, tier: GoatTier?, modifier: Modifier = Modifier, now: () -> Long = System::currentTimeMillis, facts: (Long) -> Notes.Facts) {
+    if (!notes.band(tier)) return
+    LaunchedEffect(tier) { val ms = now(); notes.wanted(tier, facts(ms), ms) }
+    NoteBand(notes, modifier)
 }
 
 object NoteBandSize {
