@@ -264,7 +264,8 @@ private fun TransitScreenOf(deck: TransitDeck, onClose: () -> Unit, modifier: Mo
         TransitFlash(deck, calm, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().padding(start = left, top = top, end = right, bottom = bottom)) {
             if (deck.hand) TransitThrottle(deck, this@BoxWithConstraints.maxHeight * 0.36f,
-                Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).offset(y = if (tall) 150.dp else 0.dp))
+                // on its side it stands at the foot, clear of the height's figure on the horizon's line
+                if (tall) Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).offset(y = 150.dp) else Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 8.dp))
             // the way out, below the heading tape
             TransitChip(stringResource(R.string.transit_done), onClick = onClose,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 56.dp).testTag("transit.done"),
