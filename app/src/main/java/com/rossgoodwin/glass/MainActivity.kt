@@ -62,6 +62,7 @@ import com.rossgoodwin.glass.place.TypedPlaceBook
 import com.rossgoodwin.glass.senses.CompassNote
 import com.rossgoodwin.glass.senses.SensesBook
 import com.rossgoodwin.glass.shortcuts.ShortcutHost
+import com.rossgoodwin.glass.shortcuts.ShortcutInbox
 import com.rossgoodwin.glass.sky.Readings
 import com.rossgoodwin.glass.tuning.TuningDoor
 import com.rossgoodwin.glass.tuning.TuningDoor.tuningHold
@@ -74,6 +75,7 @@ import com.rossgoodwin.glass.camera.CameraButton
 import com.rossgoodwin.glass.camera.CameraCardHost
 import com.rossgoodwin.glass.camera.CameraSky
 import com.rossgoodwin.glass.feel.Knock
+import com.rossgoodwin.glass.core.apple.Apple
 import com.rossgoodwin.glass.core.apple.AppleIntro
 import com.rossgoodwin.glass.core.declaration.Found
 import com.rossgoodwin.glass.core.fares.FareGate
@@ -128,10 +130,12 @@ import com.rossgoodwin.glass.notes.NoteWriter
 import com.rossgoodwin.glass.notes.NotesBrief
 import com.rossgoodwin.glass.core.notes.Notes
 import com.rossgoodwin.glass.core.look.Mode
+import com.rossgoodwin.glass.runes.RuneCornerButton
 import com.rossgoodwin.glass.runes.RuneIntroCard
 import com.rossgoodwin.glass.runes.RuneKeys
 import com.rossgoodwin.glass.runes.RuneKeysPanel
 import com.rossgoodwin.glass.runes.RuneLedgerScreen
+import com.rossgoodwin.glass.runes.RuneMeeting
 import com.rossgoodwin.glass.sky.Picture
 import com.rossgoodwin.glass.wallpaper.openWallpaperPicker
 import com.rossgoodwin.glass.widget.GlassWidgetProvider
@@ -160,6 +164,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var fold: FoldWatcher
     private lateinit var listen: Listen
     private lateinit var runes: RuneKeys
+    private val meeting = RuneMeeting(met = { runes.met }, firstOpen = { AppleIntro.thisOpen }, clear = { quiet() }, meet = { want(Layer.RUNE_CARD) })
+    private var runeLater = false                           // the declaration deleted the rune at this open: the new one is met at the next
     private lateinit var camera: CameraSky
     private lateinit var gate: LinesGate                    // Lines: whether it has come up, its card, its screen
     private lateinit var trip: TransitDoorGate
@@ -207,7 +213,7 @@ class MainActivity : ComponentActivity() {
         glass.scene.extra = listen.visualizer; inks()
         listen.onChange = { glass.frames(); if (listen.listening) runes.dance(listen.levels()[0], listen.levels()[1]) }
         runes.onChanged = { glass.read(); gate.kept() }
-        glass.onRune = { if (!runes.met) want(Layer.RUNE_CARD) else keys = true }
+        glass.onRune = { openKeys() }
         glass.onInstrument = { id -> instrument(id) }
         // Lines and Trip: an open begins (opened), then a debug launch's extras (each gate's), the Tree widget's tap, a tapped notice
         LinesTreeWidget.hook()
@@ -232,6 +238,7 @@ class MainActivity : ComponentActivity() {
      * no Lines (LinesGate.here) cues Trip by the rune's record instead.
      */
     private fun opened() {
+        runes.opened(); runeLater = false
         val linesMet = if (gate.here) LinesBook.met(book) else runes.met
         gate.opened(); trip.opened(linesMet = linesMet)
     }
@@ -241,6 +248,17 @@ class MainActivity : ComponentActivity() {
 
     /** A card asks for the one place. The instruments' cards under a higher one are let go, never kept waiting (core's Layers). */
     private fun want(l: Layer) { val w = wanting + l; wanting = w - Layers.letGo(w) }
+
+    /** The rune keyboard, from the rune, its corner or the ledger: the first time, with the rune's introduction on it. */
+    internal fun openKeys() { if (!runes.met) want(Layer.RUNE_CARD) else keys = true }
+
+    /** Whether the rune's introduction may rise now: the glass alone, with no card, no screen and no keyboard over it. */
+    private fun quiet(): Boolean = store.gate.boarded && Layers.clear(Layer.RUNE_CARD, wanting) && boarding.asking == null &&
+        !(keys || ledger || settings || retake || faresSheet || astrology || resuming || tuning || gate.open || listen.card) &&
+        trip.screen == null && camera.card == null && ShortcutInbox.showing == null
+
+    /** The rune's 8 seconds count only while the glass shows with the app in front, and not under the place's card. */
+    private fun meetRune() = meeting.showing(resumed && risk && sky != null && !intro && !runeLater && Layer.PLACE_CARD !in wanting)
 
     /** A touch on an instrument that has a card of its own (the glass's tap, or TalkBack's action on its element). */
     private fun instrument(id: String) {
@@ -354,15 +372,21 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.TRIP_CARD)))
                     else -> {}
                 }
-                // the doors, a column at the bottom start as the gear and the camera stand at the end: Lines' below, once
-                // Lines has come up, and Trip's above it, once Trip has. Each keeps its place whether or not the other
-                // is there. Then their screens, over everything.
-                if (gate.met && !keys) { runes.version; LinesDoorButton(LinesDoor.rune(runes.keyboard), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { gate.show() },
-                    modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 20.dp).size(44.dp)
+                // the rune and the doors, a column at the bottom start as the gear and the camera stand at the end: the
+                // user's rune in the corner, once they have met it; Lines' door above it, once Lines has come up; and
+                // Trip's above that, once Trip has. Each keeps its place whether or not the others are there, and all
+                // three go while the keyboard is up. Then their screens, over everything.
+                val typing = keys || Layers.card(wanting) == Layer.RUNE_CARD
+                if (runes.met && !typing) { runes.version; val core = AppleBook.taken(book) >= Apple.bites
+                    RuneCornerButton(runes.user, runes.settings.ends, runes.settings.lineWeight, ledger = core, onOpen = { if (core) ledger = true else openKeys() },
+                        modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 20.dp).size(44.dp)
+                            .zIndex(Layers.z(Layer.CORNERS)).alpha(if (up) 1f else 0.35f)) }
+                if (gate.met && !typing) { runes.version; LinesDoorButton(LinesDoor.rune(runes.keyboard), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { gate.show() },
+                    modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 76.dp).size(44.dp)
                         .zIndex(Layers.z(Layer.DOOR)).alpha(if (up) 1f else 0.35f).testTag("lines.door"),
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.9f)) }
-                if (trip.met) { runes.version; TransitDoorButton(trip.rune(runes), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { trip.open() },
-                    modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 76.dp).size(44.dp)
+                if (trip.met && !typing) { runes.version; TransitDoorButton(trip.rune(runes), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { trip.open() },
+                    modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 132.dp).size(44.dp)
                         .zIndex(Layers.z(Layer.DOOR)).alpha(if (up) 1f else 0.35f)) }
                 if (gate.open) gate.walk(still = glass.scene.glass.calm)?.let { walk -> runes.version
                     LinesScreen(walk, door = LinesDoor.rune(runes.keyboard), ends = runes.settings.ends, weight = runes.settings.lineWeight,
@@ -371,7 +395,7 @@ class MainActivity : ComponentActivity() {
                     rune = trip.rune(runes), ends = runes.settings.ends, weight = runes.settings.lineWeight) }
                 if (keys) RuneKeysPanel(onDone = { keys = false }, modifier = Modifier.zIndex(Layers.z(Layer.KEYBOARD)))
                 if (ledger) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
-                    RuneLedgerScreen(onKeyboard = { ledger = false; keys = true }, onDone = { ledger = false })
+                    RuneLedgerScreen(onKeyboard = { ledger = false; openKeys() }, onDone = { ledger = false })
                 }
                 // Listen's card comes from its row in settings: the sheet goes, or the card stands behind it unseen
                 LaunchedEffect(listen.card) { if (listen.card) settings = false }
@@ -439,7 +463,8 @@ class MainActivity : ComponentActivity() {
      * screen. At the apple's own open the place's card may still come once the apple has landed, where the sky chosen
      * draws something that needs a place (AppleIntro.placeCardMay); every other first-time card waits for the next open.
      */
-    private fun cards() {
+    private fun cards() { rise(); meetRune() }
+    private fun rise() {
         if (intro) return
         // Lines comes first at the open where it comes up, and Trip at its own: every other first-time card waits
         if (!AppleIntro.thisOpen) {
@@ -482,6 +507,7 @@ class MainActivity : ComponentActivity() {
     internal fun forgot(ids: Set<String>) {
         if ("listen" in ids) listen.forget()
         if ("runes" in ids || "runeSeed" in ids) runes.reload()
+        if ("runeSeed" in ids) { runeLater = true; meetRune() }
         if ("pressure" in ids) hub.forgot()
         if ("live" in ids) boarding.forget()
         if ("apple" in ids) glass.apple = AppleBook.opened(book)
@@ -505,7 +531,7 @@ class MainActivity : ComponentActivity() {
         look.start(); inks()
         if (risk && sky != null && (!intro || under)) { glass.apple = Knock.opened(this); glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
     }
-    override fun onPause() { resumed = false; TransitGate.front = false; TransitNotices.of(this).refresh(); camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
+    override fun onPause() { resumed = false; meetRune(); TransitGate.front = false; TransitNotices.of(this).refresh(); camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
     override fun onStart() {
         super.onStart()
         // back after leaving the screen: an open, unless a gate's own screen is up (its share sheet covered it)

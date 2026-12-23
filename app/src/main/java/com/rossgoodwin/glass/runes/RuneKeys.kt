@@ -132,8 +132,12 @@ class RuneKeys(private val book: Book) {
     // ---------------------------------------------------------------- meeting the rune
 
     /** Whether the user has met their rune (core's RuneIntro): once only. */
-    val met: Boolean get() = book.prefs.getBoolean(MET, false)
-    fun met() { if (!met) book.prefs.edit().putBoolean(MET, true).apply() }
+    val met: Boolean get() { version; return book.prefs.getBoolean(MET, false) }   // version: a composable that reads it is drawn again
+    fun met() { if (!met) { book.prefs.edit().putBoolean(MET, true).apply(); version++ } }
+
+    /** An open begins: whoever has kept a rune has met theirs. Before version code 3 the keyboard could be opened from
+     *  the ledger with the rune not met, and Lines, which waits on both, never came. */
+    fun opened() { if (!met && keyboard.kept.box.cells.isNotEmpty()) met() }
 
     // ---------------------------------------------------------------- the dance's ear
 

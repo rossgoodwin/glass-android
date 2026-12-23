@@ -22,8 +22,8 @@ a counterpart here); this is what changed in it between the two commits and what
 - **The order's top.** Here a screen stands over the time (Android draws its own status bar over everything); iOS
   puts the time first. Unchanged from the first port. iOS's emergency-song layer, the songs' card and the notes'
   band have no layer here: none of the three is built.
-- **`DOOR`.** iOS places its doors by the rune's corner (`RuneCorner.door`). There is no rune corner here (the rune
-  is touched on the glass itself), so only the layer came across; where a door stands is its feature's to settle.
+- **`DOOR`.** iOS places its doors by the rune's corner (`RuneCorner.door`). Only the layer came across; the column
+  (the rune's corner, Lines' door, Trip's) is laid out in `MainActivity`, and the corner is `runes/RuneCorner.kt`.
 - **Tablets and keys.** The iOS rule was written for its tablet; here it answers to width alone, so a wide Android
   tablet gets the same keys.
 
@@ -35,7 +35,7 @@ a counterpart here); this is what changed in it between the two commits and what
 | `Draw/GalaxyPicture.swift` | The Sun's dotted path now comes with the planets' layer | `Galaxy.kt` already draws it from the planets' tier up |
 | `Draw/GlassPicture.swift`, `Draw/GlassScene.swift` | The zodiac by its own switch at every tier; ring marks only for bodies the sky shows | The Astrology view's, left to that feature (`Picture.kt` still draws the zodiac from the planets' tier) |
 | `Draw/GlassPicture.swift`, `Draw/GlassScene.swift` | The pass's line under the clock, and its frame | The pass clock's, left to that feature; `Clock.under` is ready for it |
-| `Draw/RuneCorner.swift` | `door(k, over:)` | No rune corner here (above) |
+| `Draw/RuneCorner.swift` | `door(k, over:)` | The column is laid out in `MainActivity` (above) |
 | `App/Sources/Runes/RuneShareKit.swift` | A tap on Lines' widget is heard | Lines' |
 | `App/Sources/Runes/*`, `RiskScreen.swift`, `CardWords.swift`, `AppleIntroScreen.swift` (in part) | Marks for a debug-only spacing check | No such check here |
 | `Apple.swift`, `Draw/ApplePicture.swift`, `Draw/Fold.swift`, `RiskNotice.swift`, `Where.swift`, `Crease.swift`, the other files under `Runes/` | Nothing between the two commits | |

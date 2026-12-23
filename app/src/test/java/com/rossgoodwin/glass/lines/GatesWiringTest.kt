@@ -122,12 +122,16 @@ class GatesWiringTest {
         assertTrue("clear of the gear and the camera", apart(trip, gear) && apart(trip, camera))
         assertTrue("the whole door on the screen", trip.top > 0 && trip.bottom <= a.window.decorView.height)
         if (!here) { assertFalse("a build without the story has no door for Lines", "lines.door" in tags(a)); return }
+        val rune = box(a, "rune.corner")
         val lines = box(a, "lines.door")
         assertEquals(44 * dp, lines.width, 0.5f); assertEquals(44 * dp, lines.height, 0.5f)
         assertEquals("one column", trip.left, lines.left, 0.5f)
         assertEquals("Lines' below, Trip's above it, one step apart", 56 * dp, lines.top - trip.top, 0.5f)
         assertTrue("a gap between them", lines.top - trip.bottom >= 8 * dp)
-        assertEquals("level with the gear's corner", gear.bottom, lines.bottom, 12 * dp)
+        assertEquals("the user's rune under them, one step down", 56 * dp, rune.top - lines.top, 0.5f)
+        assertEquals("one column", rune.left, lines.left, 0.5f)
+        assertEquals("the rune level with the gear's corner", gear.bottom, rune.bottom, 12 * dp)
+        assertTrue("the whole rune on the screen, clear of the gear", rune.bottom <= a.window.decorView.height && apart(rune, gear))
         for ((name, other) in listOf("the gear" to gear, "the camera" to camera, "Trip's door" to trip)) assertTrue("Lines' door is clear of $name", apart(lines, other))
         assertTrue(lines.bottom <= a.window.decorView.height)
     }
@@ -182,6 +186,92 @@ class GatesWiringTest {
 
     // Lines' screen draws a frame at every tick of the made-up phone's clock without end, so it isn't brought up here:
     // the gate's own tests (LinesAppTest) hold the door, the card's Open and the widget's tap to opening it.
+
+    // ---------------------------------------------------------------- the rune comes by itself, and the gates after it
+
+    /** The first open behind them, the rune not met: what a new user's second open finds. */
+    private fun second() { past(); book.prefs.edit().remove(RuneKeys.MET).commit(); RuneKeys.of(app).reload() }
+    private fun pass(seconds: Int) = idle(seconds * 20)
+    private fun introduced(a: MainActivity) = nodes(a).any { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == a.getString(com.rossgoodwin.glass.R.string.rune_intro_line) } == true }
+    private fun back(a: MainActivity) { a.onBackPressedDispatcher.onBackPressed(); settle() }
+
+    @Test fun theRuneComesByItselfEightSecondsInAndThenStandsInItsCorner() {
+        second()
+        val a = open()
+        pass(5)
+        assertFalse("not yet", introduced(a)); assertFalse("no corner before the rune is met", "rune.corner" in tags(a))
+        pass(4)
+        assertTrue("eight seconds in, with nothing touched", introduced(a)); assertTrue(RuneKeys.of(app).met)
+        assertFalse("the corner is away while the keyboard is up", "rune.corner" in tags(a))
+        back(a)
+        assertFalse(introduced(a)); assertTrue("the rune in its corner from now on", "rune.corner" in tags(a))
+        pass(10); assertFalse("once only", introduced(a))
+        again(); pass(10); assertFalse("nor at a later open", introduced(a)); assertTrue("rune.corner" in tags(a))
+    }
+
+    @Test fun leavingBeforeTheEightSecondsStartsThemOver() {
+        second()
+        val a = open()
+        pass(5); again(); pass(5)
+        assertFalse(introduced(a))
+        pass(4); assertTrue(introduced(a))
+    }
+
+    @Test fun theRuneWaitsWhileAScreenIsOpen() {
+        second()
+        val a = open()
+        nodes(a).first { it.config.getOrNull(SemanticsProperties.TestTag) == "settings.button" }.config[SemanticsActions.OnClick].action!!.invoke(); settle()
+        pass(12); assertFalse("not under the settings sheet", RuneKeys.of(app).met)
+    }
+
+    /** From the second open to Trip's card, the user doing only what the cards ask: nobody has to find the rune. */
+    @Test fun theRuneThenLinesThenTripWithNothingToFind() {
+        second()
+        val a = open()
+        pass(9); assertTrue("the rune", introduced(a))
+        keepARune(); back(a)
+        assertFalse("lines.card" in tags(a) || "transit.card" in tags(a))
+        again()
+        if (here) {
+            assertTrue("Lines at the next open", "lines.card" in tags(a))
+            press(a, a.getString(com.rossgoodwin.glass.R.string.lines_card_later)); again()
+        }
+        assertTrue("and Trip after it", "transit.card" in tags(a))
+    }
+
+    /** Version codes 1 and 2 opened the keyboard from the ledger with the rune never met, and Lines then never came. */
+    @Test fun aRuneKeptBeforeTheRuneWasMetIsPutRightAtTheNextOpen() {
+        second(); keepARune()
+        assertFalse(RuneKeys.of(app).met)
+        val a = open()
+        assertTrue(RuneKeys.of(app).met); assertTrue("rune.corner" in tags(a))
+        assertTrue(tags(a).toString(), (if (here) "lines.card" else "transit.card") in tags(a))
+        pass(10); assertFalse("no introduction to a rune already changed", introduced(a))
+    }
+
+    /** What the ledger's button, the rune at the middle and the corner all call (the button itself is walked on the
+     *  emulator: the made-up phone never composes the ledger's list). */
+    @Test fun theKeyboardIsTheIntroductionTheFirstTimeHoweverItIsOpened() {
+        second()
+        val a = open()
+        a.openKeys(); settle()
+        assertTrue(introduced(a)); assertTrue(RuneKeys.of(app).met)
+        back(a); a.openKeys(); settle()
+        assertFalse("the plain keyboard after", introduced(a))
+        assertFalse("and it is up: the corner is away", "rune.corner" in tags(a))
+    }
+
+    /** Deleting the starting rune takes the corner away, and the new rune is met at the next open, never in this one. */
+    @Test fun aDeletedRuneIsMetAgainAtTheNextOpen() {
+        past(); TransitBook.meet(book.prefs)   // the flight's card is behind them
+        val a = open()
+        assertTrue("rune.corner" in tags(a))
+        com.rossgoodwin.glass.declaration.DeclarationBook.forget(book, listOf(com.rossgoodwin.glass.core.declaration.Declaration.row("runeSeed")!!))
+        a.forgot(setOf("runeSeed")); settle()
+        assertFalse("rune.corner" in tags(a))
+        pass(10); assertFalse("not in this sitting", introduced(a))
+        again(); pass(9); assertTrue(introduced(a))
+    }
 
     // ---------------------------------------------------------------- a build without the story
 
