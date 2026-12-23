@@ -107,6 +107,7 @@ import com.rossgoodwin.glass.transit.TransitFlags
 import com.rossgoodwin.glass.transit.TransitGate
 import com.rossgoodwin.glass.transit.TransitNotices
 import com.rossgoodwin.glass.transit.TransitScreen
+import com.rossgoodwin.glass.ui.BarIcons
 import com.rossgoodwin.glass.ui.GlassTheme
 import com.rossgoodwin.glass.fold.FoldWatcher
 import com.rossgoodwin.glass.listen.Listen
@@ -221,7 +222,11 @@ class MainActivity : ComponentActivity() {
         TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent)
         NoteFlags.apply(intent, notes, BuildConfig.DEBUG)
         if (risk) boardStore()
-        setContent { GlassTheme(look.brightly && !camera.on) { Flow() } }
+        setContent {
+            val paper = look.brightly && !camera.on
+            BarIcons(dark = paper && trip.screen == null)   // the view ahead is black in either look
+            GlassTheme(paper) { Flow() }
+        }
     }
 
     /** Nothing reaches Play before "I understand". */

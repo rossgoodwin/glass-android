@@ -122,15 +122,6 @@ to keep it true.
   app as well as on the listing. The declaration may count as the text; the app has no link to the page. A link would
   be an address handed to the browser: a new entry in `Declaration.opens`.
 
-## To fix in the next version
-
-- **The status bar in Brightly** (seen 2026-12-23 on the emulator, version code 2's code). With the phone in dark mode
-  and Glass in Brightly, the clock and the battery stay white on Brightly's white ground, so they can't be read. With
-  the phone in light mode they're dark, as they should be. Likely cause: `enableEdgeToEdge()` in `MainActivity.onCreate`
-  picks the icons' color from the phone's theme, not from the look. The fix: set the icons from the look each time it
-  changes (dark in Brightly, light in Darkly and over the camera). The other way round is wrong too (seen
-  2026-12-23, version code 3): the phone in light mode and Glass in Darkly, the clock is black on Darkly's black.
-
 ## On hardware: the first phone's checklist
 
 - Turn the phone through a full circle on a table: N on the card stays on true north (compare a compass app).
@@ -145,6 +136,8 @@ to keep it true.
 - Add the widget, start the screensaver on a charger, add the Brightly tile, set the wallpaper: each draws the sky
   for now, and the wallpaper stops drawing when the battery is low.
 - In a dark room and then in sunlight: the look eases between Darkly and Brightly without a jump.
+- With the phone in dark mode and again in light, turn Glass to Brightly and to Darkly: the clock and battery can be read
+  in all four, and over the camera.
 - On a foldable: nothing sits across the crease part open; stood as a tent, the look turns.
 - The funnel on a fresh install: every sheet, the unit picker, the altitude on the Weather sheet (a phone with a
   barometer); leave part way and come back to the same sheet. On a foldable part open, see what the crease does.
