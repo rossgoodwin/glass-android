@@ -44,7 +44,7 @@
     <!-- The instruments' card -->
     <string name="instruments_card_title">Instruments</string>
 
-    <!-- The Pilot's notes. No build shows them yet: they wait for a model on the phone. -->
+    <!-- The Pilot's notes. The compass sky's line shows (the foot of the Instruments card); a written note waits for a model on the phone. -->
     <string name="notes_title">The Pilot\'s notes</string>
     <string name="notes_fold">Written on this phone by its own on-device language model, from where things stand in your sky right now and what the instruments read. Glass keeps none of it; the note goes when Glass closes. The model can get a word wrong, so the glass itself is the reading.</string>
     <string name="notes_voiceover">The Pilot\'s note</string>

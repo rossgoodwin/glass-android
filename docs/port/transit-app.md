@@ -47,9 +47,11 @@ and the certificate drawn to a bitmap, the text rule, the PDF).
   spacing to the left. Kerning is on only for the certificate's faces set with no letter spacing, as on iOS.
 - **The stick.** Android's gravity sensor (`TYPE_GRAVITY`), turned by the screen's rotation, stands in for Core
   Motion's gravity. A finger on the view is the stick too, a full deflection at 110 dp.
-- **Notices.** A notice waits as an inexact alarm (`AlarmManager.setAndAllowWhileIdle`; no exact-alarm permission, no
-  WorkManager). When it comes due Android wakes `TransitNotices.Due`, which posts it. The alarm carries the notice's
-  words, so nothing is worked out then. Which notices are waiting is found by asking for each name's pending intent,
+- **Notices.** A notice waits as two alarms (no exact-alarm permission, no WorkManager). One has a window that ends
+  at the notice's time (`AlarmManager.setWindow`); the other is plain, set for the notice's time and allowed while
+  the phone idles (`setAndAllowWhileIdle`). "A notice's window" below has the arithmetic. When the time is reached
+  Android wakes `TransitNotices.Due`, which posts it. The alarms carry the notice's
+  words, so nothing is worked out then. Which notices are waiting is found by asking for each name's pending intents,
   so no list is kept. A restart of the phone drops the alarms; they are left again the next time Glass opens.
   Android cannot say whether its prompt was ever shown, so `transit.asked` keeps that the card was seen.
 - **The certificate's file.** Android's PDF writer embeds the faces and writes its own maker's line and dates into the
@@ -115,6 +117,8 @@ None. Trip makes no network call.
 - The frame's time: run with `--ez transit.frametime true` and read the log near a large body and in the belt.
 - The hum: that it starts and stops without a click, and sits under the radio's music.
 - Notices: file a plan, leave Glass, and see the arrival's notice come; how late it comes with the phone asleep.
+  With the screen on, or off for under ten minutes, each should come within ten seconds before its time and never
+  after it. Left still on a table for an hour or more, unplugged (Doze): note how late.
 - The text on the display against iOS, side by side: the half-spacing shift on spaced lines.
 - The system bars coming back when the screen is closed, and the display's words clear of a camera cutout.
 
@@ -140,6 +144,40 @@ second all the same, its own renderer's doing; a phone settles it.
 
 Notices, as Android kept them (`dumpsys alarm`): an alarm set for 32 s off had a window of 21 s, one for 1 min 50 s
 a window of 1 min 25 s, one for 41 min a window of 31 min. `setAndAllowWhileIdle` is inexact, and Android may hold
-it back by three quarters of the wait. The warning "in 5 minutes" came with about 3 min 30 s left. Not changed here:
-`setWindow` with its ten-minute floor, or an exact alarm with its permission, is the author's call.
+it back by three quarters of the wait. The warning "in 5 minutes" came with about 3 min 30 s left. Changed since
+(the author's ruling, 2026-12-22: a tighter window, no new permission): see "A notice's window".
+
+## A notice's window
+
+`core/.../transit/NoticeWindow.kt` (tests: `NoticeWindowTest`), used by `TransitSystemCenter.leave` and
+`TransitNotices.Due`. Android's own, nothing from iOS.
+
+What Android allows, from the `AlarmManager` reference and the platform's `AlarmManagerService`:
+
+- `setWindow(type, start, length, ...)` delivers no earlier than `start` and no later than `start + length`.
+- For an app that targets Android 12 (API 31) or later, a window shorter than the platform's floor is made as long
+  as the floor. The floor is ten minutes, or three quarters of the time from now to the window's start, whichever is
+  less. (The reference says to expect ten minutes, and that the system does its best for an alarm due soon; the
+  three quarters is the platform's code, and a phone maker can set the ten minutes otherwise.)
+- No alarm starts sooner than five seconds from now.
+- `setWindow` has no "while idle" form. In Doze its alarm waits for the phone to wake or for a maintenance window.
+- `setAndAllowWhileIdle` does come in Doze, not before its time, and late by up to three quarters of the wait (an
+  hour at most); in Doze Android gives an app such alarms far apart (the reference says "such as 15 minutes").
+
+What Glass does with it:
+
+- The window always **ends** at the notice's time, and is the shortest Android lets stand: ten minutes long for a
+  notice more than 23 min 20 s off, 3/7 of the wait for a nearer one (it opens at 4/7 of the wait).
+- An alarm that comes before the last ten seconds is not the notice. The receiver leaves it again with a new,
+  shorter window that ends at the same time. Each early wake leaves at most 3/7 of the wait, so from ten minutes
+  out there are at most seven wakes (10 min, 4 min 17 s, 1 min 50 s, 47 s, 20 s, 9 s). Inside the last ten seconds
+  the notice is shown. So, with the phone awake or lightly asleep, a notice lands no later than its time and at
+  most ten seconds before it. This holds for every notice, the crash warning too.
+- A notice less than ten seconds off when it is left (a crash nearer than the warning chosen, warned of at once)
+  has no window: the plain alarm is the notice. Android does not put off an alarm that near; it comes five seconds
+  from now, its soonest.
+- The plain alarm is for Doze. Whichever alarm comes first with the time reached posts the notification and takes
+  the other back; the notification also alerts once only, should both get through.
+- In Doze a notice can still come late: by minutes, up to the plain alarm's hour at the very most. The notices
+  card's "One can come a few minutes late while the phone is saving power" stays as it is.
 

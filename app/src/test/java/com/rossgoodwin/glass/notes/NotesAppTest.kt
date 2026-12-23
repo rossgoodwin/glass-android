@@ -91,9 +91,10 @@ class NotesAppTest {
 
     @Test fun thisBuildHasNoModelSoNoNoteIsEverWritten() {
         assertFalse(NoNotesModel.available()); assertNull(NoNotesModel.write("anything"))
-        assertNull("nothing to tell a model is in the app", NotesBrief.read(c))
+        // what a model is told is never in the repository: a checkout has it only under private/ (see theBrief...)
         assertFalse(File("src/main/assets/notes").exists())
-        val w = NoteWriter(worker = now, main = now)
+        assertEquals(private.exists(), NotesBrief.read(c) != null)
+        val w = NoteWriter(brief = NotesBrief.read(c), worker = now, main = now)
         assertFalse(w.canWrite)
         for (t in GoatTier.entries) if (t != GoatTier.compass) assertFalse(t.name, w.band(t))
         assertFalse(w.band(null))
@@ -108,6 +109,98 @@ class NotesAppTest {
         val bare = NoteWriter(m, null, now, now)
         assertFalse(bare.canWrite); bare.wanted(GoatTier.universe, facts, day)
         assertNull(bare.text); assertTrue(m.asked.isEmpty())
+    }
+
+    /** A checkout that has the author's own files: the brief is read, a model given it writes, and the held words hold.
+     *  One that doesn't (the public build): no brief, and no note whatever the model. */
+    private val private = File("../private/assets/notes/instructions.txt")
+    @Test fun theBriefIsReadWhereTheCheckoutHasItAndNowhereElse() {
+        val b = NotesBrief.read(c)
+        val m = Model(answers = arrayListOf(good))
+        val w = NoteWriter(m, b, now, now)
+        if (!private.exists()) {
+            assertNull("nothing to tell a model is in this build", b)
+            assertFalse(w.canWrite); w.wanted(GoatTier.universe, facts, day); assertNull(w.text); assertTrue(m.asked.isEmpty())
+            return
+        }
+        assertNotNull(b); b!!
+        assertTrue(b.instructions.length > 200); assertFalse("no em dash to copy", b.instructions.contains('—'))
+        assertTrue(b.held.isNotEmpty()); for (h in b.held) assertEquals(h.lowercase().trim(), h)
+        assertTrue(w.canWrite); w.wanted(GoatTier.universe, facts, day)
+        assertEquals(good, w.text)
+        assertEquals(b.instructions + "\n\n" + Notes.prompt(facts), m.asked.single())
+        // each held word fails a note that is otherwise true
+        for (h in b.held) assertNotNull(h, Notes.fault("$good A $h.", facts, b.held))
+        assertNull(Notes.fault(good, facts, b.held))
+    }
+
+    // ---------------------------------------------------------------- on the phone only
+    /** No model off the phone, and no key for one: nothing in the app's code, its build files or its manifest names a
+     *  hosted language model's library, address or key. (The on-device model's own library is not in this build
+     *  either: docs/port/notes-model.md.) */
+    @Test fun noModelOffThePhoneIsNamedAnywhere() {
+        val roots = listOf("src/main", "src/tuning", "src/release", "../core/src/main", "build.gradle.kts", "../build.gradle.kts", "../settings.gradle.kts", "../core/build.gradle.kts")
+            .map { File(it) }.filter { it.exists() }
+        assertTrue(roots.size >= 5)
+        var read = 0
+        for (r in roots) r.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "kts", "java", "xml", "json", "txt", "properties") }.forEach { f ->
+            read++
+            for (found in offPhone(f.readText())) throw AssertionError("${f.path}: $found: the Pilot's notes are written on the phone only")
+        }
+        assertTrue(read > 100)
+    }
+
+    private val offPhoneNames = listOf("generativelanguage.googleapis", "aiplatform.googleapis", "firebase-ai", "firebase.ai", "firebase-vertexai",
+        "vertexai", "com.google.ai.client.generativeai", "com.google.genai", "GenerativeBackend", "api.openai.com", "api.anthropic.com",
+        "apiKey", "API_KEY", "api_key")
+    private fun offPhone(code: String): List<String> = offPhoneNames.filter { code.contains(it) }.map { "names $it" }
+
+    @Test fun theScanCatchesAModelOffThePhone() {
+        assertEquals(emptyList<String>(), offPhone("class NoNotesModel : NotesModel { override fun available() = false }"))
+        assertEquals(listOf("names firebase-ai"), offPhone("""implementation("com.google.firebase:firebase-ai")"""))
+        assertEquals(listOf("names com.google.ai.client.generativeai", "names apiKey"), offPhone("""import com.google.ai.client.generativeai.GenerativeModel; GenerativeModel("m", apiKey = k)"""))
+        assertEquals(listOf("names generativelanguage.googleapis"), offPhone("https://generativelanguage.googleapis.com/v1beta/models"))
+    }
+
+    // ---------------------------------------------------------------- a debug build's stand-in
+    @Test fun aDebugLaunchStandsANoteInAndNoOtherBuildReadsIt() {
+        val i = android.content.Intent().putExtra(NoteFlags.AS, " Mars stands low in the west. ")
+        val off = NoteWriter(worker = now, main = now)
+        assertFalse(NoteFlags.apply(i, off, debug = false))
+        assertFalse(off.band(GoatTier.universe)); off.wanted(GoatTier.universe, facts, day); assertNull(off.text)
+        val w = NoteWriter(worker = now, main = now)
+        assertTrue(NoteFlags.apply(i, w, debug = true))
+        assertTrue(w.band(GoatTier.universe)); assertFalse("no sky, no band", w.band(null))
+        w.wanted(GoatTier.universe, Notes.Facts(), day)
+        assertEquals("Mars stands low in the west.", w.text)
+        w.drop(); assertNull(w.text)
+        w.wanted(GoatTier.universe, facts, day + 1); assertEquals("Mars stands low in the west.", w.text)
+        // the compass sky keeps its own line
+        w.wanted(GoatTier.compass, Notes.Facts(), day); assertTrue(w.compass); assertNull(w.text)
+        assertFalse(NoteFlags.apply(android.content.Intent(), w, debug = true))
+    }
+
+    // ---------------------------------------------------------------- where it stands: under the instruments read out
+    @Test fun theNoteStandsUnderTheInstrumentsCardWhereABandIsKept() {
+        val none = NoteWriter(worker = now, main = now)
+        val p = Probe()
+        // a sky to write about and no model: the card is as it was
+        p.show { com.rossgoodwin.glass.shortcuts.InstrumentsCard(emptyList(), onDone = {}, foot = { NoteFoot(none, GoatTier.universe) { Notes.Facts() } }) }
+        assertTrue(p.has("instruments.card")); assertFalse(p.has("notes.title"))
+        Probe.closeAll()
+        // the compass sky: its line
+        val q = Probe()
+        q.show { com.rossgoodwin.glass.shortcuts.InstrumentsCard(emptyList(), onDone = {}, foot = { NoteFoot(none, GoatTier.compass) { Notes.Facts() } }) }
+        q.settle()
+        assertTrue(q.tagged("notes.compass").words().startsWith("Your sky holds only the compass for now"))
+        Probe.closeAll()
+        // a note: asked for as the card comes up, for the moment handed in
+        var asked = 0L
+        val w = NoteWriter(Model(answers = arrayListOf(good)), brief, now, now)
+        val r = Probe()
+        r.show { com.rossgoodwin.glass.shortcuts.InstrumentsCard(emptyList(), onDone = {}, foot = { NoteFoot(w, GoatTier.universe, now = { day }) { ms -> asked = ms; facts } }) }
+        r.settle()
+        assertEquals(day, asked); assertEquals(listOf("The Pilot's note. $good"), r.tagged("notes.note").config.getOrNull(SemanticsProperties.ContentDescription))
     }
 
     @Test fun aNoteShowsOnlyOnceChecked() {

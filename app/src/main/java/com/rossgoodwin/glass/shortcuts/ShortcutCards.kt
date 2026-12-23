@@ -45,12 +45,14 @@ import com.rossgoodwin.glass.ui.GlassCard
  * reading.
  */
 @Composable
-fun ShortcutHost(lines: List<InstrumentWords.Line>, modifier: Modifier = Modifier, now: () -> Long = System::currentTimeMillis) {
+fun ShortcutHost(lines: List<InstrumentWords.Line>, modifier: Modifier = Modifier, now: () -> Long = System::currentTimeMillis,
+                 /** Under the instruments' lines: the Pilot's note (notes/NoteFoot), where one shows. */
+                 foot: (@Composable () -> Unit)? = null) {
     val showing = ShortcutInbox.showing ?: return
     BackHandler { ShortcutInbox.close() }
     when (showing) {
         Shortcut.WHERE -> WhereCard(onDone = { ShortcutInbox.close() }, modifier = modifier, now = now)
-        Shortcut.INSTRUMENTS -> InstrumentsCard(lines, onDone = { ShortcutInbox.close() }, modifier = modifier)
+        Shortcut.INSTRUMENTS -> InstrumentsCard(lines, onDone = { ShortcutInbox.close() }, modifier = modifier, foot = foot)
         Shortcut.BRIGHTLY -> {}
     }
 }
@@ -82,7 +84,7 @@ fun WhereCard(onDone: () -> Unit, modifier: Modifier = Modifier, now: () -> Long
 
 /** The eight instruments, each with the one line TalkBack is given for it on the glass. */
 @Composable
-fun InstrumentsCard(lines: List<InstrumentWords.Line>, onDone: () -> Unit, modifier: Modifier = Modifier) {
+fun InstrumentsCard(lines: List<InstrumentWords.Line>, onDone: () -> Unit, modifier: Modifier = Modifier, foot: (@Composable () -> Unit)? = null) {
     val c = LocalContext.current
     val all = lines.ifEmpty { InstrumentWords.lines(c, null) }
     ShortcutCard(R.string.instruments_card_title, onDone, modifier.testTag("instruments.card")) {
@@ -94,6 +96,7 @@ fun InstrumentsCard(lines: List<InstrumentWords.Line>, onDone: () -> Unit, modif
             Text(l.label, Modifier.weight(0.4f), style = MaterialTheme.typography.labelLarge)
             Text(l.value, Modifier.weight(0.6f), style = MaterialTheme.typography.bodyMedium)
         }
+        if (foot != null) Column(Modifier.padding(top = 10.dp)) { foot() }
     }
 }
 
