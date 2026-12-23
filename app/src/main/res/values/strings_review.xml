@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The code Google Play's reviewers open Glass with: its field on the fare screen, its row on the declaration. New
+     words, drafts for the author: docs/words/review.md. -->
+<resources>
+    <string name="fares_review_note">Reviewing Glass for Google Play? Type the code from the sign-in details here. It opens everything on this phone, and nothing is bought.</string>
+    <string name="fares_review_field">Review code</string>
+    <string name="fares_review_enter">Open Glass</string>
+    <string name="fares_review_missed">That isn\'t the review code. A code for Forever goes into Google Play\'s own screen, above.</string>
+    <string name="fares_review_open">A review code has opened everything in Glass on this phone.</string>
+    <string name="declaration_review">Review code</string>
+    <string name="declaration_review_drives">Whether Glass was opened with the code Google Play\'s reviewers use, which opens everything on this phone with nothing bought. Glass keeps a fingerprint of the code, never the code, and keeps nothing here unless one was typed.</string>
+    <string name="declaration_review_after">Glass goes back to the passes Google Play lists, and shows the fares if there are none.</string>
+</resources>

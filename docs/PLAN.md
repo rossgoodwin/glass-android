@@ -94,6 +94,16 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
   https://rossgoodwin.com/glass/android/privacy.
 - **The declaration's words on Google Play** ("The privacy page", below).
 
+## The reviewers' code
+
+Google asks for a reusable way past the fares for its reviewers (Play Console, App content, Sign in details), and Play's
+promo codes work once each. So "Have a code?" also takes one code of the app's own (core's `ReviewCode`), checked on the
+device against a SHA-256 in the source. The code itself is in no repository; the author holds it. Changing the digest
+shuts every device the old code opened, at that update, and the Play Console's sign in details must change with it.
+
+- **Before a build with it reaches any Play track:** the privacy page lists the new record (`fares.review`), and the
+  author has approved the words in `docs/words/review.md`.
+
 ## The privacy page
 
 https://rossgoodwin.com/glass/android/privacy, written 2026-12-23 from the code: `Declaration.rows` and `Declaration.calls`, the
@@ -141,6 +151,8 @@ to keep it true.
 - A six-hour pass: the count under the rune falls only while Glass is in front; tap it and the keyboard stays shut;
   buy six hours again while some remain; refund one from the Play Console and see its hours leave once.
 - "Have a code?": the Play Store's redeem screen, and Glass open on the pass when you come back.
+- The reviewers' code, on a Release build: Fares, "Have a code?", type it: the funnel follows, then the glass, and it
+  is still open after a restart and in airplane mode. The declaration's "Review code" delete brings the fares back.
 - A Beta: opens past the fares; hold the gear three seconds for the panel; a short tap still opens settings.
 - Battery Saver on, then choose Listen: it stays off and the notice shows about six seconds.
 - Camera: the card, then Android's prompt, the picture fading in behind the glass and out again; ten minutes on,

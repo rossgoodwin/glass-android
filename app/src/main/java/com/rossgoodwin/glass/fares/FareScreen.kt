@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,12 +32,14 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -53,6 +58,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.rossgoodwin.glass.R
 import com.rossgoodwin.glass.core.fares.FareGate
@@ -66,7 +73,7 @@ import java.util.Currency
  * The fare screen, after Glass for iOS: timed glass and untimed, the prices Play's in the user's own currency with a
  * per-day figure under each, Restore Purchases, and the asterisk with its small print and a way to the declaration,
  * so a user with no pass can still see and delete everything Glass keeps. "Have a code?" opens Google Play's own
- * promo-code screen for a Forever code.
+ * promo-code screen for a Forever code, and under it a reviewer from Google Play types the review code (ReviewCode).
  *
  * It shows the "ended" words when a pass ran out (store.gate), and then sits over whatever is behind it (the glass,
  * dimmed by the caller); otherwise it paints the ground itself. `onBoarded` is called once a pass is held.
@@ -140,7 +147,7 @@ fun FareScreen(
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
                 OutlinedButton(onClick = { store.restore() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fares_restore)) }
-                Code()
+                Code(store)
                 Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.fares_asterisk), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.fares_asterisk_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
@@ -155,10 +162,12 @@ fun FareScreen(
  * A code for Forever: folded away under one line until asked for, then Google Play's own screen takes the code. The
  * codes are Play's promo codes for `glass.forever`, made in the Play Console, so a code redeemed is a Forever purchase
  * like any other: Play hands it over when the app comes back to the front (Store.resume reads the purchases again),
- * and Restore Purchases brings it back. Nothing of the app's own checks a code, and no code passes through the app.
+ * and Restore Purchases brings it back. No promo code passes through the app.
+ *
+ * Under it, the field for Google Play's reviewers: their code is the app's own, checked on the device (Store.review).
  */
 @Composable
-private fun Code() {
+private fun Code(store: Store) {
     var open by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val state = stringResource(if (open) R.string.fares_code_open else R.string.fares_code_closed)
@@ -174,7 +183,41 @@ private fun Code() {
         if (open) {
             Text(stringResource(R.string.fares_code_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.8f))
             OutlinedButton(onClick = { Redeem.open(context) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fares_code_redeem)) }
+            Review(store)
         }
+    }
+}
+
+/** The reviewers' field: the right code opens Glass on this device; any other says so. */
+@Composable
+private fun Review(store: Store) {
+    // held in memory only: a code half typed is never written with the screen's saved state
+    var typed by remember { mutableStateOf("") }
+    var missed by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    fun enter() {
+        if (typed.isBlank()) return
+        focus.clearFocus()
+        if (store.review(typed)) { typed = ""; missed = false } else missed = true
+    }
+    if (store.reviewer) {
+        Text(stringResource(R.string.fares_review_open), style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("fares.review.open").semantics { liveRegion = LiveRegionMode.Polite })
+        return
+    }
+    Text(stringResource(R.string.fares_review_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp).alpha(0.8f))
+    OutlinedTextField(
+        value = typed, onValueChange = { typed = it; missed = false },
+        label = { Text(stringResource(R.string.fares_review_field)) },
+        singleLine = true, isError = missed,
+        supportingText = if (missed) { { Text(stringResource(R.string.fares_review_missed),
+            modifier = Modifier.testTag("fares.review.missed").semantics { liveRegion = LiveRegionMode.Polite }) } } else null,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { enter() }),
+        modifier = Modifier.fillMaxWidth().testTag("fares.review.field"),
+    )
+    OutlinedButton(onClick = { enter() }, enabled = typed.isNotBlank(), modifier = Modifier.fillMaxWidth().testTag("fares.review.enter")) {
+        Text(stringResource(R.string.fares_review_enter))
     }
 }
 

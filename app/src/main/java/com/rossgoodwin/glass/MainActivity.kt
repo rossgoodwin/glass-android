@@ -40,6 +40,7 @@ import com.rossgoodwin.glass.core.fares.Access
 import com.rossgoodwin.glass.core.instruments.Tone
 import com.rossgoodwin.glass.core.senses.Senses
 import com.rossgoodwin.glass.fares.MeterBook
+import com.rossgoodwin.glass.fares.ReviewBook
 import com.rossgoodwin.glass.fares.MeterRunner
 import com.rossgoodwin.glass.fares.PassClockHost
 import com.rossgoodwin.glass.fares.PassFlags
@@ -147,7 +148,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var glass: GlassView
     private lateinit var hub: InstrumentHub
     private lateinit var place: PlaceSource
-    internal val store by lazy { Store(PlayBilling(this), kept = MeterBook.of(this)) }
+    internal val store by lazy { Store(PlayBilling(this), kept = MeterBook.of(this), reviewKept = ReviewBook.of(this)) }
     private val boarding by lazy { BoardingPass(this) }
     private val notes by lazy { NoteWriter(brief = NotesBrief.read(this)) }   // the Pilot's note, kept nowhere
 
@@ -485,6 +486,7 @@ class MainActivity : ComponentActivity() {
         if ("live" in ids) boarding.forget()
         if ("apple" in ids) glass.apple = AppleBook.opened(book)
         if ("meter" in ids) store.meterForgot()                 // the bank starts over from Play's list
+        if ("review" in ids) store.reviewForgot()               // what Google Play lists is what is held again
         if ("units" in ids) again()                             // the phone's own units again
         if ("altitude" in ids) hub.altitudeChanged()            // Pressure back to the ground's height
         if ("typedPlace" in ids) TypedPlaceBook.cleared(book, place) { placed() }   // the phone's own place again

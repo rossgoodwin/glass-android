@@ -50,6 +50,7 @@ class DeclarationTest {
         assertEquals(setOf("place.typed"), Declaration.keys(listOf(row("typedPlace"))), "apart from the place itself, so clearing it hands the place back to the phone")
         assertEquals(setOf("units.temp"), Declaration.keys(listOf(row("units"))))
         assertEquals(setOf("fares.meter"), Declaration.keys(listOf(row("meter"))))
+        assertEquals(setOf("fares.review"), Declaration.keys(listOf(row("review"))))
         assertEquals(setOf("glass.funnel"), Declaration.keys(listOf(row("funnel"))))
         assertEquals(setOf("tuning.values"), Declaration.keys(listOf(row("tuning"))))
         assertTrue(Declaration.keys(Declaration.rows(Kind.READ) + Declaration.rows(Kind.SENT) + Declaration.rows(Kind.GOOGLES)).isEmpty())
