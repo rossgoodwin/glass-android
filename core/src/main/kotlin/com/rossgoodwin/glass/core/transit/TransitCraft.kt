@@ -33,7 +33,8 @@ class Craft(
 
     init { square() }
 
-    fun copy(): Craft = Craft(t, at, nose, up, speed, own, flown)
+    /** The same craft, figure for figure: making one squares its axes again, which can move a last bit, so they are put back. */
+    fun copy(): Craft { val c = Craft(t, at, nose, up, speed, own, flown); c.nose = nose; c.up = up; return c }
     override fun equals(other: Any?): Boolean =
         other is Craft && t == other.t && own == other.own && at == other.at && nose == other.nose && up == other.up && speed == other.speed && flown == other.flown
     override fun hashCode(): Int = arrayOf<Any>(t, own, at, nose, up, speed, flown).contentHashCode()
