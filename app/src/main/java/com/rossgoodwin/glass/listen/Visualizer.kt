@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.util.LongSparseArray
 import android.util.SparseArray
 import com.rossgoodwin.glass.core.listen.Hyper
+import com.rossgoodwin.glass.core.tuning.Tuning
 import com.rossgoodwin.glass.core.listen.Q4
 import com.rossgoodwin.glass.core.listen.Sound
 import com.rossgoodwin.glass.sky.Extra
@@ -52,8 +53,12 @@ class Visualizer(ear: Sound) : Extra {
         const val TYPE_MS = 110L      // a label's letters, one each
         const val LAB_HOLD = 4200L; const val LAB_OUT = 1800L
         const val FLASH_MS = 700L     // a corner just reached shows in the accent this long
-        const val WEIGHT = 1.5        // a phone's glass unit is under half a CSS pixel, so its lines go a little heavier
-        const val ARROW = 15.0        // the pen's arrowhead on a phone, glass units
+        /** A phone's glass unit is under half a CSS pixel, so its lines go a little heavier: 1.5 (the tuning panel's). */
+        val WEIGHT: Double get() = Tuning.now["listen.weight"]
+        /** The pen's arrowhead on a phone, glass units: 15 (the tuning panel's). */
+        val ARROW: Double get() = Tuning.now["listen.arrow"]
+        /** How much of the spheres' dimming is drawn: 1 (the tuning panel's). */
+        val VEIL: Double get() = Tuning.now["listen.veil"]
     }
 
     @JvmField val hyper = Hyper(ear)
@@ -106,10 +111,12 @@ class Visualizer(ear: Sound) : Extra {
     private fun veil(c: Canvas, x: Double, y: Double, r: Double) {
         // one gradient to a sphere, kept: nine made again at every frame give the collector work, and its pauses show
         // as a hitch in a line that moves this fast
+        val veil = VEIL
+        if (veil != veiled) { veils.clear(); veiled = veil }   // the panel moved it: the kept gradients are the old ones
         val key = ((x * 4).toLong() shl 40) xor ((y * 4).toLong() shl 20) xor (r * 4).toLong()
         var g = veils.get(key)
         if (g == null) {
-            val k = { v: Double -> Color.argb((v * 255).toInt(), 0, 0, 0) }
+            val k = { v: Double -> Color.argb((Hyper.clamp(v * veil, 0.0, 1.0) * 255).toInt(), 0, 0, 0) }
             g = RadialGradient(x.toFloat(), y.toFloat(), r.toFloat(), intArrayOf(k(VEIL_IN), k(VEIL_IN + 0.06), k(VEIL_RIM)),
                 floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
             if (veils.size() > 64) veils.clear()
@@ -120,6 +127,7 @@ class Visualizer(ear: Sound) : Extra {
         out.shader = null
     }
     private val veils by lazy { LongSparseArray<RadialGradient>() }
+    private var veiled = 1.0
 
     /** A dash pattern, to a quarter of a glass unit (far under a pixel), kept for the same reason as the veils. */
     private fun dashed(dash: Double, gap: Double): DashPathEffect {

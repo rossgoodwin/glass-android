@@ -17,22 +17,50 @@ android {
 
     buildFeatures { compose = true; buildConfig = true }
 
+    // Signing comes from the environment and nowhere else: no key is in this repo. With GLASS_KEYSTORE unset, Release
+    // builds unsigned and Beta takes the debug key, so it still installs on an emulator.
+    val keystore: String? = System.getenv("GLASS_KEYSTORE")
+    signingConfigs {
+        if (keystore != null) create("upload") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("GLASS_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("GLASS_KEY_ALIAS")
+            keyPassword = System.getenv("GLASS_KEY_PASSWORD")
+        }
+    }
+
     // Debug for the emulator. Beta: a release build with the tuning panel, for Play's test tracks. Release: for
-    // production, with no tuning panel (a test holds it).
+    // production, with no tuning panel (TuningBuildTest holds it).
+    //   TUNING  the tuning panel is in the build: Debug and Beta, never Release.
+    //   BETA    this is the Beta build: what only a tester's build does, and a Debug build doesn't.
     buildTypes {
-        debug { buildConfigField("boolean", "TUNING", "true") }
+        debug {
+            buildConfigField("boolean", "TUNING", "true")
+            buildConfigField("boolean", "BETA", "false")
+        }
         release {
             isMinifyEnabled = false
+            isDebuggable = false
             buildConfigField("boolean", "TUNING", "false")
+            buildConfigField("boolean", "BETA", "false")
+            signingConfig = signingConfigs.findByName("upload")
         }
         create("beta") {
             initWith(getByName("release"))
-            applicationIdSuffix = ".beta"
+            isDebuggable = false
             versionNameSuffix = "-beta"
             buildConfigField("boolean", "TUNING", "true")
-            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "BETA", "true")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
+    }
+
+    // The tuning panel's code and words (src/tuning) are compiled into Debug and Beta only. Release compiles
+    // src/release's empty stand-in, so nothing of the panel is in the production build.
+    sourceSets {
+        getByName("debug") { kotlin.directories.add("src/tuning/java"); res.directories.add("src/tuning/res") }
+        getByName("beta") { kotlin.directories.add("src/tuning/java"); res.directories.add("src/tuning/res") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

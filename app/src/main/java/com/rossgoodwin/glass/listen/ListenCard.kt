@@ -36,7 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -151,11 +153,12 @@ fun ListenCard(onDone: () -> Unit, modifier: Modifier = Modifier, listen: Listen
 }
 
 /** Battery Saver holding Listen back: two lines, still, in the glass's accent. The host centres it below the top of
- *  the glass while `listen.paused`. */
+ *  the glass while `listen.notice` (Listen paused, or a choice just held back). TalkBack reads it as it comes, since
+ *  nothing else answers a held press. */
 @Composable
 fun ListenPaused(modifier: Modifier = Modifier, accent: Color = Color(0xFFD9A066)) {
     val big = stringResource(R.string.listen_paused_big); val small = stringResource(R.string.listen_paused_small)
-    Column(modifier.semantics(mergeDescendants = true) { contentDescription = "$big. $small" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.semantics(mergeDescendants = true) { contentDescription = "$big. $small"; liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(big.uppercase(), fontFamily = FontFamily.Monospace, fontSize = 16.sp, letterSpacing = 1.6.sp, color = accent.copy(alpha = 0.92f), textAlign = TextAlign.Center, modifier = Modifier.clearAndSetSemantics {})
         Text(small.uppercase(), fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 1.2.sp, color = accent.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.clearAndSetSemantics {})
     }
