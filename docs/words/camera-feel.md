@@ -19,10 +19,10 @@ What differs in fact, behind the words: up to 20 pictures a second where iOS say
 Android 12; one record kept (that Android was asked) where iOS keeps none; no ring on the glass yet, so its sentence
 is left out.
 
-Two existing strings may want the author's eye once this is in, though this change leaves them alone:
+One existing string may want the author's eye once this is in, though this change leaves it alone:
+`declaration_camera_drives` (in `strings_declaration.xml`) reads "What your camera sees, drawn behind the glass while
+the camera is on." The iOS words are "What your back camera sees, drawn behind the glass while Camera is on."
 
-- `declaration_camera_drives` (in `strings_declaration.xml`) reads "What your camera sees, drawn behind the glass
-  while the camera is on." The iOS words are "What your back camera sees, drawn behind the glass while Camera is on."
-- `declaration_apple_drives` reads "The first day you opened Glass, and the latest." With the knock, the apple's row
-  also keeps how many bites the phone has knocked for (`apple.felt`). A draft: "The first day you opened Glass, the
-  latest, and how many bites your phone has knocked for."
+The apple's row on the declaration also keeps how many bites the phone has knocked for (`apple.felt`), as on iOS,
+whose words for that row ("The first day you opened Glass, and the latest.") did not change for it; they are left
+as they are here too.
