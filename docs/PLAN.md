@@ -68,8 +68,8 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 | The camera sky; what the keys, the apple and the hinge feel like | In, wired. No sight ring yet |
 | App shortcuts; tablets and large screens; a larger widget | In, wired |
 | The Pilot's notes | The rule and its checks only. No model on the phone is used: waiting on the author |
-| The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its door waits on Lines' for its turn |
-| Lines (the story gate) | Built on a branch; waiting on the author |
+| The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its card comes at an open after Lines' has; its door stands above Lines' at the bottom start |
+| Lines (the story gate): its card, door, screen, shutter and Tree widget | In, wired, where the build has the story. The story is kept outside this repository and copied in for the author's builds (`docs/port/lines.md`); a build without it has no Lines |
 
 ### Not in this build
 
@@ -133,6 +133,11 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 - Astrology: the sheet at half height with the glass above it; flip Read, Draw and Houses.
 - The flight: share a certificate and open the PDF (four faces, no producer, no date); take the controls and lean
   the phone; the hum with no click under the radio; an arrival's notice with the phone asleep, and how late it is.
+- Lines (a build with the story): keep a first rune, leave Glass and come back: Lines' card. Open it, answer a few
+  forks; Listen from its top row and watch the frame and the tree move; the shutter and its
+  share sheet; the Tree widget before and after a walk, and its tap. Leave again and come back: the flight's card.
+- The two doors at the bottom start: each easy to hit with a thumb, neither under the gesture bar's swipe, and
+  whether they read as doors at all. With TalkBack: "Lines" and the flight's, each a button.
 - The screensaver starting by itself on a charger; the widget's half-hourly redraw over a day.
 - TalkBack reading each instrument's value aloud, and the rune keys.
 - Leave the glass open for an hour: the phone stays cool and the battery falls no faster than a clock app's.
