@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pressure's altitude and the typed place. The words of Glass for iOS where the screen is the same; every
+         string that differs or is new is a draft for the author (docs/words/pressure-place.md). -->
+
+    <!-- The typed altitude's field -->
+    <string name="altitude_field">Altitude</string>
+    <string name="altitude_unit">Unit</string>
+    <string name="altitude_unit_feet">ft</string>
+    <string name="altitude_unit_meters">m</string>
+    <string name="altitude_clear">Clear</string>
+    <string name="altitude_more">Type your altitude</string>
+    <string name="altitude_closer">Glass takes the height of the ground at your place, rounded to about a kilometer, from MET Norway\'s weather, so it can miss yours by several meters, and by more in a tall building or on a hillside. If you know your altitude, type it here, in feet or meters, to make Pressure more precise. Glass uses it in place of the ground\'s height, and you can change or clear it here.</string>
+
+    <!-- Settings: Altitude -->
+    <string name="settings_altitude">Altitude</string>
+    <string name="settings_altitude_note">Pressure needs your altitude to bring the barometer\'s reading to sea level. Android gives Glass none with an approximate location, so Glass uses the height of the ground at your place, from MET Norway\'s weather, or the one you type here, in feet or meters, which comes first and is more precise. Glass keeps it on this phone until you change or clear it, and it\'s on the declaration.</string>
+    <string name="pressure_card_none">This phone has no barometer Glass can read, so Pressure shows MET Norway\'s sea-level pressure for your place, from the same answer that gives Wind, Air and Cloud.</string>
+    <string name="pressure_card_altitude_typed">Pressure uses the altitude you typed in. Glass keeps it on this phone, on the declaration, until you change or clear it.</string>
+    <string name="pressure_card_altitude_ground">Pressure uses the height of the ground at your place, from MET Norway\'s weather, to bring the barometer\'s reading to sea level.</string>
+    <string name="pressure_card_altitude_weather">Glass has no altitude for this phone, so it works one out from MET Norway\'s sea-level pressure for your place and the barometer\'s own reading, and the barometer moves the needle from there.</string>
+    <string name="pressure_card_altitude_none">Glass has no altitude for this phone yet, and Pressure needs one to bring the barometer\'s reading to sea level. Type yours in, or wait for MET Norway\'s weather to give Glass one.</string>
+
+    <!-- Settings: Place -->
+    <string name="settings_place_header">Place</string>
+    <string name="settings_place_note">Glass draws the sky and asks for the weather and the Sea for where this phone says it is. If that\'s off, type an address, or a latitude and longitude, and Glass uses it instead. Figures stay on this phone; an address goes to the address service Android has on this phone (Google\'s, on most phones), which finds it. Glass keeps the place it finds, to about a kilometer, until you clear it, and it\'s on the declaration. Refresh location has this phone look again.</string>
+    <string name="settings_place_note_figures">Glass draws the sky and asks for the weather and the Sea for where this phone says it is. If that\'s off, type a latitude and longitude, and Glass uses it instead. The figures stay on this phone. Glass keeps the place, to about a kilometer, until you clear it, and it\'s on the declaration. Refresh location has this phone look again.</string>
+    <string name="place_typed_device">Glass uses this phone\'s location.</string>
+    <string name="place_typed_off">Location is off for Glass. Type a place here and Glass uses it.</string>
+    <string name="place_typed_using">Glass uses the place you typed: %1$s.</string>
+    <string name="place_typed_field">Address, or latitude, longitude</string>
+    <string name="place_typed_field_figures">Latitude, longitude</string>
+    <string name="place_typed_find">Find</string>
+    <string name="place_typed_missed">Glass couldn\'t find that place. Try a fuller address, or a latitude and longitude such as 40.71, -74.01.</string>
+    <string name="place_typed_missed_figures">Glass couldn\'t read that. Type a latitude and longitude such as 40.71, -74.01.</string>
+    <string name="place_typed_clear">Use this phone\'s location</string>
+    <string name="place_typed_more">Change the place</string>
+    <string name="place_refresh">Refresh location</string>
+    <string name="place_refresh_done">Looking again</string>
+
+    <!-- The declaration's rows for the two records and the address lookup -->
+    <string name="declaration_altitude">Altitude</string>
+    <string name="declaration_altitude_drives">The altitude you typed in, in whole meters, for Pressure. Glass uses it in place of the height of the ground at your place, and it never holds your location.</string>
+    <string name="declaration_altitude_after">Pressure goes back to the height of the ground at your place, from MET Norway\'s weather.</string>
+    <string name="declaration_typedPlace">Typed place</string>
+    <string name="declaration_typedPlace_drives">The place you typed, as a latitude and longitude rounded to about a kilometer, for the sky, the weather, and the Sea. Glass uses it in place of this phone\'s location until you clear it, and never keeps the address. While it stands, Your place holds the same place.</string>
+    <string name="declaration_typedPlace_after">Glass goes back to this phone\'s location.</string>
+    <string name="declaration_geocode">Address</string>
+    <string name="declaration_geocode_drives">An address you type for your place goes to the address service Android has on this phone (Google\'s, on most phones), which finds it, once each time you press Find. The words you typed and this phone\'s language go, and nothing else of yours. A latitude and longitude typed as figures never leave this phone. Glass keeps none of the address, only the place the service finds, rounded, under Typed place.</string>
+</resources>

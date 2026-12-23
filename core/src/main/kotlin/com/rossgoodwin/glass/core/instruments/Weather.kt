@@ -102,6 +102,9 @@ object Weather {
         fun failed(now: Long) { out = false; failed = now }
     }
 
+    /** A sea-level pressure taken only when it is one, hPa: 870 to 1,085 are on record anywhere on Earth. */
+    fun seaLevel(hPa: Double?): Double? = hPa?.takeIf { it.isFinite() && it in 850.0..1100.0 }
+
     /** The most asks one visit of `minutes` on screen can make: one on showing, then one each FLOOR, plus one for each
      *  move of the sky's place. */
     fun mostCalls(minutes: Int, moves: Int = 0): Int = 1 + (minutes * 60000L / FLOOR).toInt() + moves
@@ -143,8 +146,9 @@ object Met {
             Weather.Reading.from(it.windFrom, it.windMs?.let { v -> v * KT_MS }, it.tempC, it.cloudPct?.let { v -> v / 100 })
         }
 
-        /** Sea-level pressure now, hPa: the fallback for a phone with no barometer. */
-        fun pressure(now: Long): Double? = hour(now)?.seaLevelHPa
+        /** Sea-level pressure now, hPa: Pressure's figure on a phone with no barometer, and the reference that gives
+         *  a phone with a barometer and no altitude one (Barometer.altitude). */
+        fun pressure(now: Long): Double? = Weather.seaLevel(hour(now)?.seaLevelHPa)
     }
 
     /** The answer. Throws Json.Bad when it can't be read. */

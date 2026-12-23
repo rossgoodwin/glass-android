@@ -34,6 +34,17 @@ object Barometer {
      *  since the phone has no air temperature to use instead. */
     fun seaLevel(station: Double, altitude: Double): Double = station * (1 - 0.0065 * altitude / 288.15).pow(-5.25588)
 
+    /** The altitude, meters, at which the pressure where the phone is (hPa) reduces to a given sea-level pressure (hPa):
+     *  `seaLevel` turned round. For a phone with no altitude from anywhere else, the weather service's sea-level
+     *  pressure for the place stands as the reference once, and the barometer moves the needle from there. About 8
+     *  meters a hectopascal near the ground, so the reference's own error carries over at that rate. Null for a
+     *  figure that isn't a pressure, or an altitude outside TypedAltitude's range. */
+    fun altitude(station: Double, seaLevel: Double): Double? {
+        if (!station.isFinite() || !seaLevel.isFinite() || station <= 0 || seaLevel <= 0) return null
+        val h = 288.15 / 0.0065 * (1 - (station / seaLevel).pow(1 / 5.25588))
+        return if (h.isFinite() && h >= TypedAltitude.LOW && h <= TypedAltitude.HIGH) h else null
+    }
+
     /** The record with a new sea-level reading at `minute` (minutes since 1970): kept if STEP minutes have passed since
      *  the last kept one, and everything older than KEEP dropped. A clock set back starts the record over. */
     fun keep(r: PressureRecord, hPa: Double, minute: Long): PressureRecord {
