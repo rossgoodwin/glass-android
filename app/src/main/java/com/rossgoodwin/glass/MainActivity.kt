@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -283,7 +284,8 @@ class MainActivity : ComponentActivity() {
                     Layer.SEA_CARD -> SeaCard(
                         state = seaState, metric = UnitsBook.metric(),
                         onTryAgain = { hub.tryAgain() }, onDone = { wanting = wanting - Layer.SEA_CARD },
-                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.SEA_CARD)).testTag("sea.card"),
+                        // the keyboard lifts the card, so the place typed into it stays in sight
+                        modifier = Modifier.align(Alignment.BottomCenter).imePadding().navigationBarsPadding().statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.SEA_CARD)).testTag("sea.card"),
                         // the Sea standing empty may mean the place is wrong: a way to type one
                         place = { PlaceFold(onPlaced = { placed() }, source = place) })
                     Layer.TONE_CARD -> ToneCard(
