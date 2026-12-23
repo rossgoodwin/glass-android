@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Astrology view's words, and its row's on the declaration. The words of Glass for iOS, but for the two that
+     name the phone; those are listed in docs/words/astrology.md. Every line is a draft for the author. -->
+<resources>
+    <string name="settings_astrology">Astrology</string>
+    <string name="astrology_title">Astrology</string>
+    <string name="astrology_on">Zodiac on the glass</string>
+    <string name="astrology_on_note">The zodiac ignores the test. It shows under any sky, a bare compass included.</string>
+    <string name="astrology_birth">Birth date</string>
+    <string name="astrology_birth_ask">No zodiac shows without a birth date. Glass keeps yours on this phone and sends it nowhere.</string>
+    <string name="astrology_birth_give">Use this date</string>
+    <string name="astrology_birth_decline">I’d rather not say</string>
+    <string name="astrology_birth_picked">You kept your birthday to yourself, so the Pilot assigned you one: %1$s. Many happy returns.</string>
+    <string name="astrology_birth_change">Change the date</string>
+    <string name="astrology_sun">Read this way, your Sun stood in %1$s.</string>
+    <string name="astrology_read">Read it by</string>
+    <string name="astrology_read_trop">Tropical signs</string>
+    <string name="astrology_read_sid">Sidereal signs (Lahiri)</string>
+    <string name="astrology_read_con">Constellations, Ophiuchus included</string>
+    <string name="astrology_read_note">Tropical counts twelve equal signs from the March equinox. Sidereal fixes the same twelve to the stars. The constellations are the thirteen the Sun really crosses, unequal, along the borders astronomers drew.</string>
+    <string name="astrology_draw">Draw it by</string>
+    <string name="astrology_draw_hoop">True bearings, a hoop in the sky</string>
+    <string name="astrology_draw_ring">The traditional chart, a flat ring</string>
+    <string name="astrology_draw_note">The constellations always go by true bearings. Until Glass knows where you are, the flat ring stands in.</string>
+    <string name="astrology_houses">Placidus houses</string>
+    <string name="astrology_houses_note">The twelve houses of the sky over where you stand, at this minute. They need your location, and near the poles Placidus has no answer.</string>
+    <string name="astrology_science">Astronomers will tell you none of this predicts anything (they’re probably right). The sky it’s drawn on is the real one, to the minute.</string>
+    <string name="astrology_kept">Glass keeps this page’s switch, date, and choices as one record on this phone. The Declaration lists it and can delete it.</string>
+    <string name="declaration_astrology">Astrology</string>
+    <string name="declaration_astrology_drives">The zodiac’s switch, your birth date (yours, or the one picked for you), and how the zodiac is read and drawn.</string>
+    <string name="declaration_astrology_after">The zodiac leaves the glass, and Astrology asks for a birth date again.</string>
+</resources>

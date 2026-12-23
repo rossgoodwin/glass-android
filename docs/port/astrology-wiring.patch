@@ -1,0 +1,117 @@
+diff --git a/app/src/main/java/com/rossgoodwin/glass/Book.kt b/app/src/main/java/com/rossgoodwin/glass/Book.kt
+index 25b5db6..fff1c16 100644
+--- a/app/src/main/java/com/rossgoodwin/glass/Book.kt
++++ b/app/src/main/java/com/rossgoodwin/glass/Book.kt
+@@ -26,6 +26,7 @@ class Book(c: Context) {
+         const val LIVE_CARD = "live.card"       // that the boarding pass card was seen
+         const val LISTEN = "listen"             // Listen on or off, its card seen, the songs or the microphone
+         const val RUNE_MET = "rune.met"         // that the rune's introduction was seen
++        const val ASTROLOGY = "glass.astrology" // the zodiac's switch, the birth date (given or picked), how it is read and drawn
+         @Volatile private var one: Book? = null
+         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
+     }
+diff --git a/app/src/main/java/com/rossgoodwin/glass/GlassView.kt b/app/src/main/java/com/rossgoodwin/glass/GlassView.kt
+index 0611975..be8e84a 100644
+--- a/app/src/main/java/com/rossgoodwin/glass/GlassView.kt
++++ b/app/src/main/java/com/rossgoodwin/glass/GlassView.kt
+@@ -64,7 +64,7 @@ class GlassView(c: Context, private val book: Book) : View(c), Motion.Sink {
+     fun read() {
+         val now = System.currentTimeMillis()
+         val p = book.place(); scene.place(p?.first, p?.second, now)
+-        scene.chart(false, "", "", "")
++        com.rossgoodwin.glass.astrology.AstrologyBook.hand(scene, book)   // the zodiac, by Astrology's own switch at any sky
+         if (scene.records({ k -> book.json(k) }, book.seed(), null, null, now)) frames() else invalidate()
+     }
+ 
+diff --git a/app/src/main/java/com/rossgoodwin/glass/MainActivity.kt b/app/src/main/java/com/rossgoodwin/glass/MainActivity.kt
+index a9a93cf..8a9fca2 100644
+--- a/app/src/main/java/com/rossgoodwin/glass/MainActivity.kt
++++ b/app/src/main/java/com/rossgoodwin/glass/MainActivity.kt
+@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
+ import androidx.compose.ui.viewinterop.AndroidView
+ import androidx.compose.ui.zIndex
+ import com.rossgoodwin.glass.apple.AppleBook
++import com.rossgoodwin.glass.astrology.AstrologyFlags
++import com.rossgoodwin.glass.astrology.AstrologySheet
+ import com.rossgoodwin.glass.apple.AppleIntroScreen
+ import com.rossgoodwin.glass.core.apple.AppleIntro
+ import com.rossgoodwin.glass.core.declaration.Found
+@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
+     private var settings by mutableStateOf(false)
+     private var retake by mutableStateOf(false)
+     private var faresSheet by mutableStateOf(false)
++    private var astrology by mutableStateOf(false)          // the Astrology view is open
+     private var wanting by mutableStateOf(setOf<Layer>())   // the cards that want the one place
+     private var touchedAt by mutableStateOf(0L)
+     private var lines by mutableStateOf(emptyList<InstrumentWords.Line>())
+@@ -110,6 +113,7 @@ class MainActivity : ComponentActivity() {
+         super.onCreate(b)
+         enableEdgeToEdge()
+         book = Book.of(this)
++        AstrologyFlags.apply(intent, book)   // a debug launch's record, before the glass reads it
+         glass = GlassView(this, book)
+         glass.onTouch = { touchedAt = System.currentTimeMillis() }
+         hub = InstrumentHub(this, book); place = PlaceSource(this, book)
+@@ -146,6 +150,7 @@ class MainActivity : ComponentActivity() {
+ 
+     override fun onNewIntent(intent: android.content.Intent) {
+         super.onNewIntent(intent)
++        if (AstrologyFlags.apply(intent, book)) glass.read()
+         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
+     }
+ 
+@@ -210,6 +215,8 @@ class MainActivity : ComponentActivity() {
+                 if (retake) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
+                     GoatScreen(onChosen = { sky = it; retake = false; glassOn() }, onClose = { retake = false })
+                 }
++                // the Astrology view: a sheet of its own, the glass showing above it, each change drawn at once
++                if (astrology) AstrologySheet(onClose = { astrology = false }, onChanged = { glass.read() })
+                 if (faresSheet) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
+                     androidx.activity.compose.BackHandler { faresSheet = false }
+                     FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true)
+@@ -227,6 +234,7 @@ class MainActivity : ComponentActivity() {
+                         SettingsRow(stringResource(R.string.settings_fares), onClick = { settings = false; faresSheet = true })
+                         SettingsRow(stringResource(R.string.settings_goat), onClick = { settings = false; retake = true }, note = stringResource(R.string.settings_goat_note))
+                         SettingsRow(stringResource(R.string.settings_place), onClick = { settings = false; wanting = wanting + Layer.PLACE_CARD })
++                        SettingsRow(stringResource(R.string.settings_astrology), onClick = { settings = false; astrology = true })
+                         SettingsRow(stringResource(R.string.settings_wallpaper), onClick = { openWallpaperPicker(this@MainActivity) })
+                     },
+                 ) }
+diff --git a/app/src/main/java/com/rossgoodwin/glass/sky/Picture.kt b/app/src/main/java/com/rossgoodwin/glass/sky/Picture.kt
+index 08a5902..6962005 100644
+--- a/app/src/main/java/com/rossgoodwin/glass/sky/Picture.kt
++++ b/app/src/main/java/com/rossgoodwin/glass/sky/Picture.kt
+@@ -311,8 +311,10 @@ object Picture {
+      */
+     private fun zodiacDraw(c: Canvas, sc: Scene, sky: SkyAt?, P: Proj, f: Frame, phone: Boolean, lab: Float, labSize: Float) {
+         val Z = sc.zodiac; val marks = sc.labels.marks; val n = Sky.PL.size; val DR = sc.DR
+-        if (sc.tier < 2 || !Z.at(f.time, sc.lat, sc.lon)) { for (k in 0 until n) marks[n + k].on = false; return }
+-        if (sky != null) for (j in 0 until n) { val b = P.at(sky.v[j], DR); val m = marks[j]; m.X = b[0]; m.Y = b[1]; m.r = sky.fr[j].ext; m.on = true }
++        // the zodiac comes with its chart (the Astrology view's switch and a birth date) at every tier; without one, nothing of it
++        fun shown(j: Int) = sc.tier >= 2 || (sc.tier >= 1 && j <= 1)   // a body the sky test's tier shows: the Sun and the Moon come at 1, the planets at 2
++        if (!Z.at(f.time, sc.lat, sc.lon)) { for (k in 0 until n) marks[n + k].on = false; return }
++        if (sky != null) for (j in 0 until n) { val b = P.at(sky.v[j], DR); val m = marks[j]; m.X = b[0]; m.Y = b[1]; m.r = sky.fr[j].ext; m.on = shown(j) }
+         val fz = if (phone) 20.0 else 13.0; val hf = fz * 0.78
+         val letters = (0 until 4).map { val a = it * 90 * RAD; sc.glass.rot(500 + (DR + 16) * sin(a), 500 - (DR + 16) * cos(a)) }
+         val bods = giveWay().filter { marks[it].on }.map { doubleArrayOf(marks[it].X, marks[it].Y, marks[it].r + hf * 0.7) }   // the bodies, and the black hole's mark as Galaxy last set it
+@@ -321,7 +323,7 @@ object Picture {
+         Z.drawLabels(c, lab, phone, f.time, sc.glass.calm, sc.signNamed(f.time), word)
+         for (k in 0 until n) {   // the ring's marks: a dot where the body falls in the chart, and its glyph, placed by fitLabels
+             val m = marks[n + k]
+-            if (!Z.flat || k >= Z.ringAt.size) { m.on = false; continue }
++            if (!Z.flat || k >= Z.ringAt.size || !shown(k)) { m.on = false; continue }   // a body's mark on the ring only where the tier shows the body
+             val q = Z.ringAt[k]; m.X = q[0]; m.Y = q[1]; m.r = 2.5; m.far = false; m.depth = 0.0; m.on = true
+             val ma = Z.markAlpha(k, f.time, sc.glass.calm)   // in over four seconds when the ring is first drawn
+             fl.reset(); fl.isAntiAlias = true; fl.color = col(ACC, ma); c.drawCircle(q[0].toFloat(), q[1].toFloat(), 2.5f, fl)
+diff --git a/core/src/main/kotlin/com/rossgoodwin/glass/core/declaration/Declaration.kt b/core/src/main/kotlin/com/rossgoodwin/glass/core/declaration/Declaration.kt
+index ddb7aad..8dccc87 100644
+--- a/core/src/main/kotlin/com/rossgoodwin/glass/core/declaration/Declaration.kt
++++ b/core/src/main/kotlin/com/rossgoodwin/glass/core/declaration/Declaration.kt
+@@ -111,6 +111,7 @@ object Declaration {
+         DeclarationRow("pressure", Kind.KEPT, listOf("pressure")),
+         DeclarationRow("listen", Kind.KEPT, listOf("listen")),
+         DeclarationRow("live", Kind.KEPT, listOf("live.gone", "live.card")),
++        DeclarationRow("astrology", Kind.KEPT, listOf("glass.astrology")),
+         // read on the phone, kept nowhere
+         DeclarationRow("motion", Kind.READ),
+         DeclarationRow("hinge", Kind.READ),
