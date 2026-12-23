@@ -253,7 +253,8 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize()) {
             if (showGlass) {
                 AndroidView(factory = { glass }, modifier = Modifier.fillMaxSize().zIndex(Layers.z(Layer.GLASS)))
-                InstrumentVoices(lines, onOpen = { id -> instrument(id) }) { id -> InstrumentWords.frame(glass, id) }
+                // over the glass's own view, or the view covers TalkBack's elements and none of them is ever found
+                Box(Modifier.zIndex(Layers.z(Layer.FIGURES))) { InstrumentVoices(lines, onOpen = { id -> instrument(id) }) { id -> InstrumentWords.frame(glass, id) } }
                 PassClockHost(store, glass.pass)
             }
             if (intro) AppleIntroScreen(
