@@ -154,10 +154,62 @@ class TransitNoticesTest {
         n.leave()
         assertEquals(setOf(Postings.prefix + "crash", Postings.prefix + "warning"), c.pending().toSet())
         val alarms = shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager).scheduledAlarms
-        assertEquals(2, alarms.size)
-        for (a in alarms) assertEquals("inexact, and allowed while the phone idles", AlarmManager.RTC_WAKEUP, a.type)
+        assertEquals("each notice: a window's alarm, and a plain one for a deep sleep", 4, alarms.size)
+        for (a in alarms) assertEquals(AlarmManager.RTC_WAKEUP, a.type)
+        // every window ends at its notice's time, where the plain alarm is set, and never after
+        val plain = alarms.filter { it.isAllowWhileIdle }.map { it.triggerAtMs }.sorted()
+        val ends = alarms.filter { !it.isAllowWhileIdle }.map { it.triggerAtMs + it.windowLengthMs }.sorted()
+        assertEquals(2, plain.size); assertEquals(2, ends.size)
+        for (i in 0..1) assertTrue("ends ${ends[i] - plain[i]} ms from its time", plain[i] - ends[i] in 0..2)
         c.remove(c.pending())
         assertTrue(c.pending().isEmpty())
+        assertTrue(shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager).scheduledAlarms.isEmpty())
+    }
+
+    private fun due(id: String, at: Long, scheme: String) = Intent(app, TransitNotices.Due::class.java).setData(android.net.Uri.parse("$scheme:$id"))
+        .putExtra(TransitSystemCenter.ID, id).putExtra(TransitSystemCenter.TITLE, "Crash warning").putExtra(TransitSystemCenter.BODY, "The craft enters the Moon in 5 minutes.")
+        .putExtra(TransitSystemCenter.KIND, Posting.Tap.WARNING.key).putExtra(TransitSystemCenter.DUE, at)
+
+    @Test fun anAlarmComeEarlyIsLeftAgainAndShowsNothing() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val am = shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+        val id = Postings.prefix + "warning"; val at = System.currentTimeMillis() + 240_000
+        TransitNotices.Due().onReceive(app, due(id, at, TransitSystemCenter.SCHEME))
+        assertTrue("four minutes early: not the notice yet", nm.activeNotifications.isEmpty())
+        val again = am.scheduledAlarms.single()
+        assertTrue("left again with a window that ends at its time", at - (again.triggerAtMs + again.windowLengthMs) in 0..50)
+        assertTrue(again.triggerAtMs > System.currentTimeMillis())
+        assertNotNull(TransitSystemCenter.waiting(app, TransitSystemCenter.SCHEME, id))
+        // inside ten seconds of its time it is the notice, and the plain alarm is taken back
+        val c = TransitSystemCenter(app)
+        c.remove(listOf(id))
+        val soon = System.currentTimeMillis() + 300_000
+        TransitSystemCenter.leave(app, id, due(id, soon, TransitSystemCenter.SCHEME), System.currentTimeMillis(), soon, idle = true)
+        assertEquals(2, am.scheduledAlarms.size)
+        TransitNotices.Due().onReceive(app, due(id, System.currentTimeMillis() + 8_000, TransitSystemCenter.SCHEME))
+        assertEquals(id, nm.activeNotifications.single().tag)
+        assertNull("shown once: the plain alarm is taken back", TransitSystemCenter.waiting(app, TransitSystemCenter.IDLE, id))
+    }
+
+    @Test fun thePlainAlarmIsTheNoticeAndTakesTheWindowsBack() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val id = Postings.prefix + "warning"; val at = System.currentTimeMillis() + 300_000
+        TransitSystemCenter.leave(app, id, due(id, at, TransitSystemCenter.SCHEME), System.currentTimeMillis(), at, idle = true)
+        assertEquals(listOf(id), TransitSystemCenter(app).pending())
+        // Android never gives the plain alarm before its time, so it is shown whatever the clock says
+        TransitNotices.Due().onReceive(app, due(id, at, TransitSystemCenter.IDLE))
+        assertEquals(id, nm.activeNotifications.single().tag)
+        assertNull(TransitSystemCenter.waiting(app, TransitSystemCenter.SCHEME, id))
+    }
+
+    @Test fun aNoticeInsideTenSecondsIsLeftAsThePlainAlarmAlone() {
+        val am = shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+        val id = Postings.prefix + "warning"; val now = System.currentTimeMillis()
+        TransitSystemCenter.leave(app, id, due(id, now + 1_000, TransitSystemCenter.SCHEME), now, now + 1_000, idle = true)
+        assertEquals(now + 1_000, am.scheduledAlarms.single().triggerAtMs)
+        assertEquals(listOf(id), TransitSystemCenter(app).pending())
     }
 
     @Test fun aNoticeComeDueIsShownUnlessTripIsUpInFront() {

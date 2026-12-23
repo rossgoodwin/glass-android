@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import com.rossgoodwin.glass.Book
 import com.rossgoodwin.glass.R
 import com.rossgoodwin.glass.core.transit.Ephemeris
+import com.rossgoodwin.glass.core.transit.NoticeWindow
 import com.rossgoodwin.glass.core.transit.Posting
 import com.rossgoodwin.glass.core.transit.PostingWords
 import com.rossgoodwin.glass.core.transit.Postings
@@ -35,10 +36,14 @@ import com.rossgoodwin.glass.core.transit.Wreck
  * tenth or two of a second, so it is worked out off the main thread; asks that come while one is under way are
  * answered by one more pass at the end.
  *
- * How a notice waits: as an alarm with Android (AlarmManager, inexact, allowed while the phone idles; no exact-alarm
- * permission is asked). The alarm carries the notice's words; when it comes due Android wakes Glass's receiver
- * (`Due`), which posts the notification and does nothing else. In a deep sleep Android may hold an alarm back some
- * minutes. A restart of the phone drops the alarms; the next open of Glass leaves them again.
+ * How a notice waits: as two alarms with Android, and no exact-alarm permission is asked. The first has a window
+ * that ends at the notice's time (AlarmManager.setWindow, the shortest window Android lets stand: core's
+ * NoticeWindow). It may come early; then Glass's receiver (`Due`) leaves it again with a shorter window, and so on
+ * until it comes inside ten seconds of the time, when the receiver posts the notification. The second is plain, set
+ * for the notice's time and allowed while the phone idles (setAndAllowWhileIdle): Android holds a window's alarm
+ * back in a deep sleep (Doze), and this one still comes, some minutes late. Whichever comes first with the time
+ * reached posts the notification and takes the other back. The alarms carry the notice's words, so nothing is
+ * worked out then. A restart of the phone drops the alarms; the next open of Glass leaves them again.
  *
  * What the user gets: one warning before a crash if they chose one (5, 15 or 30 minutes), one notice at the crash,
  * one at each hold a plan reaches. The channel's own sound, never a song. While Trip's screen is up and in front the
@@ -70,31 +75,22 @@ interface TransitNoticeCenter {
 class TransitSystemCenter(context: Context) : TransitNoticeCenter {
     private val c = context.applicationContext
     private val nm: NotificationManager get() = c.getSystemService(NotificationManager::class.java)
-    private val am: AlarmManager? get() = c.getSystemService(AlarmManager::class.java)
 
     override fun prompts(): Boolean =
         Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
     override fun granted(): Boolean = !prompts() && nm.areNotificationsEnabled()
 
-    private fun alarm(id: String, p: Posting?, create: Boolean): PendingIntent? {
-        val i = Intent(c, TransitNotices.Due::class.java).setData(Uri.parse("$SCHEME:$id"))
-        if (p != null) i.putExtra(ID, p.id).putExtra(TITLE, p.title).putExtra(BODY, p.body).putExtra(KIND, p.tap.key).putExtra(PLACE, p.place)
-        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT or (if (create) PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_NO_CREATE)
-        return PendingIntent.getBroadcast(c, 0, i, flags)
-    }
-
-    override fun pending(): List<String> = names.filter { alarm(it, null, create = false) != null }
+    override fun pending(): List<String> = names.filter { id -> SCHEMES.any { waiting(c, it, id) != null } }
 
     override fun add(p: Posting, after: Double) {
-        val pi = alarm(p.id, p, create = true) ?: return
-        val at = System.currentTimeMillis() + (maxOf(Postings.soonest, after) * 1000).toLong()
-        try { am?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) } catch (e: RuntimeException) { pi.cancel() }
+        val now = System.currentTimeMillis()
+        val due = now + (maxOf(Postings.soonest, after) * 1000).toLong()
+        val words = Intent().putExtra(ID, p.id).putExtra(TITLE, p.title).putExtra(BODY, p.body).putExtra(KIND, p.tap.key).putExtra(PLACE, p.place).putExtra(DUE, due)
+        leave(c, p.id, words, now, due, idle = true)
     }
 
-    override fun remove(ids: List<String>) {
-        for (id in ids) alarm(id, null, create = false)?.let { try { am?.cancel(it) } catch (e: RuntimeException) {}; it.cancel() }
-    }
+    override fun remove(ids: List<String>) { for (id in ids) takeBack(c, id) }
 
     override fun clearShown() {
         try { for (n in nm.activeNotifications) if (n.id == NOTE && n.tag != null && Postings.own(n.tag)) nm.cancel(n.tag, NOTE) } catch (e: RuntimeException) {}
@@ -104,7 +100,12 @@ class TransitSystemCenter(context: Context) : TransitNoticeCenter {
         const val CHANNEL = "transit"
         /** Every notice of Trip's is posted under this number, each with its own name as the tag. */
         const val NOTE = 6
+        /** The alarm with a window that ends at the notice's time, and the plain one that comes while the phone idles. */
         const val SCHEME = "glass-transit"
+        const val IDLE = "glass-transit-idle"
+        val SCHEMES = listOf(SCHEME, IDLE)
+        /** When the notice is due, ms, the wall's. */
+        const val DUE = "transit.due"
         const val ID = "transit.id"
         const val TITLE = "transit.title"
         const val BODY = "transit.body"
@@ -114,6 +115,39 @@ class TransitSystemCenter(context: Context) : TransitNoticeCenter {
         const val STOPS = 64
         /** Every name a notice of Trip's can have (core's Postings.plan). */
         val names: List<String> = listOf(Postings.prefix + "warning", Postings.prefix + "crash") + (0 until STOPS).map { Postings.prefix + "arrival.$it" }
+
+        private fun alarm(c: Context, scheme: String, id: String, words: Intent?): PendingIntent? {
+            val i = Intent(c, TransitNotices.Due::class.java).setData(Uri.parse("$scheme:$id"))
+            if (words != null) i.putExtras(words)
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT or (if (words != null) PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_NO_CREATE)
+            return PendingIntent.getBroadcast(c, 0, i, flags)
+        }
+
+        /** The alarm of this kind waiting under a notice's name, if one is. */
+        fun waiting(c: Context, scheme: String, id: String): PendingIntent? = alarm(c, scheme, id, null)
+
+        /**
+         * A notice left with Android, or left again after an early wake: the alarm whose window ends at `due`
+         * (NoticeWindow), and with `idle` the plain one for `due` that comes while the phone idles. `words` are the
+         * extras the receiver posts from. Inside ten seconds of its time no window fits, and the plain alarm is
+         * the notice: Android puts off an alarm that near by nothing (it starts none sooner than five seconds).
+         */
+        fun leave(c: Context, id: String, words: Intent, now: Long, due: Long, idle: Boolean) {
+            val am = c.getSystemService(AlarmManager::class.java) ?: return
+            if (idle) alarm(c, IDLE, id, words)?.let { pi ->
+                try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, pi) } catch (e: RuntimeException) { pi.cancel() }
+            }
+            val w = NoticeWindow.before(now, due)
+            if (w == null) { takeBack(c, id, only = SCHEME); return }
+            val pi = alarm(c, SCHEME, id, words) ?: return
+            try { am.setWindow(AlarmManager.RTC_WAKEUP, w.start, w.length, pi) } catch (e: RuntimeException) { pi.cancel() }
+        }
+
+        /** Both alarms under a notice's name taken back from Android. */
+        fun takeBack(c: Context, id: String, only: String? = null) {
+            val am = c.getSystemService(AlarmManager::class.java)
+            for (s in SCHEMES) if (only == null || only == s) waiting(c, s, id)?.let { try { am?.cancel(it) } catch (e: RuntimeException) {}; it.cancel() }
+        }
 
         /** One notice shown: the channel's default sound, Trip's group, and what a tap needs. */
         fun post(c: Context, id: String, title: String, body: String, kind: String, place: String) {
@@ -131,7 +165,7 @@ class TransitSystemCenter(context: Context) : TransitNoticeCenter {
             val n = Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.glass_mono)
                 .setContentTitle(title).setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))
-                .setAutoCancel(true).setGroup(Postings.thread)
+                .setAutoCancel(true).setGroup(Postings.thread).setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_STATUS)
                 .setContentIntent(open)
                 .build()
@@ -256,6 +290,15 @@ class TransitNotices(
         override fun onReceive(context: Context, intent: Intent) {
             val id = intent.getStringExtra(TransitSystemCenter.ID) ?: return
             if (!Postings.own(id)) return
+            // the window's alarm come early is not the notice yet: it is left again, nearer its time (NoticeWindow)
+            val plain = intent.scheme == TransitSystemCenter.IDLE
+            val due = intent.getLongExtra(TransitSystemCenter.DUE, 0L); val now = System.currentTimeMillis()
+            if (!plain && NoticeWindow.before(now, due) != null) {
+                TransitSystemCenter.leave(context, id, Intent().putExtras(intent), now, due, idle = false)
+                return
+            }
+            // the notice's time: the other alarm is taken back, so it is shown once
+            TransitSystemCenter.takeBack(context, id, only = if (plain) TransitSystemCenter.SCHEME else TransitSystemCenter.IDLE)
             if (TransitGate.front && TransitGate.deck != null) return
             TransitSystemCenter.post(context, id, intent.getStringExtra(TransitSystemCenter.TITLE) ?: "", intent.getStringExtra(TransitSystemCenter.BODY) ?: "",
                 intent.getStringExtra(TransitSystemCenter.KIND) ?: "", intent.getStringExtra(TransitSystemCenter.PLACE) ?: "")

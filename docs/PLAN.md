@@ -133,6 +133,10 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 - Astrology: the sheet at half height with the glass above it; flip Read, Draw and Houses.
 - The flight: share a certificate and open the PDF (four faces, no producer, no date); take the controls and lean
   the phone; the hum with no click under the radio; an arrival's notice with the phone asleep, and how late it is.
+- The flight's notices, timed: set a crash warning of 5 minutes on a course into a body about 20 minutes off and
+  leave Glass, the screen on. The warning should come within ten seconds before "5 minutes" and never after; the
+  crash's notice the same at the crash. Then the same with the phone left still and unplugged for an hour before
+  an arrival (Doze): the notice still comes, and note how many minutes late.
 - The screensaver starting by itself on a charger; the widget's half-hourly redraw over a day.
 - TalkBack reading each instrument's value aloud, and the rune keys.
 - Leave the glass open for an hour: the phone stays cool and the battery falls no faster than a clock app's.
