@@ -72,6 +72,17 @@ android {
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
+// The tests' stand-in for Android (Robolectric's copies of Android 14 and 15) is fetched by Gradle with everything else and
+// handed to the tests, which then fetch nothing themselves: their own fetch failed on the build machine.
+val robolectricAndroid by configurations.creating
+val robolectricJars = layout.buildDirectory.dir("robolectric-android")
+val fetchRobolectricAndroid by tasks.registering(Copy::class) { from(robolectricAndroid); into(robolectricJars) }
+tasks.withType<Test>().configureEach {
+    dependsOn(fetchRobolectricAndroid)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricJars.get().asFile.path)
+}
+
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
@@ -89,4 +100,6 @@ dependencies {
     implementation("com.android.billingclient:billing-ktx:9.1.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7") { isTransitive = false }
+    robolectricAndroid("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7") { isTransitive = false }
 }
