@@ -120,6 +120,12 @@ import com.rossgoodwin.glass.lines.LinesGate
 import com.rossgoodwin.glass.lines.LinesScreen
 import com.rossgoodwin.glass.widget.LinesTreeWidget
 import com.rossgoodwin.glass.look.Look
+import com.rossgoodwin.glass.notes.NoteFlags
+import com.rossgoodwin.glass.notes.NoteFoot
+import com.rossgoodwin.glass.notes.NoteSkies
+import com.rossgoodwin.glass.notes.NoteWriter
+import com.rossgoodwin.glass.notes.NotesBrief
+import com.rossgoodwin.glass.core.notes.Notes
 import com.rossgoodwin.glass.core.look.Mode
 import com.rossgoodwin.glass.runes.RuneIntroCard
 import com.rossgoodwin.glass.runes.RuneKeys
@@ -143,6 +149,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var place: PlaceSource
     internal val store by lazy { Store(PlayBilling(this), kept = MeterBook.of(this)) }
     private val boarding by lazy { BoardingPass(this) }
+    private val notes by lazy { NoteWriter(brief = NotesBrief.read(this)) }   // the Pilot's note, kept nowhere
 
     private var risk by mutableStateOf(false)               // the risk screen has been accepted
     private var sky by mutableStateOf<GoatTier?>(null)      // the sky the funnel chose, or null: the funnel still shows, and nothing of the glass starts
@@ -205,6 +212,7 @@ class MainActivity : ComponentActivity() {
         LinesTreeWidget.hook()
         gate = LinesGate(this, book); trip = TransitDoorGate(this); opened(); gate.debug(intent); trip.debug(intent); tapped(intent)
         TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent)
+        NoteFlags.apply(intent, notes, BuildConfig.DEBUG)
         if (risk) boardStore()
         setContent { GlassTheme(look.brightly && !camera.on) { Flow() } }
     }
@@ -373,7 +381,9 @@ class MainActivity : ComponentActivity() {
                 if (!appleOpen && Layers.clear(Layer.LIVE_CARD, wanting) && !listen.card && !gate.holding && !trip.holding)
                     BoardingPassHost(boarding, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LIVE_CARD)))
                 // what an app shortcut opened: Find in the Sky, or the instruments read out
-                ShortcutHost(lines, Modifier.align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)))
+                ShortcutHost(lines, Modifier.align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)),
+                    // the Pilot's note under the instruments read out, for the sky as it stands
+                    foot = { NoteFoot(notes, sky) { ms -> sky?.let { Notes.facts(it, book.place(), ms, NoteSkies.glass, lastSky?.wx?.baro, lastSky?.wx?.trend) } ?: Notes.Facts() } })
 
                 if (retake) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     GoatScreen(onChosen = { sky = it; retake = false; glassOn() }, onClose = { retake = false })
@@ -446,6 +456,7 @@ class MainActivity : ComponentActivity() {
     private fun glassOn() {
         glass.scene.tier = (sky ?: Goat.sky(GoatBook.record(book))).ordinal
         glass.scene.labels.placed = false
+        notes.drop()                                            // a new sky: the next note is written afresh
         glass.apple = Knock.opened(this)
         glass.read()
         if (resumed) { glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
@@ -481,6 +492,7 @@ class MainActivity : ComponentActivity() {
         if ("place" in ids && TypedPlaceBook.seat(book, System.currentTimeMillis())) hub.placed()   // a typed place still stands: it is the place
         gate.forgot(ids); if ("linesMet" in ids) wanting = wanting - Layer.LINES_CARD
         trip.forgot(ids)
+        notes.drop()                                            // nothing written from a record now deleted stands
         glass.read()
     }
 

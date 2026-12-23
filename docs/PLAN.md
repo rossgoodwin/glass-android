@@ -67,7 +67,7 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 | The Beta build and its tuning panel; Listen under Battery Saver | In, wired |
 | The camera sky; what the keys, the apple and the hinge feel like | In, wired. No sight ring yet |
 | App shortcuts; tablets and large screens; a larger widget | In, wired |
-| The Pilot's notes | The rule and its checks only. No model on the phone is used: waiting on the author |
+| The Pilot's notes | The band is wired at the foot of the Instruments card; the compass sky's line shows. No note is written: Google's library for the phone's model reports its own use to Google, so it was left out (`docs/port/notes-model.md`): waiting on the author |
 | The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its card comes at an open after Lines' has; its door stands above Lines' at the bottom start |
 | Lines (the story gate): its card, door, screen, shutter and Tree widget | In, wired, where the build has the story. The story is kept outside this repository and copied in for the author's builds (`docs/port/lines.md`); a build without it has no Lines |
 
@@ -138,6 +138,16 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
   share sheet; the Tree widget before and after a walk, and its tap. Leave again and come back: the flight's card.
 - The two doors at the bottom start: each easy to hit with a thumb, neither under the gesture bar's swipe, and
   whether they read as doors at all. With TalkBack: "Lines" and the flight's, each a button.
+- The flight's notices, timed: set a crash warning of 5 minutes on a course into a body about 20 minutes off and
+  leave Glass, the screen on. The warning should come within ten seconds before "5 minutes" and never after; the
+  crash's notice the same at the crash. Then the same with the phone left still and unplugged for an hour before
+  an arrival (Doze): the notice still comes, and note how many minutes late.
+- The Pilot's note: long-press the icon, Instruments. At the compass sky the card ends with "The Pilot's notes" and
+  its one line; touch the title for the account and again to go back. At any other sky the card has no band (no
+  model is in the build). With TalkBack: the title is a heading, and the line is read.
+- If a model comes in later: it needs a phone that has Gemini Nano through AICore (Google's
+  docs list the devices), bootloader locked, the model already fetched. Open Instruments at a sky with the Moon:
+  a note within a few seconds, true to the glass, no band and no wait on a phone without the model.
 - The screensaver starting by itself on a charger; the widget's half-hourly redraw over a day.
 - TalkBack reading each instrument's value aloud, and the rune keys.
 - Leave the glass open for an hour: the phone stays cool and the battery falls no faster than a clock app's.
