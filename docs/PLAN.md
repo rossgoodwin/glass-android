@@ -52,7 +52,7 @@ Glass for iOS moved on after the first port (2026-12-07). On 2026-12-22 this app
 by feature, each on its own branch with its tests, then wired into the one flow. `docs/port/` has a file for each,
 saying what came from where; `docs/words/` lists every word that is new or changed, all drafts for the author.
 Walked on the emulator the same day (a Pixel image, Android 16, a fresh install, start to finish): everything in
-the table but the flight and Lines. Six faults were seen and fixed on that walk. Nothing has run on a real phone.
+the table but Lines, the flight on a walk of its own. Twelve faults were seen and fixed on the two walks. Nothing has run on a real phone.
 
 | What | Where it stands |
 |---|---|
