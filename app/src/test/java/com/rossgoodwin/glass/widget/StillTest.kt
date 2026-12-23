@@ -71,4 +71,13 @@ class StillTest {
         assertTrue(Still.shows(Book.PLACE)); assertTrue(Still.shows(Book.RUNES)); assertTrue(Still.shows(Book.SEED)); assertTrue(Still.shows(null))
         assertFalse(Still.shows(Book.PRESSURE)); assertFalse(Still.shows(Book.RISK)); assertFalse(Still.shows(Book.FIRST))
     }
+
+    @Test fun aPressOnTheWidgetOpensGlassAsTheLauncherDoes() {
+        val c = RuntimeEnvironment.getApplication() as android.content.Context
+        val i = GlassWidgetProvider.opening(c)
+        assertEquals(android.content.Intent.ACTION_MAIN, i.action)
+        assertTrue(i.hasCategory(android.content.Intent.CATEGORY_LAUNCHER))
+        assertEquals(com.rossgoodwin.glass.MainActivity::class.java.name, i.component?.className)
+        assertTrue(i.flags and android.content.Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+    }
 }

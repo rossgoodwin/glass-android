@@ -82,10 +82,17 @@ class GlassWidgetProvider : AppWidgetProvider() {
             m.updateAppWidget(id, rv)
         }
 
+        /**
+         * What a press on the widget starts: the launcher's own intent for Glass, so an open Glass comes to the front
+         * as it is. Any other intent for the same screen stands a second Glass on top of the first.
+         */
+        internal fun opening(c: Context): Intent =
+            c.packageManager.getLaunchIntentForPackage(c.packageName)
+                ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClass(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
         private fun draw(c: Context, m: AppWidgetManager, ids: IntArray) {
             val dens = c.resources.displayMetrics.density; val t = System.currentTimeMillis()
-            val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val open = PendingIntent.getActivity(c, 0, opening(c), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             for (id in ids) {
                 try {
                     val o = m.getAppWidgetOptions(id)
