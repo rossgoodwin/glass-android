@@ -117,3 +117,29 @@ None. Trip makes no network call.
 - Notices: file a plan, leave Glass, and see the arrival's notice come; how late it comes with the phone asleep.
 - The text on the display against iOS, side by side: the half-spacing shift on spaced lines.
 - The system bars coming back when the screen is closed, and the display's words clear of a camera cutout.
+
+## From the walk (2026-12-22, emulator, Android 16, 1344 by 2992)
+
+Fixed, each seen before and after:
+
+- The door was drawn in the default content color, black, on the dark glass. It takes the glass's ink.
+- The cut to white at a crash stopped short of the status bar's strip. It covers the whole screen.
+- On its side, the throttle stood over the height's figure. It stands at the foot of the right edge there.
+- A hold reached while the card before Android's prompt was up put the certificate's card over it. It waits.
+- At a text size of 2.0 the controls over the view stood on each other. Their words grow to 1.3 times.
+- The picture was in TalkBack's tree as a nameless thing to press. TalkBack passes over it.
+
+The PDF, read back from the phone (the check the JVM cannot make): one page, 612 by 792 points, no image in it, no
+maker's line, no dates, an empty information dictionary. Five faces embedded as subsets: EB Garamond Regular and
+Italic, Manufacturing Consent, Pinyon Script, and DM Mono for the fine print. 857,595 bytes. The file in
+`cache/transit-share/` is the same file, byte for byte, as the one made for the card.
+
+Frame times in the log on the emulator's software renderer: the picture 2.5 to 3.6 ms in cruise and 7.8 ms with the
+Earth filling a third of the screen (p95 12.6 ms), the drawing about 1 ms. The emulator showed about 15 frames a
+second all the same, its own renderer's doing; a phone settles it.
+
+Notices, as Android kept them (`dumpsys alarm`): an alarm set for 32 s off had a window of 21 s, one for 1 min 50 s
+a window of 1 min 25 s, one for 41 min a window of 31 min. `setAndAllowWhileIdle` is inexact, and Android may hold
+it back by three quarters of the wait. The warning "in 5 minutes" came with about 3 min 30 s left. Not changed here:
+`setWindow` with its ten-minute floor, or an exact alarm with its permission, is the author's call.
+
