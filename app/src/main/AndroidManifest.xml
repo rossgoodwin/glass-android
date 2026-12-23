@@ -115,5 +115,23 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/transit_share_paths" />
         </provider>
+        <!-- Lines: its tree as a widget, and the shutter's picture lent to the app the user picks from the one folder
+             in the cache's lines-share. -->
+        <receiver
+            android:name=".widget.LinesTreeWidget"
+            android:exported="true"
+            android:label="@string/lines_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lines_widget" />
+        </receiver>
+        <provider
+            android:name=".lines.LinesFiles"
+            android:authorities="${applicationId}.lines"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/lines_share_paths" />
+        </provider>
     </application>
 </manifest>

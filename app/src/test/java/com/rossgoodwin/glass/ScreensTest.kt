@@ -156,7 +156,7 @@ class ScreensTest {
     // ---------------------------------------------------------------- the declaration
     @Test fun theDeclarationListsEveryRowWithItsWordsAndSize() {
         book.put(Book.SKY, JSONObject().put("sky", "solarSystem"))
-        show { DeclarationScreen(onClose = {}, found = Found.all, purchasesRead = 3) }
+        show { DeclarationScreen(onClose = {}, found = Found.all, purchasesRead = 3, hasLines = true) }
         val all = nodes()
         for (r in Declaration.rows) {
             val n = all.tagged("declaration.row.${r.id}")
@@ -173,9 +173,18 @@ class ScreensTest {
         everyControlIsLabelled(all)
     }
 
+    /** A build made without the story lists none of Lines' rows, covered or found; every other row stands. */
+    @Test fun aBuildWithoutLinesListsNoneOfItsRows() {
+        book.prefs.edit().putBoolean(Book.LINES_MET, true).putString(Book.LINES_RECORD, "{}").commit()
+        show { DeclarationScreen(onClose = {}, found = Found.all, hasLines = false) }
+        val tags = nodes().mapNotNull { it.tag() }.filter { it.startsWith("declaration.row.") }.map { it.removePrefix("declaration.row.") }
+        assertEquals(Declaration.rows.map { it.id }.filter { !it.startsWith("lines") }, tags)
+        assertTrue(nodes().none { it.words().contains("Lines") })
+    }
+
     @Test fun aCoveredRowSaysNothingOfWhatItHides() {
         book.seed()
-        show { DeclarationScreen(onClose = {}) }
+        show { DeclarationScreen(onClose = {}, hasLines = true) }
         for (id in listOf("apple", "runeSeed", "runes")) {
             val w = nodes().tagged("declaration.row.$id").words()
             assertTrue(w, w.startsWith("Not found yet Something you haven't come across yet."))
@@ -185,7 +194,7 @@ class ScreensTest {
     }
 
     @Test fun selectIsOffWithNothingKept() {
-        show { DeclarationScreen(onClose = {}) }
+        show { DeclarationScreen(onClose = {}, hasLines = true) }
         assertFalse(nodes().tagged("declaration.select").enabled())
         assertEquals("Select", nodes().tagged("declaration.select").words())
     }
@@ -195,7 +204,7 @@ class ScreensTest {
         book.place(40.7128, -74.006, 1L)
         book.prefs.edit().putString(Book.MODE, "brightly").commit()
         var forgot: Set<String>? = null
-        show { DeclarationScreen(onClose = {}, onForgot = { forgot = it }) }
+        show { DeclarationScreen(onClose = {}, onForgot = { forgot = it }, hasLines = true) }
         assertTrue(nodes().none { it.tag() == "declaration.delete" })
 
         nodes().tagged("declaration.select").press()

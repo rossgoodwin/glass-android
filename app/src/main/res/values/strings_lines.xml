@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lines: its card, its door, its screen, its widget and its rows on the declaration. The iOS words, with the
+     platform's words adapted; every line that differs from iOS is a draft for the author, listed in
+     docs/words/lines.md. -->
+<resources>
+    <string name="lines_card_title">Lines</string>
+    <string name="lines_card_line">A new gate has opened off the concourse. Lines is a story told as a tool: a question from the old road, two answers, then two more, fifty-two times if you walk the whole road. Its door stands over your rune, a rune of its own that grows from the runes you keep, as yours does.</string>
+    <string name="lines_card_later">Later</string>
+    <string name="lines_card_open">Open Lines</string>
+    <string name="lines_door">Lines</string>
+    <string name="lines_door_hint">open Lines</string>
+    <string name="lines_kicker">A story, told as a tool · Kept on this phone only</string>
+    <string name="lines_title">Lines</string>
+    <string name="lines_lede">A question from the old road, with two answers.</string>
+    <string name="lines_skip">Skip to the question</string>
+    <string name="lines_done">Done</string>
+    <string name="lines_frame">The frame: %1$s</string>
+    <string name="lines_tree_label">A tree with a branch for every fork you have answered</string>
+    <string name="lines_real_say">Meters of branch for each meter of height, against one real tree: the sycamore that stood in Sycamore Gap, 15 m tall. Nobody measured its branches, so that figure comes from a scanned sycamore in Wytham Woods, as a guess. It counts branch alone. The note below explains it.</string>
+    <string name="lines_clear_title">Cut the tree down and start a new one?</string>
+    <string name="lines_clear_yes">Cut it down</string>
+    <string name="lines_clear_line">Every way you’ve walked goes, with the walk in progress.</string>
+    <string name="lines_share_title">Lines</string>
+    <string name="lines_working">How it’s worked out</string>
+    <string name="lines_how">The question comes below, and it comes with pictures. Each passage gets told twice, once in words and once in the frame over them. You get two answers, and then you get two more, fifty-two times if you walk the whole road. Glass keeps your place, and the tree keeps every answer. Listen\'s button at the top sets the frame and the tree moving to N. Hell\'s music, or to your microphone.</string>
+    <string name="lines_note_p1">I think that habit has a lot to do with why my own flights have gone well. That’s an opinion, and I have no data for it. Nothing in Lines is advice. It’s a story and a habit of mine, and the risk in anything you do stays yours. If you have a real problem, take it to a real professional.</string>
+    <string name="lines_note_p2">I wrote the first seven answers by hand: {forks7} forks, and {ways7} ways for the first night to end. Past that the road goes on by formula. Three dozen kinds of trouble get dealt out by the number of the fork you stand at, and the milestone shows you that number. The road runs fifty-two answers long, since the numbers Lines counts with can’t hold the forks exactly any further than that: {forks} of them, and {ways} ways through. Call it {short} ways, and that’s a mathematical fact. If you want the number of ways you haven’t walked to drop to even {edge} you have to finish {walks} walks, no two of them by the same way. At one minute for each walk, without stopping, my estimate puts that at {years} That comes to more than a million human lifetimes: {lives} of them, at eighty years each, laid end to end. Count the same number of years backward and you arrive in the Cretaceous, with dinosaurs walking a planet whose continents had other shapes. As geologists reconstruct it, neither pole carried an ice cap, and the sea stood high enough to cover much of Europe and to start splitting North America down the middle. South America came away from Africa at around that time, so the South Atlantic still ran as a narrow channel between them. India lay far to the south, still joined to Madagascar, and Australia had yet to leave Antarctica. (Tyrannosaurus would not show up for another thirty million years or so.) All of those walks only get the count low enough to round down to 4.4 quadrillion, with {left} ways still unwalked. For the count to reach 4.4 quadrillion itself, you have to finish another {more} walks, which takes {moreyears} or {morelives} more lifetimes.</string>
+    <string name="lines_note_p3">The table beside the tree has a row that sets it against a real tree. I picked one that a lot of people know: the sycamore that stood in Sycamore Gap, beside Hadrian’s Wall in the north of England, until a chainsaw brought it down one night in September 2023. (The button in Lines that cuts a tree down was already there when I picked it.) It grew to about 15 meters. As far as I can find, nobody measured its branches while it stood, so I borrowed from a sycamore that somebody did measure. Researchers scanned one in Wytham Woods, near Oxford, with a laser, and reported in 2018 that it stood 30 meters tall and carried 10.8 kilometers of branch, or {per} of branch for every meter of height. I guessed that the tree in the gap had the same proportion, which would give it {gap} That guess could run high or low, and I have no data to settle it. Lines works out the same proportion for the drawn tree, from its trunk and every branch your answers have grown, and shows it as a percentage of the real one. One whole walk comes to about 0.3 percent. With every answer picked at random, test runs drew level after about {rwalks} walks, which at a minute a walk takes {rtime} So the drawn tree can pass a real one inside a night, by this measure, and it keeps growing after that. Walked every way and stood 15 meters tall, it would carry roughly {full} of branch, and light would need something like {light} to run the length of it. The measure counts branch and nothing else, and the drawn tree has no roots and no living cells, so by either of those it never catches the sycamore, however long you walk.</string>
+    <string name="lines_note_p6">Nobody starts with a line. Some answers bring one up, some let one fade, and some break one. Lines won’t say which, and neither will I. Four whole lines at the end, and the shutter fires.</string>
+    <string name="lines_note_p7">The pictures in the frame come from the words. A few plain rules pick them, one word at a time, so some passages come out stranger in pictures than they went in. Whatever a passage puts outside the frame sits past its edge. When a line fades, some of the pictures stop being pictures and turn into runes, drawn by the same program as the runes on your rune keyboard. When a line breaks, the picture nearest it leans out through the gap.</string>
+    <string name="lines_note_p10">The tree keeps a branch for every fork you answer, to the left for the first answer and to the right for the second, and it keeps the branches from every walk. It moves by one rule. The trunk sways slowly, and each level of branches turns at the rate of change of the level below it, so the twigs run ahead of the limbs. Here it also answers your hand: a finger dragged across it, or the screen scrolling, turns the lowest forks by your speed, the next by your acceleration, and the ones above by the rate of change of that.</string>
+    <string name="lines_note_p11">The forks you’ve answered are kept on this phone, so a walk can be put down and picked up again. The declaration lists them and can delete them. The shutter hands its picture to Android’s share sheet, and you choose where it goes. Nothing goes anywhere else.</string>
+    <string name="declaration_linesMet">Lines card</string>
+    <string name="declaration_linesMet_drives">Whether Lines has come up yet.</string>
+    <string name="declaration_linesMet_after">Lines’ door leaves the glass, and its card comes back the next time you open Glass with a rune kept.</string>
+    <string name="declaration_lines">Your walks in Lines</string>
+    <string name="declaration_lines_drives">The ways you’ve walked, the walk in progress, how many walks you’ve finished, and when your tree began. They draw the tree and keep your place.</string>
+    <string name="declaration_lines_after">Lines cuts the tree down and starts your walk over.</string>
+    <string name="lines_widget_name">Tree</string>
+    <string name="lines_widget_description">A tree that grows in Glass, drawn still. The square stays empty until yours has started. It reads the copy Glass keeps for it, and nothing else.</string>
+    <string name="declaration_linesWidget">Tree widget</string>
+    <string name="declaration_linesWidget_drives">A copy of the ways you’ve walked and the walk in progress, for the Tree widget. It draws your tree on the Home screen.</string>
+    <string name="declaration_linesWidget_after">The Tree widget goes empty until you next open Glass.</string>
+    <string name="declaration_linesShared">Pictures from Lines</string>
+    <string name="declaration_linesShared_drives">When the shutter fires and you keep the picture, Glass hands Android the picture, and you choose where it goes.</string>
+</resources>

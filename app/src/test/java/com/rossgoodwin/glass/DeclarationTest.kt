@@ -33,10 +33,31 @@ class DeclarationTest {
 
     private fun roots() = listOf("src/main", "src/tuning", "src/release", "../core/src/main").map { File(it) }.filter { it.exists() }
 
-    /** What a file may hold besides the calls: an XML namespace in an XML file, and the licence's own page in a font's licence. */
+    /**
+     * The author's own files, where a checkout has them (private/assets joins the app's assets; see app/build.gradle.kts).
+     * They ship in a build made with them, so they are under the scan whenever they are there.
+     */
+    private fun theirs() = File("../private/assets").takeIf { it.isDirectory }
+
+    /**
+     * Lines' story names two sources in its note, as the page links them. In the app they are read as their words
+     * alone: nothing in Lines follows a link (LinesAppTest.nothingInLinesOpensAWebPage holds that), so neither is a
+     * call. The story is kept outside this repository, and so are its links: they are known here by their SHA-256.
+     */
+    private val storySources = setOf(
+        "2613c2af3bed49b14f5e3add2fe547396b234a9cfb3de83b447e7ba3eb406153",
+        "7f66392abc7d5f7d86c472acad1eee5b6b4471a75572bb4f942eeaca54f28bfa",
+    )
+    private fun sha256(s: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun isTheStory(file: File): Boolean = file.invariantSeparatorsPath.endsWith("private/assets/lines/story.json")
+
+    /** What a file may hold besides the calls: an XML namespace in an XML file, the licence's own page in a font's
+     *  licence, and the story's two sources in Lines' story file. */
     private fun excused(file: File, found: String): Boolean =
         (file.extension == "xml" && namespaces.any { found.startsWith(it) }) ||
-            (file.extension == "txt" && file.name.startsWith("OFL") && file.parentFile?.name == "fonts")
+            (file.extension == "txt" && file.name.startsWith("OFL") && file.parentFile?.name == "fonts") ||
+            (isTheStory(file) && sha256(found) in storySources)
 
     /** Every web address in a text that the declaration doesn't list, as "line: address". */
     private fun strays(file: File, text: String): List<String> {
@@ -53,9 +74,10 @@ class DeclarationTest {
     @Test fun noAddressButTheDeclarationsCalls() {
         val roots = roots()
         assertEquals("run from the app module", 4, roots.size)
+        val all = roots + listOfNotNull(theirs())
         val hits = ArrayList<String>()
         var read = 0
-        for (r in roots) r.walkTopDown().filter { it.isFile && it.extension.lowercase() !in pictures }.forEach { f ->
+        for (r in all) r.walkTopDown().filter { it.isFile && it.extension.lowercase() !in pictures }.forEach { f ->
             read++
             hits.addAll(strays(f, f.readText(Charsets.ISO_8859_1)))
         }
@@ -110,6 +132,20 @@ class DeclarationTest {
         assertEquals(0, strays(File("src/main/assets/fonts/OFL-DM-Mono.txt"), "http://scripts.sil.org/OFL").size)
         assertEquals(1, strays(File("src/main/assets/notes.txt"), "http://scripts.sil.org/OFL").size)
         assertEquals(1, strays(File("src/main/res/raw/OFL.txt"), "http://scripts.sil.org/OFL").size)
+        // the story's excuse: its own two sources, in its own file, and nothing else there or anywhere
+        val story = File("../private/assets/lines/story.json")
+        assertEquals(1, strays(story, """"href": "https://example.com/collect"""").size)
+        assertEquals(1, strays(File("src/main/assets/lines/story.json"), """"href": "https://example.com/collect"""").size)
+        theirs()?.let { dir ->
+            val real = File(dir, "lines/story.json")
+            val found = address.findAll(real.readText()).map { it.value }.toSet()
+            assertEquals("the story's own links are the two known", storySources, found.map { sha256(it) }.toSet())
+            val one = found.first()
+            assertEquals(0, strays(real, "\"href\": \"$one\"").size)
+            assertEquals(1, strays(real, "\"href\": \"$one/more\"").size)
+            assertEquals(1, strays(File("src/main/assets/story.json"), "\"href\": \"$one\"").size)
+            assertEquals(1, strays(kt, "val u = \"$one\"").size)
+        }
     }
 
     // ---------------------------------------------------------------- what's kept

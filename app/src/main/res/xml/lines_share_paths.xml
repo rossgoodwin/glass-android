@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Lines' FileProvider can reach: one folder in the app's cache, where the shutter's picture is written. -->
+<paths>
+    <cache-path name="lines" path="lines-share/" />
+</paths>

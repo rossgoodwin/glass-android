@@ -39,7 +39,7 @@ enum class Kind {
 }
 
 /** What hides a row until the user has found it. */
-enum class Cover { CORE, RUNE }
+enum class Cover { CORE, RUNE, LINES, TRIP }
 
 /** What the user has found, for the covered rows: read from the records themselves, never kept on its own. */
 data class Found(
@@ -47,10 +47,14 @@ data class Found(
     val core: Boolean = false,
     /** The user has met their rune. */
     val rune: Boolean = false,
+    /** Lines has come up (its `met`). */
+    val lines: Boolean = false,
+    /** Trip has come up (its `met`). */
+    val trip: Boolean = false,
 ) {
     companion object {
         /** Everything in plain view. */
-        val all = Found(core = true, rune = true)
+        val all = Found(core = true, rune = true, lines = true, trip = true)
     }
 }
 
@@ -86,6 +90,8 @@ data class DeclarationRow(
         null -> false
         Cover.CORE -> !f.core
         Cover.RUNE -> !f.rune
+        Cover.LINES -> !f.lines
+        Cover.TRIP -> !f.trip
     }
 
     fun titleKey(f: Found): String = if (covered(f)) Declaration.COVERED else title
@@ -123,10 +129,16 @@ object Declaration {
         DeclarationRow("cameraAsked", Kind.KEPT, listOf("camera.asked")),
         DeclarationRow("funnel", Kind.KEPT, listOf("glass.funnel")),
         DeclarationRow("tuning", Kind.KEPT, listOf("tuning.values"), panel = true),
-        DeclarationRow("tripMet", Kind.KEPT, listOf("transit.met")),
-        DeclarationRow("trip", Kind.KEPT, listOf("transit.flight", "transit.warning")),
-        DeclarationRow("tripNotices", Kind.KEPT, listOf("transit.warned", "transit.asked")),
-        DeclarationRow("tripSound", Kind.KEPT, listOf("transit.radio", "transit.hum")),
+        // Lines: whether it has come up, and the walks; covered until it has come up
+        DeclarationRow("linesMet", Kind.KEPT, listOf("lines.met"), cover = Cover.LINES),
+        DeclarationRow("lines", Kind.KEPT, listOf("lines.record"), cover = Cover.LINES),
+        // Trip: covered until it has come up
+        DeclarationRow("tripMet", Kind.KEPT, listOf("transit.met"), cover = Cover.TRIP),
+        DeclarationRow("trip", Kind.KEPT, listOf("transit.flight", "transit.warning"), cover = Cover.TRIP),
+        DeclarationRow("tripNotices", Kind.KEPT, listOf("transit.warned", "transit.asked"), cover = Cover.TRIP),
+        DeclarationRow("tripSound", Kind.KEPT, listOf("transit.radio", "transit.hum"), cover = Cover.TRIP),
+        // the copy of the walks the Tree widget draws from
+        DeclarationRow("linesWidget", Kind.KEPT, listOf("widget.lines"), cover = Cover.LINES),
         // read on the phone, kept nowhere
         DeclarationRow("motion", Kind.READ),
         DeclarationRow("hinge", Kind.READ),
@@ -139,16 +151,23 @@ object Declaration {
         DeclarationRow("weather", Kind.SENT),
         DeclarationRow("board", Kind.SENT),
         DeclarationRow("geocode", Kind.SENT),
-        // handed to Android's share sheet when the user shares a certificate, and kept by nobody
-        DeclarationRow("tripShared", Kind.SENT),
+        // handed to Android's share sheet and kept by nobody: Lines' picture when the shutter fires and the user keeps
+        // it, and Trip's certificate when the user shares it
+        DeclarationRow("linesShared", Kind.SENT, cover = Cover.LINES),
+        DeclarationRow("tripShared", Kind.SENT, cover = Cover.TRIP),
         // kept by Google, read by the app
         DeclarationRow("purchases", Kind.GOOGLES),
     )
 
     fun row(id: String): DeclarationRow? = rows.firstOrNull { it.id == id }
     fun rows(kind: Kind): List<DeclarationRow> = rows.filter { it.kind == kind }
-    /** The rows of a kind that a build lists: `panel`, the build has the tuning panel. */
-    fun shown(kind: Kind, panel: Boolean): List<DeclarationRow> = rows.filter { it.kind == kind && (panel || !it.panel) }
+    /**
+     * The rows of a kind that a build lists: `panel`, the build has the tuning panel; `lines`, the build carries
+     * Lines (its story is kept outside the repository, and a build made without it has no Lines and lists none of its
+     * rows, covered or not).
+     */
+    fun shown(kind: Kind, panel: Boolean, lines: Boolean = true): List<DeclarationRow> =
+        rows.filter { it.kind == kind && (panel || !it.panel) && (lines || it.cover != Cover.LINES) }
 
     /** A row's size in bytes from the values it holds now (absent keys hold nothing). */
     fun size(row: DeclarationRow, values: Map<String, StoredValue>): Int = row.keys.sumOf { values[it]?.bytes ?: 0 }

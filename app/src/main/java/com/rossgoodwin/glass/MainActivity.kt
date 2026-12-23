@@ -111,6 +111,14 @@ import com.rossgoodwin.glass.listen.ListenCard
 import com.rossgoodwin.glass.listen.ListenNote
 import com.rossgoodwin.glass.listen.ListenPaused
 import com.rossgoodwin.glass.listen.ListenRow
+import com.rossgoodwin.glass.core.lines.LinesDoor
+import com.rossgoodwin.glass.core.lines.LinesWidgetTree
+import com.rossgoodwin.glass.lines.LinesBook
+import com.rossgoodwin.glass.lines.LinesCard
+import com.rossgoodwin.glass.lines.LinesDoorButton
+import com.rossgoodwin.glass.lines.LinesGate
+import com.rossgoodwin.glass.lines.LinesScreen
+import com.rossgoodwin.glass.widget.LinesTreeWidget
 import com.rossgoodwin.glass.look.Look
 import com.rossgoodwin.glass.notes.NoteFlags
 import com.rossgoodwin.glass.notes.NoteFoot
@@ -152,7 +160,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var listen: Listen
     private lateinit var runes: RuneKeys
     private lateinit var camera: CameraSky
+    private lateinit var gate: LinesGate                    // Lines: whether it has come up, its card, its screen
     private lateinit var trip: TransitDoorGate
+    private var away = false                                // Glass left the screen: the next start is an open
     private var keys by mutableStateOf(false)               // the rune keyboard is open
     private var ledger by mutableStateOf(false)
     private var settings by mutableStateOf(false)
@@ -195,12 +205,12 @@ class MainActivity : ComponentActivity() {
         fold.onChange = { glass.invalidate() }
         glass.scene.extra = listen.visualizer; inks()
         listen.onChange = { glass.frames(); if (listen.listening) runes.dance(listen.levels()[0], listen.levels()[1]) }
-        runes.onChanged = { glass.read() }
+        runes.onChanged = { glass.read(); gate.kept() }
         glass.onRune = { if (!runes.met) want(Layer.RUNE_CARD) else keys = true }
         glass.onInstrument = { id -> instrument(id) }
-        // Trip: its gate reads Lines' record as this open begins (until Lines is merged, the rune's stands in), then
-        // a debug launch's extras, then a tapped notice
-        trip = TransitDoorGate(this); trip.opened(linesMet = runes.met); trip.debug(intent)
+        // Lines and Trip: an open begins (opened), then a debug launch's extras (each gate's), the Tree widget's tap, a tapped notice
+        LinesTreeWidget.hook()
+        gate = LinesGate(this, book); trip = TransitDoorGate(this); opened(); gate.debug(intent); trip.debug(intent); tapped(intent)
         TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent)
         NoteFlags.apply(intent, notes, BuildConfig.DEBUG)
         if (risk) boardStore()
@@ -213,6 +223,20 @@ class MainActivity : ComponentActivity() {
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
         PassFlags.apply(intent, store)
     }
+
+    /**
+     * An open begins: the app's start, and each return after Glass has left the screen. Whether Lines comes up is read
+     * before anything else this sitting, and Trip reads Lines' record at the same moment, before Lines' gate can
+     * change it, so Trip never comes up in the sitting Lines does: one first-time gate an open. A build that carries
+     * no Lines (LinesGate.here) cues Trip by the rune's record instead.
+     */
+    private fun opened() {
+        val linesMet = if (gate.here) LinesBook.met(book) else runes.met
+        gate.opened(); trip.opened(linesMet = linesMet)
+    }
+
+    /** The Tree widget's tap: Lines opens, if it has come up. */
+    private fun tapped(i: android.content.Intent?) { if (i?.dataString?.let { LinesWidgetTree.taps(it) } == true) gate.tapped() }
 
     /** A card asks for the one place. The instruments' cards under a higher one are let go, never kept waiting (core's Layers). */
     private fun want(l: Layer) { val w = wanting + l; wanting = w - Layers.letGo(w) }
@@ -236,7 +260,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         if (AstrologyFlags.apply(intent, book)) glass.read()
-        TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent)
+        TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent); tapped(intent)
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
         PassFlags.apply(intent, store)
     }
@@ -319,16 +343,29 @@ class MainActivity : ComponentActivity() {
                         refused = !place.allowed() && PlaceBook.asked(book),
                         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)))
                     Layer.RUNE_CARD -> RuneIntroCard(onDone = { wanting = wanting - Layer.RUNE_CARD }, modifier = Modifier.zIndex(Layers.z(Layer.RUNE_CARD)))
+                    Layer.LINES_CARD -> LinesCard(
+                        onLater = { wanting = wanting - Layer.LINES_CARD; gate.close(open = false); cards() },
+                        onOpen = { wanting = wanting - Layer.LINES_CARD; gate.close(open = true) },
+                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LINES_CARD)).testTag("lines.card"))
                     Layer.TRIP_CARD -> TransitCard(
                         onLater = { wanting = wanting - Layer.TRIP_CARD; trip.close(open = false); cards() },
                         onOpen = { wanting = wanting - Layer.TRIP_CARD; trip.close(open = true) },
                         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.TRIP_CARD)))
                     else -> {}
                 }
-                // Trip's door, over where Lines' door stands, once Trip has come up; and its screen over everything
+                // the doors, a column at the bottom start as the gear and the camera stand at the end: Lines' below, once
+                // Lines has come up, and Trip's above it, once Trip has. Each keeps its place whether or not the other
+                // is there. Then their screens, over everything.
+                if (gate.met && !keys) { runes.version; LinesDoorButton(LinesDoor.rune(runes.keyboard), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { gate.show() },
+                    modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 20.dp).size(44.dp)
+                        .zIndex(Layers.z(Layer.DOOR)).alpha(if (up) 1f else 0.35f).testTag("lines.door"),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.9f)) }
                 if (trip.met) { runes.version; TransitDoorButton(trip.rune(runes), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { trip.open() },
                     modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 76.dp).size(44.dp)
                         .zIndex(Layers.z(Layer.DOOR)).alpha(if (up) 1f else 0.35f)) }
+                if (gate.open) gate.walk(still = glass.scene.glass.calm)?.let { walk -> runes.version
+                    LinesScreen(walk, door = LinesDoor.rune(runes.keyboard), ends = runes.settings.ends, weight = runes.settings.lineWeight,
+                        onClose = { gate.shut() }, modifier = Modifier.zIndex(Layers.z(Layer.SCREEN)).testTag("lines.screen")) }
                 trip.screen?.let { deck -> TransitScreen(deck, onClose = { trip.shut() }, modifier = Modifier.zIndex(Layers.z(Layer.SCREEN)),
                     rune = trip.rune(runes), ends = runes.settings.ends, weight = runes.settings.lineWeight) }
                 if (keys) RuneKeysPanel(onDone = { keys = false }, modifier = Modifier.zIndex(Layers.z(Layer.KEYBOARD)))
@@ -341,7 +378,7 @@ class MainActivity : ComponentActivity() {
                 if (listen.notice) ListenPaused(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp).zIndex(Layers.z(Layer.NOTICE)))
                 if (listen.note) ListenNote(Modifier.align(Alignment.Center).zIndex(Layers.z(Layer.NOTICE)))
                 // a first-time card: on a clear glass only, and never at the open the apple was introduced at
-                if (!appleOpen && Layers.clear(Layer.LIVE_CARD, wanting) && !listen.card)
+                if (!appleOpen && Layers.clear(Layer.LIVE_CARD, wanting) && !listen.card && !gate.holding && !trip.holding)
                     BoardingPassHost(boarding, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.LIVE_CARD)))
                 // what an app shortcut opened: Find in the Sky, or the instruments read out
                 ShortcutHost(lines, Modifier.align(Alignment.TopCenter).statusBarsPadding().navigationBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)),
@@ -365,7 +402,7 @@ class MainActivity : ComponentActivity() {
                     open = settings, brightly = look.brightly,
                     onMode = { look.set(if (it) Mode.BRIGHTLY else Mode.DARKLY) },
                     onClose = { settings = false },
-                    found = Found(core = AppleBook.taken(book) >= 6, rune = true),
+                    found = Found(core = AppleBook.taken(book) >= 6, rune = true, lines = gate.met, trip = trip.met),
                     purchasesRead = store.read,
                     onForgot = { forgot(it) },
                     // in the order of the iOS sheet: units, place, altitude, fares; then the screens to read; then the test
@@ -403,8 +440,10 @@ class MainActivity : ComponentActivity() {
      */
     private fun cards() {
         if (intro) return
-        // Trip comes first at the open where it comes up: every other first-time card waits for it
+        // Lines comes first at the open where it comes up, and Trip at its own: every other first-time card waits
         if (!AppleIntro.thisOpen) {
+            if (gate.due && runes.met && !keys && Layers.clear(Layer.LINES_CARD, wanting)) { gate.rise(); if (gate.card) wanting = wanting + Layer.LINES_CARD }
+            if (gate.holding) return
             if (trip.due && runes.met && !keys) { trip.rise(); if (trip.card) wanting = wanting + Layer.TRIP_CARD }
             if (trip.holding) return
         }
@@ -451,6 +490,7 @@ class MainActivity : ComponentActivity() {
         if ("typedPlace" in ids) TypedPlaceBook.cleared(book, place) { placed() }   // the phone's own place again
         if ("tuning" in ids) TuningDoor.forget(this)            // every switch at the build's default, in use at once
         if ("place" in ids && TypedPlaceBook.seat(book, System.currentTimeMillis())) hub.placed()   // a typed place still stands: it is the place
+        gate.forgot(ids); if ("linesMet" in ids) wanting = wanting - Layer.LINES_CARD
         trip.forgot(ids)
         notes.drop()                                            // nothing written from a record now deleted stands
         glass.read()
@@ -466,10 +506,13 @@ class MainActivity : ComponentActivity() {
     override fun onPause() { resumed = false; TransitGate.front = false; TransitNotices.of(this).refresh(); camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
     override fun onStart() {
         super.onStart()
+        // back after leaving the screen: an open, unless a gate's own screen is up (its share sheet covered it)
+        if (away && ::gate.isInitialized && !gate.open && trip.screen == null) opened()
+        away = false
         // the sky as the records stand at this open (the declaration may have deleted it): null, and nothing of the glass starts
         if (::book.isInitialized) sky = FunnelBook.sky(book)
     }
-    override fun onStop() { AppleIntro.thisOpen = false; AppleIntro.showing = false; appleOpen = false; super.onStop() }
+    override fun onStop() { away = true; AppleIntro.thisOpen = false; AppleIntro.showing = false; appleOpen = false; super.onStop() }
     override fun onDestroy() { store.end(); super.onDestroy() }
 }
 
