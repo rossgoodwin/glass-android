@@ -91,8 +91,12 @@ class LinesTreeWidget : AppWidgetProvider() {
                     if (tree != null) rv.setImageViewBitmap(R.id.lines_tree, tree) else rv.setImageViewBitmap(R.id.lines_tree, null)
                     rv.setContentDescription(R.id.lines_tree, c.getString(if (tree != null) R.string.lines_tree_label else R.string.declaration_covered))
                     // with a tree the tap opens Lines; covered, it opens Glass as the icon does
+                    // (the Glass already up takes the tap, in its onNewIntent; a second one is never stacked on it)
                     val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    if (tree != null) { open.action = Intent.ACTION_VIEW; open.data = Uri.parse(LinesWidgetTree.url) }
+                    if (tree != null) {
+                        open.action = Intent.ACTION_VIEW; open.data = Uri.parse(LinesWidgetTree.url)
+                        open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    } else open.setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                     rv.setOnClickPendingIntent(R.id.lines_ground, PendingIntent.getActivity(c, if (tree != null) 2 else 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                     m.updateAppWidget(id, rv)
                 } catch (e: RuntimeException) { Log.w("Glass", "tree widget: no picture", e) }
