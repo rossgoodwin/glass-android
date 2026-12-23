@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Sea's card, the News tone's card and the tide alone: the words of Glass for iOS, with the phone's own
+         words where they differ (docs/words/sea-tide-tone.md lists every difference, for the author). -->
+    <string name="sea_card_line">The Sea shows the water near you rising or falling, from NOAA\'s forecast of the tide and the surge.</string>
+    <string name="sea_card_line_gauge">The Sea shows the tide near you rising or falling, worked out on your phone from a tide gauge\'s record. No weather goes into it, so a storm\'s surge won\'t show.</string>
+    <string name="sea_card_line_model">The Sea shows the tide near you rising or falling, worked out on your phone from a model of the open coast. No weather goes into it, and a bay or a river near you can keep its own times.</string>
+    <string name="sea_card_more">Where the Sea comes from</string>
+    <string name="sea_card_account">NOAA, the United States\' ocean and weather agency, forecasts the sea\'s level four times a day for about 1,700 places along the world\'s coasts and out at sea. The board at board.rossgoodwin.com fetches each forecast and hands every Glass the same copy, about 200 kilobytes. Your phone finds the forecast place nearest you in that copy and draws its level from 12 hours back to 12 hours ahead, with a dot for now. Your location never leaves your phone for it. The board leaves out any place whose figures can\'t be the sea, a level past 20 meters up or down or a jump of more than 3 meters in an hour, and the next source answers there.\n\nNOAA\'s places crowd the coasts of the United States and thin out elsewhere. With none within 75 kilometers of you, or while the forecast hasn\'t arrived, your phone works out the tide alone, from tables that come with Glass. It looks first for a tide gauge: about 2,500 of them, each with the figures its own record gave for its tide. With no gauge near, or only one on another sea, it takes a model of the tide along the open coast, with a point about every 20 kilometers. Neither knows the weather, so a storm\'s surge never shows, and the model runs rougher in bays and rivers. The card says which you have and how far it lies, since a bay or a river near you can keep its own times. With no coast within 75 kilometers of you, the Sea stays empty.\n\nGlass asks for a new copy only while the glass is on screen, no more often than NOAA makes one, and holds it in memory without writing it down. The Sea is on the declaration with the board.</string>
+    <string name="sea_card_accuracy">NOAA\'s forecast holds a level every six minutes; the copy keeps one each hour, and the curve Glass draws through them lands within about a centimeter of NOAA\'s own figures, a few centimeters where a river\'s tide rises fast. Where you stand and the forecast place can differ by more, usually several centimeters and sometimes tens, since a bay or a river mouth keeps its own time. Nobody has checked these figures for Glass against a tide gauge of its own.</string>
+    <string name="sea_card_accuracy_tide">The tide alone leaves the weather out, and the weather moves the water by centimeters on a calm day and by a meter or more in a storm. Held to NOAA\'s own tide predictions at six American stations, Glass\'s arithmetic lands within a few centimeters, and within 15 where the tide runs to 9 meters. A gauge\'s figures hold for its own harbor. The model\'s point usually stands within several centimeters of a gauge beside it on an open coast, and can miss by tens in a bay, a fjord, or a river.</string>
+    <string name="sea_card_sources">The gauges\' figures come from TICON-4 (Hart-Davis, Dettmering, and Seitz, 2025, SEANOE, doi:10.17882/109129), and the model\'s from EOT20 (Hart-Davis, Piccioni, Dettmering, Schwatke, Passaro, and Seitz, 2021, SEANOE, doi:10.17882/79489). Their authors share both under Creative Commons Attribution 4.0. Glass selected and reduced them, and their authors haven\'t checked what Glass does with them.</string>
+    <string name="sea_card_none">No forecast place, tide gauge, or coast lies within 75 kilometers of you, so the Sea has nothing to show here.</string>
+    <string name="sea_card_done">Done</string>
+    <string name="sea_card_from">From NOAA\'s forecast place %1$s away.</string>
+    <string name="sea_card_from_gauge">From a tide gauge %1$s away.</string>
+    <string name="sea_card_from_model">From the model\'s point on the coast %1$s away.</string>
+    <string name="sea_card_age">The board made its copy of that forecast %1$s ago.</string>
+    <string name="sea_card_age_new">The board made its copy of that forecast under a minute ago.</string>
+    <string name="sea_card_missing">Glass hasn\'t been able to get the Sea\'s forecast yet. It tries again on its own.</string>
+    <string name="sea_card_again">Try again</string>
+    <string name="tone_card_title">News tone</string>
+    <string name="tone_card_line">News tone says whether the news has read brighter or darker over the last day than over the past week: above zero for brighter, below for darker. The figure comes from GDELT, a public index of the world\'s news, by way of the board.</string>
+    <string name="tone_card_which_english">This phone shows the tone of news written in English, since its region is the United States or the United Kingdom.</string>
+    <string name="tone_card_which_unset">This phone shows the tone of news written in English, since it names no region.</string>
+    <string name="tone_card_which_world">This phone shows the tone of news in every language GDELT reads, since its region is neither the United States nor the United Kingdom.</string>
+    <string name="tone_card_which_missing">This phone\'s region calls for the tone of news in every language GDELT reads. The board has no such reading at the moment, so for now Glass shows the tone of news written in English.</string>
+    <string name="tone_card_which_old">This phone\'s region calls for the tone of news in every language GDELT reads. The board\'s newest reading of it is more than two hours old, so for now Glass shows the tone of news written in English.</string>
+    <string name="tone_card_age">The reading is %1$s old.</string>
+    <string name="tone_card_age_now">The reading is less than a minute old.</string>
+    <string name="tone_card_none">No reading at the moment. Glass asks the board again on its own while the glass is on screen.</string>
+    <string name="tone_card_more">Where the tone comes from</string>
+    <string name="tone_card_account">GDELT reads the world\'s news as it comes out, in English and in 65 other languages that it translates by machine, and gives each article a tone: above zero for brighter words, below for darker. The board at board.rossgoodwin.com asks GDELT at least every half hour, once for every Glass, and works out two figures: one from the news written in English, and one from the news in every language together. Each figure sets the last day\'s average tone against the last week\'s, counted in the week\'s own usual swing, so +1.0 means a day brighter than the week by one such swing.\n\nGDELT\'s figures run behind the clock, by a few minutes for the news in English and sometimes by most of an hour for the translated news, so the newest reading can run an hour old. Glass draws the sphere the same either way and gives the reading\'s age here. After two hours with nothing newer, the sphere goes dark.\n\nEvery Glass gets the same copy with both figures in it. Your phone picks one by its region, which comes with the language you chose in Settings under System, Languages: news in English for the United States and the United Kingdom, news in every language anywhere else, and the English figure whenever the every-language figure is missing or more than two hours old. The request to the board carries nothing of yours, and the board never hears which figure your phone shows. Glass holds the reading in memory and writes none of it down.</string>
+    <string name="tone_card_done">Done</string>
+    <string name="sea_voice_rising_tide">Rising, the tide alone</string>
+    <string name="sea_voice_falling_tide">Falling, the tide alone</string>
+
+    <!-- New here: a distance and an age in words, which iOS takes from its own formatters. -->
+    <string name="sea_card_km">%1$d km</string>
+    <string name="sea_card_mi">%1$d mi</string>
+    <string name="span_join">%1$s, %2$s</string>
+    <plurals name="span_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="span_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="span_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+</resources>

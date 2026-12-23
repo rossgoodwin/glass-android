@@ -173,12 +173,19 @@ class SourcesTest {
         assertFalse(s.poll(null, noon)); assertEquals(0, net.asks.size)
         assertTrue(s.poll(oslo, noon))
         val r = Readings(); s.into(r, 61.5 to 10.75, noon)
-        assertNull("177 km inland: no forecast place within 25 km", r.sea)
+        assertNull("177 km inland: no forecast place within 75 km", r.sea)
         s.into(r, oslo, noon); assertEquals("rising", r.sea?.state)
         s.into(r, oslo, noon + 13 * 60 * min); assertNull("the copy no longer reaches 12 hours ahead", r.sea)
-        // a broken copy is a failure: half an hour's wait
+        // a broken copy is a failure: a minute's wait, then two, four, up to half an hour
         val bad = FakeNet(); bad.answer = { Reply(200, "No sea yet.".toByteArray()) }
         val s2 = SeaSource(bad)
-        assertFalse(s2.poll(oslo, noon)); assertFalse(s2.poll(oslo, noon + 29 * min)); assertEquals(1, bad.asks.size)
+        assertFalse(s2.poll(oslo, noon)); assertFalse(s2.poll(oslo, noon + 59_000)); assertEquals(1, bad.asks.size)
+        assertFalse(s2.poll(oslo, noon + min)); assertEquals(2, bad.asks.size)
+        assertFalse(s2.poll(oslo, noon + 2 * min + 59_000)); assertEquals("two minutes after the second", 2, bad.asks.size)
+        assertFalse(s2.poll(oslo, noon + 3 * min)); assertEquals(3, bad.asks.size)
+        // Try again, or the glass back on screen: at once; and so does a new place
+        s2.again(); assertFalse(s2.poll(oslo, noon + 3 * min + 1000)); assertEquals(4, bad.asks.size)
+        assertFalse(s2.poll(59.0 to 10.0, noon + 3 * min + 2000)); assertEquals(5, bad.asks.size)
+        assertTrue("with nothing standing in, the card says the copy is missing", s2.state(oslo, noon + 4 * min).missing)
     }
 }

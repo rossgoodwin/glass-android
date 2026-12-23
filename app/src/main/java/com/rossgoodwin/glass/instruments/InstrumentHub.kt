@@ -8,6 +8,7 @@ import android.os.Looper
 import com.rossgoodwin.glass.Book
 import com.rossgoodwin.glass.BuildConfig
 import com.rossgoodwin.glass.core.instruments.Readings
+import com.rossgoodwin.glass.core.instruments.Tone
 import com.rossgoodwin.glass.sky.Readings as SkyReadings
 
 /*
@@ -29,7 +30,7 @@ class InstrumentHub(
 ) {
     private val app = context.applicationContext
     val pressure = PressureSource(book, app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
-    private val works = Works(WeatherSource(net, BuildConfig.VERSION_NAME), BoardSource(net), SeaSource(net), pressure)
+    private val works = Works(WeatherSource(net, BuildConfig.VERSION_NAME), BoardSource(net) { phoneRegion(app) }, SeaSource(net) { TideTables.read(app.assets) }, pressure)
     private val main = Handler(Looper.getMainLooper())
     private var thread: HandlerThread? = null
     private var worker: Handler? = null
@@ -38,6 +39,9 @@ class InstrumentHub(
 
     /** The readings as last handed over, for TalkBack's words (InstrumentWords). Main thread. */
     var latest: Readings? = null; private set
+    /** What the Sea's card says, and the tone the ring holds for the News tone's card, as last handed over. Main thread. */
+    var sea: SeaState = SeaState(); private set
+    var tone: Tone.Shown? = null; private set
 
     /** Starts the sources. `onReadings` is called on the main thread with a new holder each time a figure changes,
      *  and about once a minute so the ring can age what it has. Call from the main thread. */
@@ -65,6 +69,9 @@ class InstrumentHub(
     /** The place in the book changed: look now rather than at the next round. */
     fun placed() { val h = worker ?: return; val mine = run; h.post { round(mine, h, again = false) } }
 
+    /** The Sea's card's Try again: with no copy yet, ask now. */
+    fun tryAgain() { val h = worker ?: return; val mine = run; h.post { works.again(); round(mine, h, again = false) } }
+
     /** The declaration deleted the pressure record. */
     fun forgot() { val h = worker; if (h != null) h.post { pressure.forgot() } else pressure.forgot() }
 
@@ -76,8 +83,8 @@ class InstrumentHub(
 
     private fun deliver(mine: Int) {
         val now = clock()
-        val held = works.copy(); val sky = Skyward.sky(held, now)
-        main.post { if (mine == run) { latest = held; onReadings?.invoke(sky) } }
+        val held = works.copy(); val sky = Skyward.sky(held, now); val cards = works.cards()
+        main.post { if (mine == run) { latest = held; sea = cards.first; tone = cards.second; onReadings?.invoke(sky) } }
     }
 
     companion object {
@@ -93,6 +100,7 @@ class InstrumentHub(
 class Works(private val weather: WeatherSource, private val board: BoardSource, private val sea: SeaSource, private val pressure: PressureSource) {
     private val held = Readings()
     private var told: String? = null
+    private var seaState = SeaState()
 
     /** One round at `now` for the place (rounded, or null: none yet). True when the readings should be handed over:
      *  a figure changed, or the minute did. */
@@ -113,17 +121,25 @@ class Works(private val weather: WeatherSource, private val board: BoardSource, 
         pressure.into(held)
         board.into(held)
         sea.into(held, place, now)
-        val sig = "${now / 60000} ${held.wx} ${held.kp} ${held.tone} ${held.hush} ${held.sea?.state} ${held.got.filterKeys { it != "gnd" }.toSortedMap()}"
+        seaState = sea.state(place, now)
+        val sig = "${now / 60000} ${held.wx} ${held.kp} ${held.tone} ${held.hush} ${held.sea?.state} ${held.got.filterKeys { it != "gnd" }.toSortedMap()}" +
+            " ${held.heard["tone"]} ${board.shown} ${seaState.copy(km = seaState.km?.let { Math.round(it).toDouble() })}"
         if (sig == told) return false
         told = sig; return true
     }
 
     /** The next round hands the readings over whatever they are: a glass just come on screen has none yet. */
-    @Synchronized fun fresh() { told = null }
+    @Synchronized fun fresh() { told = null; sea.again() }
+
+    /** The Sea's card's Try again. */
+    @Synchronized fun again() { sea.again() }
+
+    /** What the Sea's card and the News tone's card say, as of the last round. */
+    @Synchronized fun cards(): Pair<SeaState, Tone.Shown?> = seaState to board.shown
 
     /** A copy of the holder as it stands, safe to hand to another thread. */
     @Synchronized fun copy(): Readings = Readings().also {
-        it.wx = held.wx; it.kp = held.kp; it.tone = held.tone; it.hush = held.hush; it.sea = held.sea; it.got.putAll(held.got)
+        it.wx = held.wx; it.kp = held.kp; it.tone = held.tone; it.hush = held.hush; it.sea = held.sea; it.got.putAll(held.got); it.heard.putAll(held.heard)
     }
 }
 
@@ -133,6 +149,10 @@ class Works(private val weather: WeatherSource, private val board: BoardSource, 
  * out, and the one time handed over is the oldest among the figures still standing: the four break into dots together
  * when the stalest of them does. Each instrument's own time goes along under its own name as well, for a ring that
  * reads it.
+ *
+ * The news tone: the ring breaks an instrument into dots by its one time, and the tone's dots go by when the phone
+ * last heard it from the board, not by the reading's age (core's Readings.old). So the time handed over for the tone
+ * is when it was last heard, and a tone past two hours by its reading's own age is left out here.
  */
 object Skyward {
     private val WX = listOf("baro", "wind", "temp", "cloud")
@@ -150,9 +170,10 @@ object Skyward {
                 for (id in WX) if (r.have(id, now)) r.got[id]?.let { s.got[id] = it }
             }
         }
-        s.kp = r.kp; s.tone = r.tone; s.hush = r.hush
+        s.kp = r.kp; s.tone = if (r.have("tone", now)) r.tone else null; s.hush = r.hush
         s.sea = r.sea?.let { SkyReadings.Sea(it.sl, it.i, it.state) }
         for (k in listOf("gnd", "spc", "tone", "hush")) r.got[k]?.let { s.got[k] = it }
+        r.heard["tone"]?.let { if (s.tone != null) s.got["tone"] = it }
         return s
     }
 }
