@@ -152,6 +152,15 @@ class MainActivityTest {
         assertEquals(6 * 3600.0, (a.store.access as Access.Hours).left, 0.0)
     }
 
+    @Test fun deletingTheReviewCodeBringsTheFaresBack() {
+        past()
+        book.prefs.edit().putString(Book.FARES_REVIEW, com.rossgoodwin.glass.core.fares.ReviewCode.DIGEST).commit()
+        val a = open(fare = null)
+        assertTrue("open with no pass", "settings.button" in tags(a))
+        delete(a, "review")
+        assertFalse(a.store.gate.boarded); assertFalse("settings.button" in tags(a))
+    }
+
     @Test fun deletingTheTypedPlaceGivesThePlaceBackToThePhone() {
         past()
         TypedPlaceBook.keep(book, TypedPlace.Point(48.86, 2.35), 1L)

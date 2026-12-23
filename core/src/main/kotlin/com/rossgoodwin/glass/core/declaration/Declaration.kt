@@ -124,6 +124,7 @@ object Declaration {
         DeclarationRow("units", Kind.KEPT, listOf("units.temp")),
         DeclarationRow("listen", Kind.KEPT, listOf("listen")),
         DeclarationRow("meter", Kind.KEPT, listOf("fares.meter")),
+        DeclarationRow("review", Kind.KEPT, listOf("fares.review")),
         DeclarationRow("live", Kind.KEPT, listOf("live.gone", "live.card")),
         DeclarationRow("astrology", Kind.KEPT, listOf("glass.astrology")),
         DeclarationRow("cameraAsked", Kind.KEPT, listOf("camera.asked")),

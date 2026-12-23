@@ -8,6 +8,7 @@ import com.rossgoodwin.glass.core.fares.Meter
 import com.rossgoodwin.glass.core.fares.Pass
 import com.rossgoodwin.glass.core.fares.PassClock
 import com.rossgoodwin.glass.core.fares.Purchase
+import com.rossgoodwin.glass.core.fares.ReviewCode
 import com.rossgoodwin.glass.core.tuning.Tuning
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -427,6 +428,43 @@ class StoreTest {
     }
 
     // ---------------------------------------------------------------- a Beta build's tester pass
+    /** Google Play's reviewers: a code of the app's own, held here to a made-up one. */
+    @Test fun aReviewersCodeOpensEverythingAndStaysOpen() {
+        var kept: String? = null
+        val book = object : ReviewKeep { override fun digest() = kept; override fun keep(digest: String) { kept = digest } }
+        fun make(code: String = "TEST-CODE") = Store(play, now = { clock }, later = { _, _ -> {} }, kept = keep, uptime = { up }, beta = false,
+            tuning = false, reviewKept = book, reviewDigest = ReviewCode.digest(code))
+        val s = make()
+        assertFalse("nothing before the risk screen", s.review("TEST-CODE")); assertNull(kept)
+        s.start()
+        assertFalse(s.review("")); assertFalse(s.review("TEST-CODF")); assertNull(kept)
+        assertEquals(FareGate.Unboarded, s.gate)
+        assertTrue("spaces, dashes and small letters don't matter", s.review(" test code "))
+        assertEquals(Access.Forever, s.access); assertEquals(FareGate.Open(null), s.gate)
+        assertEquals("the digest is kept, never the code", ReviewCode.digest("TEST-CODE"), kept)
+        assertEquals("nothing bought", 0, play.launches)
+        s.resume(); s.restore()
+        assertEquals("reading Play again shuts nothing", FareGate.Open(null), s.gate)
+
+        play.connectAnswer = Answer.UNAVAILABLE
+        val again = make(); again.start()
+        assertTrue("the next open, with Play out of reach", again.reviewer && again.gate.boarded)
+        play.connectAnswer = Answer.OK
+        val changed = make("ANOTHER"); changed.start()
+        assertEquals("a build with another code shuts it", FareGate.Unboarded, changed.gate)
+
+        again.reviewForgot()
+        assertEquals(Access.None, again.access); assertEquals(FareGate.Unboarded, again.gate)
+    }
+
+    @Test fun aReviewersCodeRunsNoHoursDown() {
+        val s = Store(play, now = { clock }, later = { _, _ -> {} }, kept = keep, uptime = { up }, beta = false, reviewDigest = ReviewCode.digest("X"))
+        s.start(); s.buy(null, Pass.HOURS); assertTrue(s.review("x"))
+        use(60, s)
+        s.reviewForgot()
+        assertEquals("the bank is where it was", Access.Hours(6 * H), s.access)
+    }
+
     @Test fun aBetaBuildOpensWithoutAPass() {
         val beta = store(beta = true); beta.start()
         assertEquals(FareGate.Open(null), beta.gate)

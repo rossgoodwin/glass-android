@@ -30,6 +30,7 @@ class Book(c: Context) {
         const val CAMERA_ASKED = "camera.asked" // that the Camera card brought Android's prompt once
         const val APPLE_FELT = "apple.felt"     // the bites the phone has knocked for
         const val FARES_METER = "fares.meter"   // the hours of use left from six-hour and day passes, and which purchases they came from
+        const val FARES_REVIEW = "fares.review" // that a Google Play reviewer's code opened Glass here: the code's digest, never the code
         const val FUNNEL = "glass.funnel"       // the place in the first open's pages, and the test's answers until it ends
         const val UNITS_TEMP = "units.temp"     // degrees Celsius or Fahrenheit, once picked
         const val ALTITUDE_TYPED = "altitude.typed" // the altitude typed in for Pressure, whole meters

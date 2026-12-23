@@ -17,6 +17,7 @@ import com.rossgoodwin.glass.core.fares.MeterRun
 import com.rossgoodwin.glass.core.fares.Pass
 import com.rossgoodwin.glass.core.fares.PassClock
 import com.rossgoodwin.glass.core.fares.Purchase
+import com.rossgoodwin.glass.core.fares.ReviewCode
 import com.rossgoodwin.glass.core.tuning.Tuning
 
 /*
@@ -44,6 +45,9 @@ import com.rossgoodwin.glass.core.tuning.Tuning
  * A refund: Play takes the purchase off the list. For a pass on the calendar the next read closes the gate; for hours
  * of use the meter takes that pass's hours out of the bank (Meter.listed).
  *
+ * Google Play's reviewers open Glass with a code of its own, checked on the device (`review`, core's ReviewCode): as
+ * Forever, with no purchase, on that device until the declaration's delete or a build with another code.
+ *
  * A new phone or a reinstall: Play's list banks each six-hour or day pass still on it at full, and every pass on the
  * calendar counts as before. Hours from a pass already consumed (one bought again since) are on the old phone only.
  */
@@ -61,6 +65,10 @@ class Store(
     private val beta: Boolean = Beta.build,
     /** A build with the tuning panel (Debug and Beta): its "Act as" is heard. */
     private val tuning: Boolean = BuildConfig.TUNING,
+    /** Where it is kept that a reviewer's code opened Glass here. */
+    private val reviewKept: ReviewKeep = ReviewKeep.None,
+    /** The digest of the code that opens Glass for a reviewer (a test gives its own). */
+    private val reviewDigest: String = ReviewCode.DIGEST,
 ) {
     var access: Access by mutableStateOf(Access.None); private set
     /** What the clock in the middle of the sphere shows of the pass (Fares.clock): hours of use to the minute, so it moves once a minute and not each second. */
@@ -80,6 +88,9 @@ class Store(
     private var endedSeen by mutableStateOf(false)
     /** A Beta build's tester pass: on, Glass opens without a pass; off, the fare screen shows as it would to a buyer. Does nothing in any other build. */
     var testerPass by mutableStateOf(true)
+
+    /** A Google Play reviewer's code opened Glass on this device: everything Forever opens, with nothing bought. */
+    var reviewer by mutableStateOf(false); private set
 
     /** Every pass has Play's price. */
     val priced: Boolean get() = offers.size == Pass.entries.size
@@ -118,6 +129,8 @@ class Store(
     fun start() {
         if (started) return
         started = true
+        reviewer = reviewKept.digest() == reviewDigest
+        if (reviewer) hold()   // open at once: a reviewer waits on no answer from Play
         billing.onPurchases = ::updated
         connect {}
     }
@@ -214,6 +227,7 @@ class Store(
                 }
             } else if (a == Access.None) a = Access.Expired(g)
         }
+        if (reviewer && !pretending) { a = Access.Forever; c = PassClock.Supporter }
         if (a is Access.Expired) endedSeen = true
         if (a != access) access = a
         if (c != passClock) passClock = c
@@ -242,6 +256,22 @@ class Store(
     fun meterForgot() {
         meter = Meter(); metered = true; unkept = 0.0; run.stop()
         if (meter.read(bought)) keep()
+        hold()
+    }
+
+    /** A reviewer's code, typed on the fare screen: the right one opens Glass on this device. False for any other. Asks nothing of anyone. */
+    fun review(typed: String): Boolean {
+        if (!started || !ReviewCode.opens(typed, reviewDigest)) return false
+        reviewKept.keep(reviewDigest)
+        reviewer = true; note = null
+        hold()
+        return true
+    }
+
+    /** The declaration's delete took the reviewer's record: what Play's list holds is what is held again. */
+    fun reviewForgot() {
+        if (!reviewer) return
+        reviewer = false
         hold()
     }
 
