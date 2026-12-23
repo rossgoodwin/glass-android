@@ -234,4 +234,13 @@ class WiringTest {
         show { InstrumentVoices(InstrumentWords.lines(activity, null)) { intArrayOf(10, 10, 110, 110) } }
         assertTrue(nodes().filter { it.tag()?.startsWith("instrument.") == true }.none { it.config.getOrNull(SemanticsActions.OnClick) != null })
     }
+
+    @Test fun theFaresFromSettingsCarryTheirNameAndAWayOut() {
+        val store = com.rossgoodwin.glass.fares.Store(com.rossgoodwin.glass.fares.FakeBilling { 0L }, now = { 0L }, later = { _, _ -> {} }); store.start()
+        var closed = false
+        show { com.rossgoodwin.glass.fares.FareScreen(store, onBoarded = {}, inSheet = true, onClose = { closed = true }) }
+        assertTrue("the sheet says what it is", says(activity.getString(R.string.fares_title)))
+        press("fares.done")
+        assertTrue(closed)
+    }
 }

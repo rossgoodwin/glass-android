@@ -39,6 +39,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
@@ -69,7 +71,7 @@ import java.util.Currency
  * It shows the "ended" words when a pass ran out (store.gate), and then sits over whatever is behind it (the glass,
  * dimmed by the caller); otherwise it paints the ground itself. `onBoarded` is called once a pass is held.
  * `inSheet`: opened from settings, to buy a pass on top of one running. `onDeclaration`: opens the declaration; the
- * button shows only when given.
+ * button shows only when given. `onClose`: in the sheet, what its Done does.
  */
 @Composable
 fun FareScreen(
@@ -78,6 +80,7 @@ fun FareScreen(
     modifier: Modifier = Modifier,
     inSheet: Boolean = false,
     onDeclaration: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
 ) {
     val gate = store.gate
     val ended = gate == FareGate.Ended
@@ -103,6 +106,16 @@ fun FareScreen(
                         style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
                     )
+                } else {
+                    // from settings: its name, and a way out that can be seen (Back leaves too)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.fares_title),
+                            style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f).semantics { heading() },
+                        )
+                        if (onClose != null) TextButton(onClick = onClose, modifier = Modifier.testTag("fares.done")) { Text(stringResource(R.string.settings_done)) }
+                    }
                 }
                 Text(stringResource(if (ended) R.string.fares_ended else R.string.fares_lede), style = MaterialTheme.typography.titleMedium)
                 if (split) {

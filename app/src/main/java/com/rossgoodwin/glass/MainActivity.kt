@@ -323,7 +323,7 @@ class MainActivity : ComponentActivity() {
                 if (astrology) AstrologySheet(onClose = { astrology = false }, onChanged = { glass.read() })
                 if (faresSheet) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     androidx.activity.compose.BackHandler { faresSheet = false }
-                    FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true)
+                    FareScreen(store, onBoarded = { faresSheet = false }, inSheet = true, onClose = { faresSheet = false })
                 }
                 Box(Modifier.zIndex(Layers.z(Layer.SCREEN))) { SettingsHost(
                     open = settings, brightly = look.brightly,
