@@ -18,8 +18,9 @@ class DrugFreeTest {
 
     @Test fun nothingNamesADrug() {
         val re = Regex(words.joinToString("|"), RegexOption.IGNORE_CASE)
-        val roots = listOf("src/main", "src/tuning", "src/release", "../core/src/main").map { File(it) }.filter { it.exists() }
-        assertTrue("run from the app module", roots.isNotEmpty())
+        // ../private/assets: the author's own files, where a checkout has them. They ship in a build made with them.
+        val roots = listOf("src/main", "src/tuning", "src/release", "../core/src/main", "../private/assets").map { File(it) }.filter { it.exists() }
+        assertTrue("run from the app module", roots.size >= 2)
         val hits = ArrayList<String>()
         for (r in roots) r.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "java", "xml", "json", "txt", "md", "html", "js") }.forEach { f ->
             f.readLines().forEachIndexed { i, l -> if (re.containsMatchIn(l) && allow.none { l.contains(it) }) hits.add("${f.path}:${i + 1}: ${l.trim().take(120)}") }

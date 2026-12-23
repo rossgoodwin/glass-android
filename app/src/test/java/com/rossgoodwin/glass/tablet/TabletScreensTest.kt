@@ -95,7 +95,7 @@ abstract class TabletScreens(private val w: Int, private val h: Int) {
     }
 
     // the screens with no column of their own yet: composed and measured, their widths printed for the audit
-    @Test fun theDeclaration() { on("declaration") { DeclarationScreen(onClose = {}, found = Found.all, purchasesRead = 3) } }
+    @Test fun theDeclaration() { on("declaration") { DeclarationScreen(onClose = {}, found = Found.all, purchasesRead = 3, hasLines = true) } }
     @Test fun theSettingsRows() {
         on("settings rows") { SettingsRows(brightly = false, onMode = {}, onRisk = {}, onDeclaration = {}, onDone = {}, extra = { SettingsRow("Fares", onClick = {}, note = "Untimed glass") }) }
     }

@@ -42,6 +42,9 @@ class Book(c: Context) {
         const val TRANSIT_ASKED = "transit.asked"     // that Trip's notices card brought Android's prompt once
         const val TRANSIT_RADIO = "transit.radio"     // Trip's radio: off, the songs or the microphone
         const val TRANSIT_HUM = "transit.hum"         // Trip's engine hum, on or off
+        const val LINES_MET = "lines.met"             // that Lines has come up
+        const val LINES_RECORD = "lines.record"       // Lines' walks: the ways walked, the walk in progress
+        const val WIDGET_LINES = "widget.lines"       // the copy of the walks the Tree widget draws from
         @Volatile private var one: Book? = null
         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
     }

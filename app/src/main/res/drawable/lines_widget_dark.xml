@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Tree widget's ground: the glass's own, rounded as a widget is. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF0D0C0B" />
+    <corners android:radius="22dp" />
+</shape>

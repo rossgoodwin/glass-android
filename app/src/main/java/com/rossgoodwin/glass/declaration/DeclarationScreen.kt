@@ -58,6 +58,7 @@ import com.rossgoodwin.glass.R
 import com.rossgoodwin.glass.core.declaration.Declaration
 import com.rossgoodwin.glass.core.declaration.Found
 import com.rossgoodwin.glass.core.declaration.Kind
+import com.rossgoodwin.glass.lines.LinesBook
 import com.rossgoodwin.glass.tuning.TuningDoor
 
 /*
@@ -79,6 +80,7 @@ import com.rossgoodwin.glass.tuning.TuningDoor
  *   no count.
  * @param onForgot called after a delete with the ids of the rows deleted (core's DeclarationRow.id), so what they
  *   drove can start over: "mode" goes back to Darkly, "place" is asked for again, and so on.
+ * @param hasLines whether this build carries Lines. One made without the story lists none of Lines' rows.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +89,7 @@ fun DeclarationScreen(
     found: Found = Found(),
     purchasesRead: Int? = null,
     onForgot: (Set<String>) -> Unit = {},
+    hasLines: Boolean = LinesBook.here(LocalContext.current),
 ) {
     val context = LocalContext.current
     val book = remember { Book.of(context) }
@@ -96,7 +99,7 @@ fun DeclarationScreen(
     var asking by remember { mutableStateOf<Set<String>?>(null) }
 
     // the tuning panel's record is listed only in a build that has the panel
-    val kept = Declaration.shown(Kind.KEPT, TuningDoor.HAS)
+    val kept = Declaration.shown(Kind.KEPT, TuningDoor.HAS, hasLines)
     val anyHeld = kept.any { Declaration.holds(it, values) }
     fun word(name: String) = DeclarationBook.word(context, name)
 
@@ -158,13 +161,13 @@ fun DeclarationScreen(
             item { Note(stringResource(R.string.declaration_kept_note)) }
 
             item { Header(stringResource(R.string.declaration_read)) }
-            items(Declaration.rows(Kind.READ), key = { it.id }) { r ->
+            items(Declaration.shown(Kind.READ, TuningDoor.HAS, hasLines), key = { it.id }) { r ->
                 Line(word(r.titleKey(found)), word(r.drivesKey(found)), stringResource(R.string.declaration_nowhere), Modifier.testTag("declaration.row.${r.id}"))
             }
             item { Note(stringResource(R.string.declaration_read_note)) }
 
             item { Header(stringResource(R.string.declaration_sent)) }
-            items(Declaration.rows(Kind.SENT), key = { it.id }) { r ->
+            items(Declaration.shown(Kind.SENT, TuningDoor.HAS, hasLines), key = { it.id }) { r ->
                 Line(word(r.titleKey(found)), word(r.drivesKey(found)), stringResource(R.string.declaration_nowhere), Modifier.testTag("declaration.row.${r.id}"))
             }
             item { Note(stringResource(R.string.declaration_sent_note)) }

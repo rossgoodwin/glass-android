@@ -29,7 +29,7 @@ class DeclarationTest {
         }
         assertEquals(listOf("purchases"), Declaration.rows(Kind.GOOGLES).map { it.id }, "Google's: the purchase history")
         assertEquals(setOf("motion", "hinge", "barometer", "location", "microphone", "camera"), Declaration.rows(Kind.READ).map { it.id }.toSet())
-        assertEquals(listOf("weather", "board", "geocode", "tripShared"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
+        assertEquals(listOf("weather", "board", "geocode", "linesShared", "tripShared"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
     }
 
     @Test fun theRowsAreInTheScreensOrder() {
@@ -87,6 +87,28 @@ class DeclarationTest {
         for (r in Declaration.rows) assertFalse(r.covered(Found.all))
     }
 
+    /** Lines' rows and Trip's stay covered until each has come up, as on iOS: neither uncovers the other's. */
+    @Test fun theGatesRowsStayCoveredUntilEachHasComeUp() {
+        val lines = listOf("linesMet", "lines", "linesWidget", "linesShared")
+        val trip = listOf("tripMet", "trip", "tripNotices", "tripSound", "tripShared")
+        assertEquals(lines.toSet(), Declaration.rows.filter { it.cover == Cover.LINES }.map { it.id }.toSet())
+        assertEquals(trip.toSet(), Declaration.rows.filter { it.cover == Cover.TRIP }.map { it.id }.toSet())
+        for (id in lines) { assertTrue(row(id).covered(Found(core = true, rune = true, trip = true)), id); assertFalse(row(id).covered(Found(lines = true)), id) }
+        for (id in trip) { assertTrue(row(id).covered(Found(core = true, rune = true, lines = true)), id); assertFalse(row(id).covered(Found(trip = true)), id) }
+        assertEquals(setOf("lines.met", "lines.record", "widget.lines"), Declaration.keys(lines.map { row(it) }))
+    }
+
+    /** A build made without the story has no Lines, and lists none of its rows; every other row is listed as ever. */
+    @Test fun aBuildWithoutLinesListsNoneOfItsRows() {
+        for (k in Kind.entries) {
+            val with = Declaration.shown(k, panel = true); val without = Declaration.shown(k, panel = true, lines = false)
+            assertEquals(Declaration.rows(k), with)
+            assertEquals(with.filter { it.cover != Cover.LINES }, without)
+            assertTrue(without.none { it.id.startsWith("lines") })
+        }
+        assertTrue(Declaration.shown(Kind.KEPT, panel = true, lines = false).any { it.id == "tripMet" })
+    }
+
     @Test fun aCoveredRowSaysNothingOfWhatItHides() {
         val none = Found()
         val covered = Declaration.rows.filter { it.covered(none) }
@@ -94,8 +116,9 @@ class DeclarationTest {
         for (r in covered) {
             assertEquals("declaration_covered", r.titleKey(none))
             assertEquals("declaration_covered_drives", r.drivesKey(none))
-            assertEquals("declaration_covered_after", r.afterKey(none))
-            assertTrue(r.deletable, "a covered row still has its delete")
+            // a covered row still has its delete, where it keeps anything: what is only handed on has none to cover
+            assertEquals(r.kind == Kind.KEPT, r.deletable)
+            assertEquals(if (r.deletable) "declaration_covered_after" else null, r.afterKey(none))
         }
         val apple = row("apple")
         assertEquals(listOf("declaration_apple", "declaration_apple_drives", "declaration_apple_after"),

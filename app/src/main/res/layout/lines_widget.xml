@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Tree widget: the tree, centered on the look's ground, as large as the widget allows. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lines_ground"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/lines_widget_dark" android:padding="8dp">
+    <ImageView android:id="@+id/lines_tree"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_gravity="center" android:scaleType="fitCenter"
+        android:contentDescription="@string/declaration_covered" />
+</FrameLayout>
