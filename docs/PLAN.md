@@ -43,8 +43,8 @@ finish, by hand. Nothing here has run on a real phone yet.
 8. **Android's own.** The widget, the screensaver, a Quick Settings tile for Brightly, the live wallpaper, the looks
    following the light, foldables. *Built and unit-tested. Brightly from settings and the wallpaper's preview walked;
    the rest not.*
-9. **Play.** The listing, Data safety from the declaration, the content rating, test tracks. *Not started; it is
-   the author's.* Nothing goes to any track without the author's word.
+9. **Play.** The listing, the privacy policy (https://rossgoodwin.com/glass/android/privacy), Data safety from the
+   declaration and that page, the content rating, test tracks. *The privacy page is written; the rest is the author's.* Nothing goes to any track without the author's word.
 
 ## The catch-up, 2026-12-22
 
@@ -90,7 +90,25 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 ### Waiting on the author
 
 - **The Play Console**: the app, the six products (`glass.hours6`, `glass.day`, `glass.week`, `glass.month`,
-  `glass.year`, `glass.forever`) and their prices, an upload key.
+  `glass.year`, `glass.forever`) and their prices. The privacy policy's address, under App content:
+  https://rossgoodwin.com/glass/android/privacy.
+- **The declaration's words on Google Play** ("The privacy page", below).
+
+## The privacy page
+
+https://rossgoodwin.com/glass/android/privacy, written 2026-12-23 from the code: `Declaration.rows` and `Declaration.calls`, the
+manifest, and the libraries in the build. Android has a page of its own, apart from the iOS app's. `CLAUDE.md` says how
+to keep it true.
+
+- **Play Billing reports to Google.** `com.android.billingclient:billing:9.1.0` brings in Google's `datatransport`
+  libraries and uses them: a log source of its own, sent with the phone's make, model, build, Android version, language,
+  country and carrier, and the app's version. Read from the library's compiled classes, not watched on the network.
+  The page says so. The app doesn't yet: `declaration_googles_note` speaks only of the purchase history.
+- **Data safety.** The form's answers should match the page. To weigh: the rounded location that goes to MET Norway, a
+  typed address, the purchase history, and the billing library's reports.
+- **A way to the page from the app.** Google Play's policy asks for a link to the privacy policy, or its text, in the
+  app as well as on the listing. The declaration may count as the text; the app has no link to the page. A link would
+  be an address handed to the browser: a new entry in `Declaration.opens`.
 
 ## On hardware: the first phone's checklist
 

@@ -23,12 +23,27 @@ Read `docs/PLAN.md` before any work. `docs/PORT.md` maps what was ported and fro
   list. A new call is a flag to bring the author first.
 - **The declaration lists everything.** Every record the app keeps has a row on the declaration screen, with what it
   drives and a way to delete it. A test holds the store's keys and the rows equal.
+- **The privacy page says the same.** https://rossgoodwin.com/glass/android/privacy is the app's privacy policy; see "The privacy
+  page" below.
 - **Not for navigation.** The risk screen comes first, before anything for sale.
 - **Music: N. Hell only.** No machine-made music in the app.
 - **The compass rules the glass.** Where a look, a feel or a lag competes with holding true to the heading, the
   heading wins.
 - **The page's answers first.** The sky's arithmetic is held by twin tests against recorded answers. Don't change a
   figure to make a picture look better; change it when the answers say so.
+
+## The privacy page
+
+The privacy policy is at https://rossgoodwin.com/glass/android/privacy, from `glass/android/privacy.html` in the public repo
+`rossgoodwin/rossgoodwin.github.io`, and is listed in that repo's sitemap (`sitemap_sources.json`, then
+`python3 make_sitemap.py`). It is Android's own page; `glass/privacy.html` there is the iOS app's.
+
+- It promises that if Glass ever reads, keeps or sends anything new, the page and the declaration change first. So a
+  change to `Declaration.rows` or `Declaration.calls`, to a permission, or to a library that talks to the network goes
+  onto the page before a build that carries it reaches any Play track.
+- Wording new to the page is a draft until the author approves it.
+- The page names one thing the app's own declaration doesn't yet: Google Play's billing library sends Google reports
+  on its own calls, with details of the phone (`docs/PLAN.md`, "The privacy page").
 
 ## Pushing
 

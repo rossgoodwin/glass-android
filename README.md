@@ -7,7 +7,8 @@ Kp, the news tone and the chatter).
 This is the native Android app, built in the open. It follows Glass for iOS.
 
 - Kotlin, Jetpack Compose, Material 3. No web view.
-- No account, no analytics, no server that knows you. The app lists everything it keeps and deletes what you tick.
+- No account, no analytics of its own, no server that knows you. The app lists everything it keeps and deletes what
+  you tick. The privacy policy is at [rossgoodwin.com/glass/android/privacy](https://rossgoodwin.com/glass/android/privacy).
 - Not for navigation.
 
 `docs/PLAN.md` has the plan and where it stands. `CLAUDE.md` has the rules sessions work by.
