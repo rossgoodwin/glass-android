@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The camera sky: its button, the card before Android's own prompt, the few words when no camera comes through.
+         Drafts for the author where they differ from the words of Glass for iOS (docs/words/camera-feel.md). -->
+    <string name="camera_button">Camera</string>
+    <string name="camera_on">On</string>
+    <string name="camera_off">Off</string>
+    <string name="camera_card_title">Camera</string>
+    <string name="camera_card_line">Camera shows what your back camera sees behind the glass, and the glass turns with wherever you point the phone. Android will ask for the camera next.</string>
+    <string name="camera_card_more">What Glass reads and keeps</string>
+    <string name="camera_card_account">While Camera is on, Glass reads your back camera and draws its picture behind the glass up to 20 times a second, darkened so the lines stay readable. Glass holds only the latest picture in memory, and the next replaces it. When the camera stops, the last picture fades from the screen over a few seconds and is gone. Glass never records a picture or writes one down, and sends nothing anywhere; it has no server to send it to. Nothing reaches your photos.\n\nThe camera stops when you turn Camera off, when the glass leaves the screen and when Glass goes to the background. While it runs, Android shows its green camera dot (on Android 12 and later). Camera doesn\'t come back on by itself the next time you open Glass.\n\nThe camera is on the declaration with everything else Glass reads. Glass keeps nothing from it. It keeps one note, that Android has asked you for the camera, and you can delete that there.\n\nThe sky on the glass doesn\'t line up with the picture point for point. Its directions come from the compass, not from what the camera sees.</string>
+    <string name="camera_card_not">Not now</string>
+    <string name="camera_card_ask">Continue</string>
+    <string name="camera_refused">The camera is off for Glass. You can turn it on in Settings.</string>
+    <string name="camera_refused_open">Open Settings</string>
+    <string name="camera_failed">No camera came through this time.</string>
+
+    <!-- The declaration's row for the one record the camera sky keeps (wired in by the lead: see docs/port/camera-feel.md). -->
+    <string name="declaration_cameraAsked">Camera, asked</string>
+    <string name="declaration_cameraAsked_drives">That Android has asked you for the camera once. A press on Camera reads it to tell whether Android will ask again or you\'d need Settings. Nothing the camera sees is kept.</string>
+    <string name="declaration_cameraAsked_after">The Camera card comes back the next time you press Camera.</string>
+</resources>
