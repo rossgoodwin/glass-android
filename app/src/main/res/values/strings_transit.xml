@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip's words: a space flight flown from the glass. The iOS app's words where the screen is the same screen. Every
+     string that differs from iOS, or is new, is a draft for the author: docs/words/transit.md. -->
+<resources>
+    <!-- the view ahead -->
+    <string name="transit_hand">Take the controls</string>
+    <string name="transit_auto">Autopilot</string>
+    <string name="transit_throttle">Throttle</string>
+    <string name="transit_done">Done</string>
+
+    <!-- the first-time card and the door -->
+    <string name="transit_card_title">Trip</string>
+    <string name="transit_card_line">Another gate has opened off the concourse. Trip is a spacecraft you fly around the real Solar System, at up to one fifth the speed of light. The flight goes on while Glass is closed, and Glass works out where your craft is when you open it again. Its door stands over Lines\' door, a rune of its own.</string>
+    <string name="transit_card_later">Later</string>
+    <string name="transit_card_open">Open Trip</string>
+    <string name="transit_door">Trip</string>
+    <string name="transit_door_hint">Opens Trip.</string>
+
+    <!-- the plan -->
+    <string name="transit_plan">Plan</string>
+    <string name="transit_plan_title">Flight plan</string>
+    <string name="transit_plan_legs">Legs</string>
+    <string name="transit_plan_note">The autopilot flies the legs in order. It steers at where each body will be and does not look at what lies between.</string>
+    <string name="transit_plan_unsteered">After a last leg flown past, nobody is steering, and the craft carries on as it was.</string>
+    <string name="transit_plan_add">Add a leg</string>
+    <string name="transit_plan_kind">At this place</string>
+    <string name="transit_plan_hold">Go to and hold</string>
+    <string name="transit_plan_past">Fly past</string>
+    <string name="transit_plan_height">%1$s km above the surface</string>
+    <string name="transit_plan_height_label">Height</string>
+    <string name="transit_plan_higher">Higher</string>
+    <string name="transit_plan_lower">Lower</string>
+    <string name="transit_plan_earlier">Move earlier</string>
+    <string name="transit_plan_later">Move later</string>
+    <string name="transit_plan_remove">Remove this leg</string>
+    <string name="transit_plan_arrives">Arrives in %1$s.</string>
+    <string name="transit_plan_passes">Passes in %1$s.</string>
+    <string name="transit_plan_enters">As filed, the craft enters %1$s in %2$s.</string>
+    <string name="transit_plan_rings">As filed, the craft ends in %1$s in %2$s.</string>
+    <string name="transit_plan_unreached">Not reached.</string>
+    <string name="transit_plan_beyond">Not reached within a week.</string>
+    <string name="transit_plan_file">File plan</string>
+    <string name="transit_plan_cancel">Cancel</string>
+    <string name="transit_plan_clear">Clear plan</string>
+    <string name="transit_plan_clear_note">With no plan, a craft holding over a body stays there, and a craft under way carries on as it was with nobody steering.</string>
+    <string name="transit_warning">Crash warning</string>
+    <string name="transit_warning_off">Off</string>
+    <string name="transit_warning_minutes">%1$d minutes</string>
+    <string name="transit_warning_note">The craft sends one notification this long before a crash, and one more when it happens.</string>
+    <string name="transit_places_title">Destination</string>
+    <string name="transit_places_search">Search</string>
+    <string name="transit_places_back">Back</string>
+    <string name="transit_places_planets">The Sun, the planets, and Pluto</string>
+    <string name="transit_places_moons">Moons of %1$s</string>
+    <string name="transit_places_asteroids">The largest asteroids</string>
+    <string name="transit_places_more">Search finds every charted asteroid by name.</string>
+    <string name="transit_places_none">No charted place has that name.</string>
+
+    <!-- an arrival, and the flight recorder -->
+    <string name="transit_arrived">Holding over %1$s.</string>
+    <string name="transit_over">The flight is over.</string>
+    <string name="transit_recorder_open">Recorder</string>
+    <string name="transit_recorder_kicker">Flight recorder</string>
+    <string name="transit_recorder_when">The flight ended on %1$s.</string>
+    <string name="transit_recorder_note">Starting again puts a new craft over the Earth and clears this flight.</string>
+    <string name="transit_recorder_again">Start again</string>
+    <string name="transit_recorder_close">Close</string>
+
+    <!-- the certificate -->
+    <string name="transit_certificate_kicker">Office of Arrivals</string>
+    <string name="transit_certificate_title">Certificate of Trip Completion</string>
+    <string name="transit_certificate_note">The certificate stays within reach while the craft holds here. Filing a new plan removes it.</string>
+    <string name="transit_certificate_share">Share certificate</string>
+    <string name="transit_certificate_close">Close</string>
+    <string name="transit_certificate_open">Certificate</string>
+    <string name="transit_certificate_open_label">Certificate of trip completion</string>
+    <string name="transit_certificate_page">The certificate, one page: a border of fine print, the route drawn from above, the trip\'s figures, a seal, and a blank line for a name.</string>
+    <string name="transit_certificate_share_title">Certificate of Trip Completion</string>
+    <string name="transit_certificate_file">Trip certificate {serial}.pdf</string>
+
+    <!-- the radio and the engine hum -->
+    <string name="transit_radio">Radio</string>
+    <string name="transit_radio_note">With the radio on, the display moves to the sound: the heading tape\'s ticks, a ring at the nose, and four bars over the clocks.</string>
+    <string name="transit_hum">Engine hum</string>
+    <string name="transit_hum_note">Glass makes this tone itself while the craft is under way, and no recording goes into it. It rises with the craft\'s speed and stops in a hold.</string>
+
+    <!-- the notices -->
+    <string name="transit_channel">Notices from your craft</string>
+    <string name="transit_channel_about">A hold reached on your plan, a crash, and the crash warning if you set one.</string>
+    <string name="transit_notice_warning_title">Crash warning</string>
+    <string name="transit_notice_warning">The craft enters {body} in {time}.</string>
+    <string name="transit_notice_warning_rings">The craft ends in {rings} in {time}.</string>
+    <string name="transit_notice_minute">1 minute</string>
+    <string name="transit_notice_minutes">{n} minutes</string>
+    <string name="transit_notice_crash_title">The flight is over</string>
+    <string name="transit_notice_crash">The craft entered {body}.</string>
+    <string name="transit_notice_arrival_title">Trip</string>
+    <string name="transit_notice_arrived">Holding over {body}.</string>
+    <string name="transit_notice_certificate">A certificate of trip completion is waiting in Trip.</string>
+    <string name="transit_notices_card_title">Notices from your craft</string>
+    <string name="transit_notices_card_line">The flight goes on while Glass is closed, so the craft can send word. Glass can leave these notifications with Android: one each time the craft takes up a hold on your plan, one if it crashes, and one before a crash if you set a crash warning. Glass works out their times on your phone from the flight itself. Nothing is sent anywhere. Android holds their times on your phone and wakes Glass for a moment to show each one when it is due, and the declaration lists them. One can come a few minutes late while the phone is saving power. Without notifications, the flight recorder still tells you everything when you open Trip.</string>
+    <string name="transit_notices_card_next">Android will ask whether Glass may send notifications.</string>
+    <string name="transit_notices_card_ask">Continue</string>
+    <string name="transit_notices_denied">Notifications are off for Glass in Android\'s settings, so the craft tells you what happened only when you open Trip.</string>
+    <string name="transit_notices_settings">Open Settings</string>
+
+    <!-- the display's words (the iOS app holds these in its code) -->
+    <string name="transit_legend_sun">Sun</string>
+    <string name="transit_legend_mercury">Mercury</string>
+    <string name="transit_legend_venus">Venus</string>
+    <string name="transit_legend_earth">Earth</string>
+    <string name="transit_legend_moon">Moon</string>
+    <string name="transit_legend_mars">Mars</string>
+    <string name="transit_legend_jupiter">Jupiter</string>
+    <string name="transit_legend_saturn">Saturn</string>
+    <string name="transit_legend_uranus">Uranus</string>
+    <string name="transit_legend_neptune">Neptune</string>
+    <string name="transit_legend_pluto">Pluto</string>
+    <string name="transit_legend_c">c</string>
+    <string name="transit_legend_km_per_second">km/s</string>
+    <string name="transit_legend_km">km</string>
+    <string name="transit_legend_thousand_km">thousand km</string>
+    <string name="transit_legend_million_km">million km</string>
+    <string name="transit_legend_au">AU</string>
+    <string name="transit_legend_seconds">s</string>
+    <string name="transit_legend_minutes">min</string>
+    <string name="transit_legend_hours">h</string>
+    <string name="transit_legend_days">d</string>
+    <string name="transit_legend_ago">ago</string>
+    <string name="transit_legend_to_go">to go</string>
+    <string name="transit_legend_ahead">ahead</string>
+    <string name="transit_legend_system">UTC</string>
+    <string name="transit_legend_own">ship</string>
+    <string name="transit_legend_behind">behind</string>
+
+    <!-- the declaration's rows -->
+    <string name="declaration_tripMet">Trip card</string>
+    <string name="declaration_tripMet_drives">Whether Trip has come up yet.</string>
+    <string name="declaration_tripMet_after">Trip’s door leaves the glass, and its card comes back the next time you open Glass.</string>
+    <string name="declaration_trip">Your craft in Trip</string>
+    <string name="declaration_trip_drives">Where your craft is, the plan you filed, what has happened to it, and how long before a crash you asked to be warned. Glass works out where the craft is now from these, since nothing runs while Glass is closed.</string>
+    <string name="declaration_trip_after">Your craft goes back to holding over the Earth with no plan, and the warning goes back to off.</string>
+    <string name="declaration_tripNotices">Notices from your craft</string>
+    <string name="declaration_tripNotices_drives">The notifications Glass has left with Android for your craft: one at each hold on your plan, one at a crash, and the one crash warning. Glass also keeps which crash it last warned you of, so each gets one warning, and that you\'ve seen the card that comes before Android\'s question. Android holds their times on your phone until they are due, and nothing leaves the phone.</string>
+    <string name="declaration_tripNotices_after">Android drops the notices still waiting, and Glass forgets the warning it gave and that you saw the card. Glass leaves new ones the next time your craft\'s flight changes or you leave Glass.</string>
+    <string name="declaration_tripSound">Trip\'s radio and engine hum</string>
+    <string name="declaration_tripSound_drives">Which radio choice you left in Trip, and whether the engine hum is on. Trip opens with the hum as you left it, and with N. Hell\'s music playing if you left it on.</string>
+    <string name="declaration_tripSound_after">The radio goes back to off, and the engine hum goes back to on.</string>
+    <string name="declaration_tripShared">Certificates from Trip</string>
+    <string name="declaration_tripShared_drives">When you share a certificate from Trip, Glass hands Android the PDF, and you choose where it goes. Glass writes the file in its own cache to hand it over, and deletes it the next time Trip opens.</string>
+    <string name="declaration_microphone_drives_trip">What your microphone hears, turned into four loudness numbers about 20 times a second while Listen uses it. They set the graph\'s pace, the rune\'s dance, the keys\' dance, how Lines\' frame and tree move, and how the display in Trip moves, and nothing else. Glass keeps none of it.</string>
+</resources>

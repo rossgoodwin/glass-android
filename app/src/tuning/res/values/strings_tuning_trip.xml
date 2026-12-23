@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip in the tuning panel: in the Debug and Beta builds only (this folder is not in Release). As on iOS. -->
+<resources>
+    <string name="tuning_trip">Trip</string>
+    <string name="tuning_trip_carry">Carry on with the flight kept</string>
+    <string name="tuning_trip_hold">Hold over the Earth</string>
+    <string name="tuning_trip_moon">To the Moon</string>
+    <string name="tuning_trip_mars">To Mars</string>
+    <string name="tuning_trip_ceres">To Ceres</string>
+    <string name="tuning_trip_jupiter">Past Jupiter, on to Neptune</string>
+    <string name="tuning_trip_titan">To Titan</string>
+    <string name="tuning_trip_note">Tilt the phone to steer once you take the controls; the throttle is on the right. A new start replaces the flight kept.</string>
+</resources>
