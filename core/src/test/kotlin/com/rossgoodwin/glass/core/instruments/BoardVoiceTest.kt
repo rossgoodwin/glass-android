@@ -64,7 +64,7 @@ class BoardVoiceTest {
         val said = InstrumentVoice.all(r) { true }.toMap()
         assertEquals(InstrumentVoice.Said.Pressure(1017, "falling"), said["baro"])
         assertEquals(InstrumentVoice.Said.Wind(250, 12), said["wind"])
-        assertEquals(InstrumentVoice.Said.Air(-2), said["temp"])
+        assertEquals(InstrumentVoice.Said.Air(-2, -2.4), said["temp"])
         assertEquals(InstrumentVoice.Said.Cloud(88), said["cloud"])
         assertEquals(InstrumentVoice.Said.Sea(true), said["tide"])
         assertEquals(InstrumentVoice.Said.Board(BoardVoice.Said.Kp("1.7")), said["kp"])

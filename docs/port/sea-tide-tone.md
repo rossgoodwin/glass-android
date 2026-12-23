@@ -21,7 +21,7 @@ From Glass for iOS at `8dd2a28` (the first port was from `85dac71`).
   for each source. `Skyward` hands it the time the tone was last heard from the board as that time, and leaves the
   tone out once its reading is past two hours by its own age. The rule is the same as on iOS; it is applied each time
   the hub hands readings over (at least once a minute), so the tone can leave up to a minute late.
-- **The region.** Read from the phone's first locale (`phoneRegion`), on the phone, and sent nowhere.
+- **The region.** Read from the phone's own locale (`UnitsBook.phone().region`, the one reading the units go by), on the phone, and sent nowhere.
 - **The tables.** `app/src/main/assets/tide/`, read on the hub's worker thread at the first round with a place.
 - **The ring's figures.** The iOS tests that read the ring's text and dots run against the holder in core
   (`Readings.old`, `Readings.have`) and against the ring itself in the app (`SeaToneTest`).

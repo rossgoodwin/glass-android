@@ -44,6 +44,6 @@ From Glass for iOS at `8dd2a28` (the changes since `85dac71`).
   hands the words to whichever service the phone carries (Google's, on most phones). Glass gives it the words typed,
   asks for one answer, and names the phone's language. Where `Geocoder.isPresent()` says there is none, the field
   takes a latitude and longitude only and says so.
-- **Units.** The field starts in feet or meters by `metric: Boolean`, a parameter. Until the app's units are wired
-  in, `AltitudeBook.metric()` answers by the phone's country.
+- **Units.** The field starts in feet or meters by `metric: Boolean`, a parameter. The app hands it
+  `UnitsBook.metric()`: feet where the phone measures the US way, meters everywhere else.
 - **Not kept as iOS keeps it.** iOS keeps the typed place as encoded data; here it is JSON text, two decimals.

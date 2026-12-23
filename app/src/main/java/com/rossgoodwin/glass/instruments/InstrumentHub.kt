@@ -1,5 +1,7 @@
 package com.rossgoodwin.glass.instruments
 
+import com.rossgoodwin.glass.senses.SensesBook
+import com.rossgoodwin.glass.core.senses.Senses
 import android.content.Context
 import android.hardware.SensorManager
 import android.os.Handler
@@ -10,6 +12,7 @@ import com.rossgoodwin.glass.BuildConfig
 import com.rossgoodwin.glass.core.instruments.Readings
 import com.rossgoodwin.glass.core.instruments.Tone
 import com.rossgoodwin.glass.core.instruments.Weather
+import com.rossgoodwin.glass.units.UnitsBook
 import com.rossgoodwin.glass.sky.Readings as SkyReadings
 
 /*
@@ -30,8 +33,9 @@ class InstrumentHub(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val app = context.applicationContext
-    val pressure = PressureSource(book, app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
-    private val works = Works(WeatherSource(net, BuildConfig.VERSION_NAME), BoardSource(net) { phoneRegion(app) }, SeaSource(net) { TideTables.read(app.assets) }, pressure)
+    // where no barometer reports (core's Senses, by the app's SensesBook), Pressure has no sensor to read
+    val pressure = PressureSource(book, if (Senses.pressure(SensesBook.report(app))) app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager else null)
+    private val works = Works(WeatherSource(net, BuildConfig.VERSION_NAME), BoardSource(net) { UnitsBook.phone().region }, SeaSource(net) { TideTables.read(app.assets) }, pressure)
     private val main = Handler(Looper.getMainLooper())
     private var thread: HandlerThread? = null
     private var worker: Handler? = null

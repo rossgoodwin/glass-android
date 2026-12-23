@@ -10,6 +10,7 @@ import com.rossgoodwin.glass.sky.Instruments
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import com.rossgoodwin.glass.units.UnitsBook
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -134,10 +135,11 @@ class SeaToneTest {
     }
 
     @Test fun thePhonesRegionIsItsLocales() {
-        assertEquals("US", phoneRegion(c))
+        // the one reading of the phone's region, the units' (UnitsBook): the tone's pick goes by it
+        assertEquals("US", UnitsBook.phone(java.util.Locale.US).region)
+        assertEquals("FR", UnitsBook.phone(java.util.Locale.FRANCE).region)
+        assertNull(UnitsBook.phone(java.util.Locale.ENGLISH).region)
     }
-
-    @Test @Config(qualifiers = "fr-rFR") fun aFrenchPhonesRegion() { assertEquals("FR", phoneRegion(c)) }
 
     // ---------------------------------------------------------------- the cards' words
     @Test fun aDistanceInKilometersOrMiles() {

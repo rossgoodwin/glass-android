@@ -25,6 +25,7 @@ import java.util.Locale
  *   UnitsBook.forget(book)          back to the phone's
  *   UnitsBook.phone()               what the phone says (its region is the news tone's too)
  *   UnitsBook.distance(km)          "59 km" or "37 mi", as the phone measures
+ *   UnitsBook.metric()              kilometers and meters, or miles and feet where the phone measures the US way
  *
  * Nothing here reaches the network or a sensor: the locale and the preferences only.
  */
@@ -72,6 +73,10 @@ object UnitsBook {
     /** The unit in use: the choice, else the phone's. */
     fun now(book: Book, l: Locale = locale()): TempUnit = Units.now(chosen(book), phone(l))
     fun now(c: Context): TempUnit = now(Book.of(c))
+
+    /** Whether lengths read in meters and kilometers: everywhere but where the phone measures the US way (feet and
+     *  miles there). The Sea's distance and the typed altitude's first unit both go by it. */
+    fun metric(l: Locale = locale()): Boolean = !Units.miles(phone(l))
 
     /** A distance in whole kilometers or miles, as the phone measures (1 at least), in the phone's own short form:
      *  "59 km", "37 mi". Kilometers everywhere but where the phone measures the US way. */

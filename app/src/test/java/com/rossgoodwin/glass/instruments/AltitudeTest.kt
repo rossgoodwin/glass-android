@@ -12,6 +12,7 @@ import com.rossgoodwin.glass.core.instruments.TypedAltitude
 import com.rossgoodwin.glass.core.instruments.TypedAltitude.From
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import com.rossgoodwin.glass.units.UnitsBook
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -78,7 +79,9 @@ class AltitudeTest {
     }
 
     @Test fun feetOnlyWhereHeightsAreMeasuredInThem() {
-        assertFalse(AltitudeBook.metric(Locale.US)); assertTrue(AltitudeBook.metric(Locale.UK)); assertTrue(AltitudeBook.metric(Locale.FRANCE))
+        // the app's units decide (UnitsBook): feet where the phone measures the US way, meters everywhere else
+        assertFalse(UnitsBook.metric(Locale.US)); assertTrue(UnitsBook.metric(Locale.UK)); assertTrue(UnitsBook.metric(Locale.FRANCE))
+        assertTrue("a US phone set to metric", UnitsBook.metric(Locale.forLanguageTag("en-US-u-ms-metric")))
     }
 
     // ---------------------------------------------------------------- which altitude
