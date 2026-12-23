@@ -10,31 +10,44 @@ import java.time.format.DateTimeParseException
  * their one rule. A reading the board sends as null leaves the holder's last one, which goes on ageing: a source that
  * stops answering holds its last reading.
  *
+ * The news tone comes twice: `tone` from news in English, `world` from news in every language. The phone draws one
+ * of them, picked on the phone from its region setting (Tone.kt). A board from before `world` sends none, and the
+ * English tone is drawn.
+ *
  * Asking: the app asks the board's one address itself, with a request that carries nothing (`headers`: no cookie, no
  * language of the user's, no version of the phone's), only while the glass shows, and no more often than the board
  * changes (`Asking`). What comes back goes into the ring's holder and nowhere else; the app keeps none of it.
  *
- * The answer: { kp: { v, fetched }, tone: { z, fetched, source }, hush: { v, fetched } }, each null when never had.
+ * The answer: { kp: { v, fetched }, tone: { z, fetched, source }, hush: { v, fetched }, world: { z, fetched, source } },
+ * each null when never had. `world` is the news tone again, from every language; an older board sends none.
  */
-data class Board(val kp: One?, val tone: One?, val hush: One?) {
+data class Board(val kp: One?, val tone: One?, val hush: One?, val world: One? = null) {
     /** v: Kp, or the chatter's posts a second. z: the news tone. source: the tone's, search or files. */
     data class One(val v: Double?, val z: Double?, val fetched: String, val source: String?)
 
-    /** Into the holder. A reading's time never goes back past the holder's own last answer for it. */
-    fun apply(r: Readings) {
-        fun put(one: One?, src: String, value: Double?, set: (Double) -> Unit) {
-            if (one == null || value == null) return
-            val t = ms(one.fetched) ?: return
-            val had = r.got[src]; if (had != null && had > t) return
+    /** Into the holder. A reading's time never goes back past the holder's own last answer for it. The tone is the one
+     *  the phone's region picks (Tone.pick): with no region given, the English one. With the phone's time (`now`), the
+     *  tone is also marked as heard from the board just now, which is what its dots go by (Readings.old). Gives back
+     *  the tone that went into the holder, for the card; null when none did. */
+    fun apply(r: Readings, region: String? = null, now: Long? = null): Tone.Shown? {
+        fun put(one: One?, src: String, value: Double?, set: (Double) -> Unit): Long? {
+            if (one == null || value == null) return null
+            val t = ms(one.fetched) ?: return null
+            val had = r.got[src]; if (had != null && had > t) return null
             set(value); r.got[src] = t
+            return t
         }
         put(kp, "spc", kp?.v) { r.kp = it }
-        put(tone, "tone", tone?.z) { r.tone = it }
+        val news = Tone.pick(this, region, now ?: 0)
+        val placed = put(news?.one, "tone", news?.one?.z) { r.tone = it }
+        // the board handed a tone over, this one or an older one than the holder's: either way it is answering
+        if (now != null && news != null && r.tone != null) r.heard["tone"] = now
         put(hush, "hush", hush?.v) { r.hush = it }
+        return if (news != null && placed != null) Tone.Shown(news.why, placed) else null
     }
 
-    /** The newest of the three readings' times, ms: when the board last looked and something answered. */
-    val newest: Long? get() = listOfNotNull(kp, tone, hush).mapNotNull { ms(it.fetched) }.maxOrNull()
+    /** The newest of the readings' times, ms: when the board last looked and something answered. */
+    val newest: Long? get() = listOfNotNull(kp, tone, hush, world).mapNotNull { ms(it.fetched) }.maxOrNull()
 
     companion object {
         /** The board's address for the three. */
@@ -48,7 +61,7 @@ data class Board(val kp: One?, val tone: One?, val hush: One?) {
                 val f = e["fetched"] as? String ?: throw Json.Bad("$k has no time")
                 return One(Json.num(e["v"]), Json.num(e["z"]), f, e["source"] as? String)
             }
-            return Board(one("kp"), one("tone"), one("hush"))
+            return Board(one("kp"), one("tone"), one("hush"), one("world"))
         }
 
         /** The board's times, ISO 8601 with or without milliseconds, as milliseconds since 1970. */

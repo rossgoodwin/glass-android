@@ -57,7 +57,12 @@ object InstrumentWords {
         is InstrumentVoice.Said.Wind -> c.getString(R.string.weather_voice_wind, said.from, said.knots)
         is InstrumentVoice.Said.Air -> c.getString(R.string.weather_voice_temp, said.celsius)
         is InstrumentVoice.Said.Cloud -> c.getString(R.string.weather_voice_cloud, said.percent)
-        is InstrumentVoice.Said.Sea -> c.getString(if (said.rising) R.string.sea_voice_rising else R.string.sea_voice_falling)
+        is InstrumentVoice.Said.Sea -> c.getString(when {
+            said.rising && said.tide -> R.string.sea_voice_rising_tide
+            said.rising -> R.string.sea_voice_rising
+            said.tide -> R.string.sea_voice_falling_tide
+            else -> R.string.sea_voice_falling
+        })
         is InstrumentVoice.Said.Board -> when (val b = said.said) {
             is BoardVoice.Said.Kp -> c.getString(R.string.board_voice_kp, b.figure)
             is BoardVoice.Said.ToneUp -> c.getString(R.string.board_voice_tone_up, b.figure)

@@ -3,6 +3,8 @@ package com.rossgoodwin.glass.core.instruments
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
 
 /*
  * The plain holder of readings the instruments read, as Glass for iOS keeps it. Nothing here fetches anything: whatever
@@ -19,8 +21,12 @@ class Readings {
         val tempC: Double? = null,
         val cloud: Double? = null,       // whole percent
     )
-    /** The sea's level by the hour (gaps as null), the hour that is now, and whether it is rising or falling. */
-    data class Sea(val sl: List<Double?>, val i: Int, val state: String)
+    /** The sea's level by the hour (gaps as null), the hour that is now, and whether it is rising or falling. `from`
+     *  is where it comes from: NOAA's forecast (tide and surge together), or the tide alone worked out on the phone
+     *  from a gauge's constants or the open coast's model (Tide.kt), with no surge and no weather in it. */
+    data class Sea(val sl: List<Double?>, val i: Int, val state: String, val from: SeaTier = SeaTier.NOAA) {
+        val tide: Boolean get() = from != SeaTier.NOAA
+    }
 
     var wx: Wx? = null
     var kp: Double? = null
@@ -30,6 +36,9 @@ class Readings {
     /** When each source last answered, in milliseconds: by instrument (baro, wind, temp, cloud) or by source (gnd, spc,
      *  tone, hush). A source with no time counts as fresh. */
     val got = HashMap<String, Long>()
+    /** When this phone last had a reading handed to it, by the same names, on the phone's own clock. Only the news
+     *  tone sets it (Board.apply): its dots go by this, not by the reading's age, so the feed's own lag draws whole. */
+    val heard = HashMap<String, Long>()
 
     companion object {
         /** The eight, in the ring's order. */
@@ -54,6 +63,15 @@ class Readings {
     /** How old an instrument's reading is: by its own time, or its source's; none counts as fresh. */
     fun age(id: String, now: Long): Long { val t = got[id] ?: got[GAUGE_SRC[id]] ?: return 0L; return now - t }
 
+    /** How far into dots an instrument's drawing has gone: 0 whole, 1 all dots. An instrument whose holder says when
+     *  the phone last heard it (`heard`, the news tone alone) goes by that, so a reading the board is still handing
+     *  over draws whole however far its feed runs behind, and the dots mean the board has stopped answering this
+     *  phone. It still leaves by its reading's age (have). */
+    fun old(id: String, now: Long): Double {
+        val a = heard[id]?.let { now - it } ?: age(id, now)
+        return max(0.0, min(1.0, (a - AGE_DOT).toDouble() / (AGE_GONE - AGE_DOT)))
+    }
+
     /** Whether the ring draws the instrument: it has a figure, and the figure is no older than AGE_GONE. */
     fun have(id: String, now: Long): Boolean {
         if (age(id, now) > AGE_GONE) return false
@@ -70,3 +88,6 @@ class Readings {
         }
     }
 }
+
+/** The Sea's tiers, named apart from the holder's own Sea. */
+typealias SeaTier = Sea.Tier

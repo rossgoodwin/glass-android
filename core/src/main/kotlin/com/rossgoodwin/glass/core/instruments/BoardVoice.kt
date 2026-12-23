@@ -63,7 +63,8 @@ object InstrumentVoice {
         data class Air(val celsius: Int) : Said()
         /** Whole percent. */
         data class Cloud(val percent: Int) : Said()
-        data class Sea(val rising: Boolean) : Said()
+        /** Rising or falling; `tide` when it is the tide alone, worked out on the phone. */
+        data class Sea(val rising: Boolean, val tide: Boolean = false) : Said()
         /** One of the board's three. */
         data class Board(val said: BoardVoice.Said) : Said()
         object Empty : Said()
@@ -88,7 +89,7 @@ object InstrumentVoice {
             "wind" -> { val d = w?.windDir; val k = w?.windKt; if (d == null || k == null) Said.Empty else Said.Wind(d.toInt(), k.toInt()) }
             "temp" -> w?.tempC?.let { Said.Air(it.roundToInt()) } ?: Said.Empty
             "cloud" -> w?.cloud?.let { Said.Cloud(it.toInt()) } ?: Said.Empty
-            "tide" -> r.sea?.let { Said.Sea(it.state == "rising") } ?: Said.Empty
+            "tide" -> r.sea?.let { Said.Sea(it.state == "rising", it.tide) } ?: Said.Empty
             "kp", "tone", "hush" -> when (val s = BoardVoice.said(id, r, true)) { BoardVoice.Said.Empty -> Said.Empty; else -> Said.Board(s) }
             else -> Said.Empty
         }

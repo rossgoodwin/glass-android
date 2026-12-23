@@ -1,0 +1,17 @@
+The tide tables in Glass
+
+gauges.bin: tide gauges' harmonic constants, from
+  Hart-Davis, M., Dettmering, D., Seitz, F. (2025). TICON-4: TIdal CONstants based on GESLA-4 sea-level records.
+  SEANOE. doi:10.17882/109129
+  Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Changes made: selected and reduced (coastal gauges, one to a place, 38 constituents, amplitudes to the
+  millimeter and phases to the hundredth of a degree).
+
+coast.bin: the open coast's tide, from
+  Hart-Davis, M. G., Piccioni, G., Dettmering, D., Schwatke, C., Passaro, M., Seitz, F. (2021). EOT20: a global
+  Empirical Ocean Tide model from multi-mission satellite altimetry. SEANOE. doi:10.17882/79489
+  Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Changes made: selected and reduced (the model's cells along the coast, about one every 20 kilometers,
+  9 constituents, amplitudes to the millimeter and phases to the hundredth of a degree).
+
+Glass works the tide out on the phone from these constants. Neither table's authors have checked or endorsed it.

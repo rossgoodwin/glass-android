@@ -12,8 +12,10 @@ import kotlin.test.assertTrue
 
 /*
  * The Sea, read on the phone from the board's copy. The copy is the board's own output (sea.bin, from six real places
- * of NOAA's 2026-12-05 00z run and the 18z before it); the twin is an independent reading of it (sea-twin.json); and
- * the truth is NOAA's own six-minute levels for the same places (sea-truth.json).
+ * of NOAA's 2026-12-05 00z run and the 18z and 12z before it); the twin is an independent reading of it
+ * (sea-twin.json); and the truth is NOAA's own six-minute levels for the same places from the run's time on
+ * (sea-truth.json). Each of the copy's hours is NOAA's own figure at that hour; the bounds below would catch a copy
+ * whose hours ran six minutes off (Brest, 11 cm at worst).
  */
 class SeaTest {
     companion object {
@@ -58,8 +60,8 @@ class SeaTest {
                 val m = Json.num(any) ?: continue; val got = Sea.level(copy.series(j), 12 + k / 10.0) ?: continue
                 val e = abs(got - m * 100); worst = max(worst, e); all.add(e)
             }
-            // Anchorage's tide rises fastest (a 9 m range): 28 cm at worst there
-            assertTrue(worst < (if (j == 2) 30 else 6), "place $j: $worst")
+            // Anchorage's tide rises fastest (a 9 m range): 17 cm at worst there, under 4 cm at the others
+            assertTrue(worst < (if (j == 2) 20 else 4), "place $j: $worst")
         }
         assertTrue(sqrt(all.sumOf { it * it } / all.size) < 3, "RMS over the five places, Anchorage included")
         assertEquals(5 * 481, all.size)
@@ -70,7 +72,9 @@ class SeaTest {
         assertEquals(0, brest.place); assertTrue(brest.km < 2)
         assertEquals(1, assertNotNull(Sea.nearest(copy, 40.75, -73.99), "Manhattan, 5 km from the Battery").place)
         assertNull(Sea.nearest(copy, 48.86, 2.35), "Paris, inland: nothing")
-        assertNull(Sea.nearest(copy, 48.0, -4.0), "60 km from Brest: past the limit")
+        val near = assertNotNull(Sea.nearest(copy, 48.0, -4.0), "about 55 km from Brest: within the limit")
+        assertEquals(0, near.place); assertEquals(55.0, near.km, 5.0)
+        assertNull(Sea.nearest(copy, 47.6, -3.0), "about 140 km from Brest: past it")
         assertEquals(111.19, Sea.km(0.0, 0.0, 0.0, 1.0), 0.01)
     }
 
@@ -111,6 +115,34 @@ class SeaTest {
         a.asked(); a.answered(c, c.fetched + 6 * H + 60000)   // the same copy: the run hadn't landed
         assertEquals(c.fetched + 7 * H + 60000, a.due(true, true, 0), "then hourly, as the board looks")
         a.asked(); a.failed(1000)
-        assertEquals(1000 + 30 * 60000L, a.due(true, true, 2000))
+        assertEquals(1000 + 60000L, a.due(true, true, 2000), "a minute after a failure")
+        a.again()
+        assertEquals(1000 + 60000L, a.due(true, true, 2000), "with a copy held, again waits as before")
+    }
+
+    @Test fun aFailureWaitsLongerEachTimeAndAgainAsksAtOnce() {
+        assertEquals(listOf(1L, 2, 4, 8, 16, 30, 30), (1..7).map { Sea.wait(it) / 60000 })
+        val a = Sea.Asking()
+        a.asked(); a.failed(0)
+        assertEquals(60000L, a.due(true, true, 10))
+        a.asked(); a.failed(60000)
+        assertEquals(60000L + 2 * 60000, a.due(true, true, 60010))
+        a.again()
+        assertEquals(70000L, a.due(true, true, 70000), "no copy yet: a new place or Try again asks now")
+        a.asked(); a.again()
+        assertNull(a.due(true, true, 70001), "never while one is out")
+        a.failed(80000)
+        assertEquals(80000L + 4 * 60000, a.due(true, true, 80001), "the misses still count")
+        a.asked(); a.answered(copy, 90000)
+        assertEquals(0, a.misses)
+    }
+
+    @Test fun theTiersKeysAndTheVoice() {
+        assertEquals(listOf("sea.card.line", "sea.card.line.gauge", "sea.card.line.model"), Sea.Tier.entries.map { it.lineKey })
+        assertEquals(listOf("sea.card.from", "sea.card.from.gauge", "sea.card.from.model"), Sea.Tier.entries.map { it.fromKey })
+        assertEquals("sea.voice.empty", Sea.voiceKey(null))
+        assertEquals("sea.voice.rising", Sea.voiceKey(Readings.Sea(emptyList(), 0, "rising")))
+        assertEquals("sea.voice.falling.tide", Sea.voiceKey(Readings.Sea(emptyList(), 0, "falling", Sea.Tier.MODEL)))
+        assertEquals(InstrumentVoice.Said.Sea(true, true), InstrumentVoice.said("tide", Readings().also { it.sea = Readings.Sea(emptyList(), 0, "rising", Sea.Tier.GAUGE) }, true))
     }
 }

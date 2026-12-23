@@ -1,9 +1,11 @@
 package com.rossgoodwin.glass.core.instruments
 
 import java.nio.ByteBuffer
+import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToLong
 import kotlin.math.sin
@@ -15,13 +17,13 @@ import kotlin.math.sqrt
  * phone's, and the level at any moment between the copy's hours. The asking is the app's.
  *
  * The copy: STOFS-2D-Global's forecast places (about 1,700), each with a level every hour in whole centimeters, from
- * 12 hours before NOAA's run to 48 after. Big-endian: "SEA1", t0 (float64, seconds since 1970: the first hour), fetched
+ * 12 hours before NOAA's run to 48 after, each NOAA's own figure at that hour. Big-endian: "SEA1", t0 (float64, seconds since 1970: the first hour), fetched
  * (float64, seconds), hours (uint16), places (uint16), then each place's latitude and longitude (float32 each), then
  * each place's levels (int16 each, place by place).
  *
  * In time: a Catmull-Rom curve through the four hours around the moment (straight between the two at either end of
- * the copy). In space: the nearest place alone, within LIMIT; with none that near, the Sea stands empty (inland, and
- * much of the world's coast).
+ * the copy). In space: the nearest place alone, within LIMIT; with none that near, the tide alone stands in where a
+ * gauge or the open coast lies in reach (Tide.kt), and the Sea stands empty inland.
  *
  * The ring draws 25 hours with a dot for now: the levels at now - 12 h to now + 12 h, so the dot sits on the level
  * now, at the middle, and the line moves with the clock.
@@ -29,8 +31,10 @@ import kotlin.math.sqrt
 object Sea {
     /** The board's address for the copy. */
     const val URL = "https://board.rossgoodwin.com/sea"
-    /** The farthest a forecast place may be from the phone and still stand for its sea (km). */
-    const val LIMIT = 25.0
+    /** The farthest a forecast place may be from the phone and still stand for its sea (km). NOAA's places lie up to
+     *  about 60 km apart along open coasts, where the tide runs within minutes and centimeters for that far. The card
+     *  says how far the place is, so a town up a bay or river can tell its water may keep other times. */
+    const val LIMIT = 75.0
     /** An hour the copy has no level for. */
     const val NONE: Short = -32768
     /** NOAA runs the forecast every six hours; the board's copy changes no more often. */
@@ -39,10 +43,28 @@ object Sea {
     const val SPAN = 12
     /** The board looks for a new run once an hour. */
     const val LOOK = 3600 * 1000L
-    const val RETRY = 30 * 60 * 1000L
+    /** The first wait after a failure, doubled for each failure in a row, up to RETRY_MAX. */
+    const val RETRY = 60 * 1000L
+    const val RETRY_MAX = 30 * 60 * 1000L
+    /** The wait after `misses` failures in a row. */
+    fun wait(misses: Int): Long = min(RETRY_MAX, RETRY shl max(0, min(misses - 1, 10)))
     /** The ring's instrument and its source's name. */
     const val GAUGE = "tide"
     const val SOURCE = "gnd"
+
+    /** Where the ring's sea comes from, the first that answers: NOAA's forecast place; a tide gauge's constants; the
+     *  open coast's tide model (the last two the tide alone, Tide.kt). */
+    enum class Tier(val raw: String) {
+        NOAA("noaa"), GAUGE("gauge"), MODEL("model");
+        /** The card's first line, and its line saying how far the place lies (a format: the distance). */
+        val lineKey: String get() = if (this == NOAA) "sea.card.line" else "sea.card.line.$raw"
+        val fromKey: String get() = if (this == NOAA) "sea.card.from" else "sea.card.from.$raw"
+    }
+    /** A screen reader's value for the Sea: rising or falling, said as the tide alone when it is, or no reading. */
+    fun voiceKey(s: Readings.Sea?): String {
+        if (s == null) return "sea.voice.empty"
+        return (if (s.state == "rising") "sea.voice.rising" else "sea.voice.falling") + (if (s.tide) ".tide" else "")
+    }
 
     class Bad(what: String) : Exception(what)
 
@@ -74,16 +96,26 @@ object Sea {
         return 6371 * 2 * asin(min(1.0, sqrt(h)))
     }
 
-    class Near(val place: Int, val km: Double)
+    data class Near(val place: Int, val km: Double)
 
     /** The forecast place nearest the phone, if one lies within LIMIT. */
-    fun nearest(c: Copy, lat: Double, lon: Double): Near? {
-        var best: Near? = null
-        for (j in 0 until c.places) {
-            val d = km(lat, lon, c.lat[j].toDouble(), c.lon[j].toDouble())
-            if (d <= LIMIT && d < (best?.km ?: Double.POSITIVE_INFINITY)) best = Near(j, d)
+    fun nearest(c: Copy, lat: Double, lon: Double): Near? = nearest(c.lat, c.lon, lat, lon)
+
+    /** The nearest of any list of places, if one lies within `limit` (the tide's gauges use it too, Tide.kt). */
+    fun nearest(lats: FloatArray, lons: FloatArray, lat: Double, lon: Double, limit: Double = LIMIT): Near? =
+        within(lats, lons, lat, lon, limit).firstOrNull()
+
+    /** Every place of a list within `limit`, nearest first. A list of tens of thousands costs a millisecond or two:
+     *  a place more than the limit north or south is passed over before any trigonometry. */
+    fun within(lats: FloatArray, lons: FloatArray, lat: Double, lon: Double, limit: Double = LIMIT): List<Near> {
+        val band = (limit / 111.0).toFloat(); val la = lat.toFloat()
+        val out = ArrayList<Near>()
+        for (j in 0 until min(lats.size, lons.size)) {
+            if (!(abs(lats[j] - la) <= band)) continue
+            val d = km(lat, lon, lats[j].toDouble(), lons[j].toDouble())
+            if (d <= limit) out.add(Near(j, d))
         }
-        return best
+        return out.sortedBy { it.km }
     }
 
     /** The level (cm) at hour `x` counted from the copy's first hour (fractions between), or null outside the copy or
@@ -123,19 +155,25 @@ object Sea {
         var fetched: Long? = null; private set
         var answered: Long? = null; private set
         var failed: Long? = null; private set
+        /** Failures in a row since the last answer: each doubles the wait before the next ask (RETRY, up to RETRY_MAX). */
+        var misses = 0; private set
         var out = false; private set
 
         /** Only while the glass shows, with a place known; on showing with no copy; then once NOAA's next run can have
          *  reached the board (the copy's own time and RUN), and no sooner than an hour after the last answer, which is
-         *  how often the board looks; half an hour after a failure. */
+         *  how often the board looks. After a failure, a minute, then two, four, up to half an hour: one download lost
+         *  as the app leaves the screen must not hold the Sea dark for half an hour. */
         fun due(showing: Boolean, placed: Boolean, now: Long): Long? {
             if (!showing || !placed || out) return null
-            failed?.let { return it + RETRY }
+            failed?.let { return it + wait(misses) }
             val a = answered ?: return now
             return maxOf((fetched ?: a) + RUN, a + LOOK)
         }
         fun asked() { out = true }
-        fun answered(c: Copy?, now: Long) { out = false; failed = null; answered = now; fetched = c?.fetched }
-        fun failed(now: Long) { out = false; failed = now }
+        fun answered(c: Copy?, now: Long) { out = false; failed = null; misses = 0; answered = now; fetched = c?.fetched }
+        fun failed(now: Long) { out = false; failed = now; misses += 1 }
+        /** With no copy yet: a new place, Try again, or the glass back on screen asks at once, whatever wait a failure
+         *  left (never while an ask is out, and never once a copy is held: that one waits for NOAA as before). */
+        fun again() { if (answered == null) failed = null }
     }
 }
