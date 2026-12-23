@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- New words for the usage clock, the pass's clock under the rune, "Have a code?" and the boarding pass for hours of
+     use. The iOS app's approved words, with the store's name changed where it is a fact about the store. Every string
+     that differs from iOS is a draft for the author: docs/words/fares-clocks.md. -->
+<resources>
+    <string name="fares_perDay_use">%1$s a day of use</string>
+    <string name="fares_code">Have a code?</string>
+    <string name="fares_code_open">Open</string>
+    <string name="fares_code_closed">Closed</string>
+    <string name="fares_code_note">A code opens Forever, the same as buying it. You type it into Google Play\'s own screen, and from then on it\'s a purchase on your Google Account like any other, so Restore Purchases brings it back on any device you sign in to.</string>
+    <string name="fares_code_redeem">Redeem Code</string>
+    <string name="pass_until">Until %1$s</string>
+    <string name="pass_voice">Boarding pass</string>
+    <string name="pass_voice_down">%1$s of use left</string>
+    <string name="pass_voice_up">Running for %1$s. Ends %2$s.</string>
+    <string name="pass_voice_hint">Shows when the pass ends</string>
+    <string name="live_use">Hours of use left</string>
+</resources>
