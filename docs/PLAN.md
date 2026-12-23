@@ -33,8 +33,10 @@ finish, by hand. Nothing here has run on a real phone yet.
    *Done, walked with a mock location* (the emulator's own gives none to a coarse request).
 4. **Instruments.** The barometer, MET Norway, the board, the sea; a spoken line for each of the eight.
    *Done; all eight drew live readings on the emulator. TalkBack not walked.*
-5. **The rune keyboard and the ledger.** *Done, walked.* A tap on the rune opens its introduction once, the
-   keyboard after.
+5. **The rune keyboard and the ledger.** *Done.* The rune's introduction comes by itself 8 seconds into the
+   second open; from then the user's rune stands at the bottom start, and a tap there, or on the rune at the middle,
+   opens the keyboard. (Version codes 1 and 2 had only the tap at the middle, under the apple, so nobody met the rune
+   and neither Lines nor the flight, which wait on it, ever came.)
 6. **Fares.** Play Billing, six passes, the boarding pass as an ongoing notification. *Built and tested against a
    stand-in for Play; the fare screen walked. No real purchase yet: that needs the Play Console (gate 9).* Debug
    builds take a pass from `--ei fare.minutes N`.
@@ -68,7 +70,7 @@ the table but Lines, the flight on a walk of its own. Twelve faults were seen an
 | The camera sky; what the keys, the apple and the hinge feel like | In, wired. No sight ring yet |
 | App shortcuts; tablets and large screens; a larger widget | In, wired |
 | The Pilot's notes | The band is wired at the foot of the Instruments card; the compass sky's line shows. No note is written: Google's library for the phone's model reports its own use to Google, so it was left out (`docs/port/notes-model.md`). Settled by the author, 2026-12-23: the notes stay off |
-| The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its card comes at an open after Lines' has; its door stands above Lines' at the bottom start |
+| The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its card comes at an open after Lines' has; its door stands above Lines', which stands above the rune, at the bottom start |
 | Lines (the story gate): its card, door, screen, shutter and Tree widget | In, wired, where the build has the story. The story is kept outside this repository and copied in for the author's builds (`docs/port/lines.md`); a build without it has no Lines |
 
 ### Not in this build
@@ -126,8 +128,8 @@ to keep it true.
   and Glass in Brightly, the clock and the battery stay white on Brightly's white ground, so they can't be read. With
   the phone in light mode they're dark, as they should be. Likely cause: `enableEdgeToEdge()` in `MainActivity.onCreate`
   picks the icons' color from the phone's theme, not from the look. The fix: set the icons from the look each time it
-  changes (dark in Brightly, light in Darkly and over the camera). Check the other way round too, the phone in light
-  mode and Glass in Darkly, which wasn't looked at.
+  changes (dark in Brightly, light in Darkly and over the camera). The other way round is wrong too (seen
+  2026-12-23, version code 3): the phone in light mode and Glass in Darkly, the clock is black on Darkly's black.
 
 ## On hardware: the first phone's checklist
 
@@ -172,10 +174,12 @@ to keep it true.
 - Astrology: the sheet at half height with the glass above it; flip Read, Draw and Houses.
 - The flight: share a certificate and open the PDF (four faces, no producer, no date); take the controls and lean
   the phone; the hum with no click under the radio; an arrival's notice with the phone asleep, and how late it is.
+- The rune: at the second open, touch nothing. Its introduction rises about 8 seconds in; close it and the rune
+  stands at the bottom start. A tap there opens the keyboard.
 - Lines (a build with the story): keep a first rune, leave Glass and come back: Lines' card. Open it, answer a few
   forks; Listen from its top row and watch the frame and the tree move; the shutter and its
   share sheet; the Tree widget before and after a walk, and its tap. Leave again and come back: the flight's card.
-- The two doors at the bottom start: each easy to hit with a thumb, neither under the gesture bar's swipe, and
+- The rune and the two doors at the bottom start: each easy to hit with a thumb, neither under the gesture bar's swipe, and
   whether they read as doors at all. With TalkBack: "Lines" and the flight's, each a button.
 - The flight's notices, timed: set a crash warning of 5 minutes on a course into a body about 20 minutes off and
   leave Glass, the screen on. The warning should come within ten seconds before "5 minutes" and never after; the
