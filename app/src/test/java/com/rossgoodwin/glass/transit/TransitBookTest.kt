@@ -17,7 +17,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -92,7 +91,6 @@ class TransitBookTest {
 
     /** From the iOS app's testTheRadioAndTheHumHaveTheirRow. Waits for the rows to go into core's declaration
      *  (docs/port/transit-wiring.patch): this branch leaves the shared file alone. */
-    @Ignore("needs the declaration's Trip rows, which the wiring adds")
     @Test fun theRadioAndTheHumHaveTheirRow() {
         val row = Declaration.row("tripSound")
         assertNotNull(row)

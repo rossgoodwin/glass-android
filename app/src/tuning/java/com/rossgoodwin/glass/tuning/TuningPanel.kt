@@ -83,6 +83,7 @@ fun TuningPanel(onClose: () -> Unit) {
                 for (k in Tuning.knobs) if (k.section == s) KnobRow(k, t[k.key]) { book.set(k.key, it) }
                 HorizontalDivider()
             }
+            TuningTrip(onClose)
             OutlinedButton(onClick = { send(context, t.file(book.about)) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.tuning_send)) }
             OutlinedButton(onClick = {
                 val read = clip(context)?.let { Tuning.read(it) }

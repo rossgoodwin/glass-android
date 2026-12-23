@@ -29,7 +29,7 @@ class DeclarationTest {
         }
         assertEquals(listOf("purchases"), Declaration.rows(Kind.GOOGLES).map { it.id }, "Google's: the purchase history")
         assertEquals(setOf("motion", "hinge", "barometer", "location", "microphone", "camera"), Declaration.rows(Kind.READ).map { it.id }.toSet())
-        assertEquals(listOf("weather", "board", "geocode"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
+        assertEquals(listOf("weather", "board", "geocode", "tripShared"), Declaration.rows(Kind.SENT).map { it.id }, "what's sent off the phone besides Google's purchases")
     }
 
     @Test fun theRowsAreInTheScreensOrder() {

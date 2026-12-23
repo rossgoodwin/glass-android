@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +96,13 @@ import com.rossgoodwin.glass.risk.RiskBook
 import com.rossgoodwin.glass.risk.RiskScreen
 import com.rossgoodwin.glass.settings.SettingsHost
 import com.rossgoodwin.glass.settings.SettingsRow
+import com.rossgoodwin.glass.transit.TransitCard
+import com.rossgoodwin.glass.transit.TransitDoorButton
+import com.rossgoodwin.glass.transit.TransitDoorGate
+import com.rossgoodwin.glass.transit.TransitFlags
+import com.rossgoodwin.glass.transit.TransitGate
+import com.rossgoodwin.glass.transit.TransitNotices
+import com.rossgoodwin.glass.transit.TransitScreen
 import com.rossgoodwin.glass.ui.GlassTheme
 import com.rossgoodwin.glass.fold.FoldWatcher
 import com.rossgoodwin.glass.listen.Listen
@@ -136,6 +144,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var listen: Listen
     private lateinit var runes: RuneKeys
     private lateinit var camera: CameraSky
+    private lateinit var trip: TransitDoorGate
     private var keys by mutableStateOf(false)               // the rune keyboard is open
     private var ledger by mutableStateOf(false)
     private var settings by mutableStateOf(false)
@@ -181,6 +190,10 @@ class MainActivity : ComponentActivity() {
         runes.onChanged = { glass.read() }
         glass.onRune = { if (!runes.met) want(Layer.RUNE_CARD) else keys = true }
         glass.onInstrument = { id -> instrument(id) }
+        // Trip: its gate reads Lines' record as this open begins (until Lines is merged, the rune's stands in), then
+        // a debug launch's extras, then a tapped notice
+        trip = TransitDoorGate(this); trip.opened(linesMet = runes.met); trip.debug(intent)
+        TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent)
         if (risk) boardStore()
         setContent { GlassTheme(look.brightly && !camera.on) { Flow() } }
     }
@@ -214,6 +227,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         if (AstrologyFlags.apply(intent, book)) glass.read()
+        TransitFlags.apply(intent, this); TransitNotices.of(this).tapped(intent)
         Store.debugMinutes(intent)?.let { store.grant(System.currentTimeMillis() + it * 60_000L) }
         PassFlags.apply(intent, store)
     }
@@ -294,8 +308,18 @@ class MainActivity : ComponentActivity() {
                         refused = !place.allowed() && PlaceBook.asked(book),
                         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.PLACE_CARD)))
                     Layer.RUNE_CARD -> RuneIntroCard(onDone = { wanting = wanting - Layer.RUNE_CARD }, modifier = Modifier.zIndex(Layers.z(Layer.RUNE_CARD)))
+                    Layer.TRIP_CARD -> TransitCard(
+                        onLater = { wanting = wanting - Layer.TRIP_CARD; trip.close(open = false); cards() },
+                        onOpen = { wanting = wanting - Layer.TRIP_CARD; trip.close(open = true) },
+                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).zIndex(Layers.z(Layer.TRIP_CARD)))
                     else -> {}
                 }
+                // Trip's door, over where Lines' door stands, once Trip has come up; and its screen over everything
+                if (trip.met) { runes.version; TransitDoorButton(trip.rune(runes), runes.settings.ends, runes.settings.lineWeight, glass.scene.glass.calm, onOpen = { trip.open() },
+                    modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 20.dp, bottom = 76.dp).size(44.dp)
+                        .zIndex(Layers.z(Layer.DOOR)).alpha(if (up) 1f else 0.35f)) }
+                trip.screen?.let { deck -> TransitScreen(deck, onClose = { trip.shut() }, modifier = Modifier.zIndex(Layers.z(Layer.SCREEN)),
+                    rune = trip.rune(runes), ends = runes.settings.ends, weight = runes.settings.lineWeight) }
                 if (keys) RuneKeysPanel(onDone = { keys = false }, modifier = Modifier.zIndex(Layers.z(Layer.KEYBOARD)))
                 if (ledger) Box(Modifier.fillMaxSize().zIndex(Layers.z(Layer.SCREEN)).background(MaterialTheme.colorScheme.background)) {
                     RuneLedgerScreen(onKeyboard = { ledger = false; keys = true }, onDone = { ledger = false })
@@ -364,6 +388,11 @@ class MainActivity : ComponentActivity() {
      */
     private fun cards() {
         if (intro) return
+        // Trip comes first at the open where it comes up: every other first-time card waits for it
+        if (!AppleIntro.thisOpen) {
+            if (trip.due && runes.met && !keys) { trip.rise(); if (trip.card) wanting = wanting + Layer.TRIP_CARD }
+            if (trip.holding) return
+        }
         val tier = sky ?: Goat.sky(GoatBook.record(book))
         if (AppleIntro.placeCardMay(AppleIntro.thisOpen, AppleIntro.showing, tier) && PlaceBook.wants(this, book) && Layers.clear(Layer.PLACE_CARD, wanting))
             wanting = wanting + Layer.PLACE_CARD
@@ -406,16 +435,18 @@ class MainActivity : ComponentActivity() {
         if ("typedPlace" in ids) TypedPlaceBook.cleared(book, place) { placed() }   // the phone's own place again
         if ("tuning" in ids) TuningDoor.forget(this)            // every switch at the build's default, in use at once
         if ("place" in ids && TypedPlaceBook.seat(book, System.currentTimeMillis())) hub.placed()   // a typed place still stands: it is the place
+        trip.forgot(ids)
         glass.read()
     }
 
     override fun onResume() {
         super.onResume(); resumed = true
+        TransitGate.front = true; TransitNotices.of(this).refresh()
         if (risk) { store.resume(); boarding.sync(store.access, store.banked) }
         look.start(); inks()
         if (risk && sky != null && (!intro || under)) { glass.apple = Knock.opened(this); glass.resume(); camera.shown(true); listen.shown(true); startHub(); fixPlace(); cards() }
     }
-    override fun onPause() { resumed = false; camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
+    override fun onPause() { resumed = false; TransitGate.front = false; TransitNotices.of(this).refresh(); camera.shown(false); Knock.left(this); listen.shown(false); look.stop(); hub.stop(); place.cancel(); glass.pause(); super.onPause() }
     override fun onStart() {
         super.onStart()
         // the sky as the records stand at this open (the declaration may have deleted it): null, and nothing of the glass starts

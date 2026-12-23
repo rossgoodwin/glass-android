@@ -35,6 +35,13 @@ class Book(c: Context) {
         const val ALTITUDE_TYPED = "altitude.typed" // the altitude typed in for Pressure, whole meters
         const val PLACE_TYPED = "place.typed"   // the place typed in, rounded to about a kilometer
         const val TUNING = "tuning.values"      // a Debug or Beta build's tuning panel: the switches set away from their defaults
+        const val TRANSIT_MET = "transit.met"         // that Trip has come up
+        const val TRANSIT_FLIGHT = "transit.flight"   // Trip's flight: the craft, its plan, its log
+        const val TRANSIT_WARNING = "transit.warning" // Trip's crash warning, minutes
+        const val TRANSIT_WARNED = "transit.warned"   // the crash warning last left with Android
+        const val TRANSIT_ASKED = "transit.asked"     // that Trip's notices card brought Android's prompt once
+        const val TRANSIT_RADIO = "transit.radio"     // Trip's radio: off, the songs or the microphone
+        const val TRANSIT_HUM = "transit.hum"         // Trip's engine hum, on or off
         @Volatile private var one: Book? = null
         fun of(c: Context): Book = one ?: synchronized(this) { one ?: Book(c).also { one = it } }
     }

@@ -123,6 +123,10 @@ object Declaration {
         DeclarationRow("cameraAsked", Kind.KEPT, listOf("camera.asked")),
         DeclarationRow("funnel", Kind.KEPT, listOf("glass.funnel")),
         DeclarationRow("tuning", Kind.KEPT, listOf("tuning.values"), panel = true),
+        DeclarationRow("tripMet", Kind.KEPT, listOf("transit.met")),
+        DeclarationRow("trip", Kind.KEPT, listOf("transit.flight", "transit.warning")),
+        DeclarationRow("tripNotices", Kind.KEPT, listOf("transit.warned", "transit.asked")),
+        DeclarationRow("tripSound", Kind.KEPT, listOf("transit.radio", "transit.hum")),
         // read on the phone, kept nowhere
         DeclarationRow("motion", Kind.READ),
         DeclarationRow("hinge", Kind.READ),
@@ -135,6 +139,8 @@ object Declaration {
         DeclarationRow("weather", Kind.SENT),
         DeclarationRow("board", Kind.SENT),
         DeclarationRow("geocode", Kind.SENT),
+        // handed to Android's share sheet when the user shares a certificate, and kept by nobody
+        DeclarationRow("tripShared", Kind.SENT),
         // kept by Google, read by the app
         DeclarationRow("purchases", Kind.GOOGLES),
     )

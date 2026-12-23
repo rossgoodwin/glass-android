@@ -67,7 +67,7 @@ Unless a line says "walked", nothing below has been seen on an emulator or a pho
 | The camera sky; what the keys, the apple and the hinge feel like | In, wired. No sight ring yet |
 | App shortcuts; tablets and large screens; a larger widget | In, wired |
 | The Pilot's notes | The rule and its checks only. No model on the phone is used: waiting on the author |
-| The flight (the newest gate): its core, tables and pictures | In `core/`. Its screens are being built |
+| The flight (the newest gate): its door, plan, view ahead, notices, certificate, radio and hum | In, wired. Its door waits on Lines' for its turn |
 | Lines (the story gate) | Built on a branch; waiting on the author |
 
 ### Not in this build
