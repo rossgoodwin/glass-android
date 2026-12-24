@@ -122,6 +122,12 @@ to keep it true.
   app as well as on the listing. The declaration screen ends with one, "Privacy policy" (2026-12-24): an address handed
   to the browser, listed in `Declaration.opens`. In no build on Play yet; it goes in the next one the author asks for.
 
+## The terms page
+
+https://rossgoodwin.com/glass/android/terms, written 2026-12-23 from the code (`Fares.kt`, `Store.kt`) and the app's own words
+on the risk and fare screens. It goes in the Play Console under App content, "App-level trader status and Terms of
+Service". `CLAUDE.md` says how to keep it true.
+
 ## On hardware: the first phone's checklist
 
 - Turn the phone through a full circle on a table: N on the card stays on true north (compare a compass app).
