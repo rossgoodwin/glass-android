@@ -193,10 +193,12 @@ object Declaration {
     /**
      * Addresses the app never asks anything of itself: it hands one to the phone, and another app opens it (the Play
      * Store, or a browser). Complete, like `calls`. Google Play's promo-code screen, opened from "Have a code?" on
-     * the fare screen, with no code and nothing else in the address.
+     * the fare screen, with no code and nothing else in the address. And the privacy policy, opened from the
+     * declaration screen.
      */
     const val REDEEM = "https://play.google.com/redeem"
-    val opens: List<String> = listOf(REDEEM)
+    const val PRIVACY = "https://rossgoodwin.com/glass/android/privacy"
+    val opens: List<String> = listOf(REDEEM, PRIVACY)
 
     /** Whether a web address found in the app's code is one of `calls` (a query after it is the caller's to add), or
      *  one of `opens`, exactly as written. */

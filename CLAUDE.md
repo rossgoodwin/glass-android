@@ -42,6 +42,8 @@ The privacy policy is at https://rossgoodwin.com/glass/android/privacy, from `gl
   change to `Declaration.rows` or `Declaration.calls`, to a permission, or to a library that talks to the network goes
   onto the page before a build that carries it reaches any Play track.
 - Wording new to the page is a draft until the author approves it.
+- The declaration screen ends with a link to the page (`declaration_privacy`), which the browser opens; the address is
+  in `Declaration.opens`.
 - Google Play's billing library sends Google reports on its own calls, with details of the phone. The page and the
   declaration (`declaration_googles_note`) both say so (`docs/PLAN.md`, "The privacy page"); keep the two alike.
 

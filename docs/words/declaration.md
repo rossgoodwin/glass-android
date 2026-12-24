@@ -43,12 +43,14 @@ Drafts for the author. Every string here differs from the iOS words or is new; e
 | `declaration_place_after` | (none) | Glass looks for where you are again the next time you open it. |
 | `declaration_back` | (none: iOS draws its own back button) | Back |
 | `declaration_cancel` | (none: iOS adds its own Cancel) | Cancel |
+| `declaration_privacy` | (none: iOS has no such link) | Privacy policy |
 | `declaration_purchases_count` | %lld read | %1$d read (same words; Android's own number mark) |
 
 ## Notes for the author
 
 - `declaration_googles_note` gained its lines on the billing library's reports on 2026-12-23. The author approved adding
   them; the words come from the approved privacy page.
+- `declaration_privacy` is new on 2026-12-24, a draft: the link at the declaration's foot, which the author asked for.
 - The keys `declaration_googles` and `declaration_googles_note` stand where iOS has `declaration.apples`.
 - iOS words left out because the app has no such row yet: the widgets, the boarding pass, the Listen card, the
   Location card, the songs, runes you share, Siri.

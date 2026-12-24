@@ -160,7 +160,7 @@ class DeclarationTest {
     }
 
     @Test fun theOneAddressHandedOnIsGooglePlaysCodeScreen() {
-        assertEquals(listOf("https://play.google.com/redeem"), Declaration.opens)
+        assertEquals(listOf("https://play.google.com/redeem", "https://rossgoodwin.com/glass/android/privacy"), Declaration.opens)
         assertTrue(Declaration.allows(Declaration.REDEEM), "it may be written in the app's code")
         assertFalse(Declaration.asks(Declaration.REDEEM), "and the app never asks it anything itself")
         assertTrue(Declaration.opens.none { it in Declaration.calls })

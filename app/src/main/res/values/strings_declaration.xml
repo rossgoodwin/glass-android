@@ -22,6 +22,7 @@
     <string name="declaration_sent_note">Glass sends these only while the glass is on screen, and keeps none of what it sends.</string>
     <string name="declaration_googles">Kept by Google</string>
     <string name="declaration_googles_note">Google keeps your purchase history, and Glass can\'t delete it. To see it, open Google Play, tap your picture, then Payments &amp; subscriptions, Budget &amp; history. Google\'s billing library, which Google requires in any app that sells through Google Play, also sends Google its own reports on how its calls went, with details of your phone: its make and model, its version of Android, its language, country, and carrier, and the version of Glass. Glass gives those reports nothing about you, doesn\'t see them, and can\'t turn them off. You\'re on Google\'s side of the wall here.</string>
+    <string name="declaration_privacy">Privacy policy</string>
     <string name="declaration_nothing">Nothing kept</string>
     <string name="declaration_nowhere">Kept nowhere</string>
 

@@ -96,14 +96,19 @@ class DeclarationTest {
     /** An address in Declaration.opens is one the phone is handed: written in the one file that hands it on, and that
      *  file asks no address anything. */
     @Test fun anAddressHandedOnIsWrittenOnceAndNeverAsked() {
-        assertEquals(listOf(com.rossgoodwin.glass.fares.Redeem.ADDRESS), Declaration.opens)
+        // each address, and the one file that hands it on
+        val from = mapOf(
+            com.rossgoodwin.glass.fares.Redeem.ADDRESS to "fares/FareScreen.kt",
+            com.rossgoodwin.glass.declaration.PrivacyPage.ADDRESS to "declaration/DeclarationScreen.kt",
+        )
+        assertEquals(from.keys.toList(), Declaration.opens)
         val asking = Regex("""\bNet\b|\bHttp\b|HttpURLConnection|HttpsURLConnection|openConnection|openStream|\bURL\(|Socket""")
         for (a in Declaration.opens) {
             val holders = roots().flatMap { r -> r.walkTopDown().filter { it.isFile && it.extension == "kt" && it.readText().contains(a) }.toList() }.map { it.name }
-            assertEquals("$a is written where it is listed and where it is handed on, nowhere else", setOf("Declaration.kt", "FareScreen.kt"), holders.toSet())
-            val hands = File("src/main/java/com/rossgoodwin/glass/fares/FareScreen.kt").readText()
-            assertTrue("the fare screen hands it to the phone to open", hands.contains("Intent(Intent.ACTION_VIEW, address)"))
-            assertTrue("the fare screen asks no address anything: ${asking.find(hands)?.value}", !asking.containsMatchIn(hands))
+            assertEquals("$a is written where it is listed and where it is handed on, nowhere else", setOf("Declaration.kt", File(from.getValue(a)).name), holders.toSet())
+            val hands = File("src/main/java/com/rossgoodwin/glass/${from.getValue(a)}").readText()
+            assertTrue("${from[a]} hands it to the phone to open", hands.contains("Intent(Intent.ACTION_VIEW, address)"))
+            assertTrue("${from[a]} asks no address anything: ${asking.find(hands)?.value}", !asking.containsMatchIn(hands))
             assertTrue("$a is not one the app calls", !Declaration.asks(a))
         }
     }
@@ -126,6 +131,8 @@ class DeclarationTest {
         assertEquals(0, caught("""const val ADDRESS = "https://play.google.com/redeem""""))
         assertEquals(1, caught("""val u = "https://play.google.com/redeem?code=ABC""""))
         assertEquals(1, caught("""val u = "https://play.google.com/store/apps""""))
+        assertEquals(0, caught("""const val ADDRESS = "https://rossgoodwin.com/glass/android/privacy""""))
+        assertEquals(1, caught("""val u = "https://rossgoodwin.com/glass/android/privacy?from=app""""))
         // the two excuses hold only where they belong
         assertEquals(0, strays(File("src/main/AndroidManifest.xml"), """<manifest xmlns:android="http://schemas.android.com/apk/res/android">""").size)
         assertEquals(1, strays(File("src/main/AndroidManifest.xml"), """<data android:host="https://example.com" />""").size)
