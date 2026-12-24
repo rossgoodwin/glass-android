@@ -115,12 +115,12 @@ to keep it true.
 - **Play Billing reports to Google.** `com.android.billingclient:billing:9.1.0` brings in Google's `datatransport`
   libraries and uses them: a log source of its own, sent with the phone's make, model, build, Android version, language,
   country and carrier, and the app's version. Read from the library's compiled classes, not watched on the network.
-  The page says so. The app doesn't yet: `declaration_googles_note` speaks only of the purchase history.
+  The page says so, and so does the declaration (`declaration_googles_note`, 2026-12-23).
 - **Data safety.** The form's answers should match the page. To weigh: the rounded location that goes to MET Norway, a
   typed address, the purchase history, and the billing library's reports.
 - **A way to the page from the app.** Google Play's policy asks for a link to the privacy policy, or its text, in the
-  app as well as on the listing. The declaration may count as the text; the app has no link to the page. A link would
-  be an address handed to the browser: a new entry in `Declaration.opens`.
+  app as well as on the listing. The declaration screen ends with one, "Privacy policy" (2026-12-24): an address handed
+  to the browser, listed in `Declaration.opens`. In no build on Play yet; it goes in the next one the author asks for.
 
 ## On hardware: the first phone's checklist
 

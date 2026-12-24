@@ -1,5 +1,8 @@
 package com.rossgoodwin.glass.declaration
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -178,6 +181,14 @@ fun DeclarationScreen(
                 Line(word(r.titleKey(found)), word(r.drivesKey(found)), count, Modifier.testTag("declaration.row.${r.id}"))
             }
             item { Note(stringResource(R.string.declaration_googles_note)) }
+
+            // the same account on the web, which Google Play asks an app to lead to
+            item {
+                TextButton(
+                    onClick = { PrivacyPage.open(context) },
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 20.dp, bottom = 12.dp).testTag("declaration.privacy"),
+                ) { Text(stringResource(R.string.declaration_privacy)) }
+            }
         }
         }
     }
@@ -203,6 +214,19 @@ fun DeclarationScreen(
             dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.declaration_cancel)) } },
         )
     }
+}
+
+/**
+ * The privacy policy's page. Glass asks nothing of that address itself; it hands the phone the address, with nothing
+ * after it, and the browser opens it. It is on the declaration's list of addresses handed on (core's
+ * Declaration.opens), and the app's DeclarationTest holds that nothing here asks it anything.
+ */
+object PrivacyPage {
+    const val ADDRESS = "https://rossgoodwin.com/glass/android/privacy"
+    val address: Uri get() = Uri.parse(ADDRESS)
+    fun intent(): Intent = Intent(Intent.ACTION_VIEW, address).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /** False if nothing on the phone can open it. */
+    fun open(c: Context): Boolean = try { c.startActivity(intent()); true } catch (e: Exception) { false }
 }
 
 @Composable

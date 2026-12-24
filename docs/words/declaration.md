@@ -19,7 +19,7 @@ Drafts for the author. Every string here differs from the iOS words or is new; e
 | key | iOS words | Android draft |
 |---|---|---|
 | `declaration_kept_note` | Glass sends none of these anywhere but the songs' push token, which goes to its board. Your iPhone's backups include them, as they include every app's settings. | Glass sends none of these anywhere. Your phone's backups include them, as they include every app's settings. |
-| `declaration_googles_note` (iOS `declaration.apples.note`) | Apple keeps your purchase history, and Glass can't delete it. To see it, open Settings, tap your name, then Media & Purchases, View Account, Purchase History. StoreKit, Apple's part of Glass, also keeps a note of when it last checked for purchases. You're on Apple's side of the wall here. To see or delete what Siri keeps, open Settings, Siri, Siri & Dictation History. | Google keeps your purchase history, and Glass can't delete it. To see it, open Google Play, tap your picture, then Payments & subscriptions, Budget & history. You're on Google's side of the wall here. |
+| `declaration_googles_note` (iOS `declaration.apples.note`) | Apple keeps your purchase history, and Glass can't delete it. To see it, open Settings, tap your name, then Media & Purchases, View Account, Purchase History. StoreKit, Apple's part of Glass, also keeps a note of when it last checked for purchases. You're on Apple's side of the wall here. To see or delete what Siri keeps, open Settings, Siri, Siri & Dictation History. | Google keeps your purchase history, and Glass can't delete it. To see it, open Google Play, tap your picture, then Payments & subscriptions, Budget & history. Google's billing library, which Google requires in any app that sells through Google Play, also sends Google its own reports on how its calls went, with details of your phone: its make and model, its version of Android, its language, country, and carrier, and the version of Glass. Glass gives those reports nothing about you, doesn't see them, and can't turn them off. You're on Google's side of the wall here. |
 | `declaration_sky` (iOS `declaration.goat`) | Your sky | Your sky |
 | `declaration_sky_drives` | The sky you chose, who chose it, and the day. Your answers are never kept. (shortened here) | The sky you chose. |
 | `declaration_sky_after` | The test comes back the next time you open Glass. | Glass goes back to its first sky. |
@@ -43,10 +43,14 @@ Drafts for the author. Every string here differs from the iOS words or is new; e
 | `declaration_place_after` | (none) | Glass looks for where you are again the next time you open it. |
 | `declaration_back` | (none: iOS draws its own back button) | Back |
 | `declaration_cancel` | (none: iOS adds its own Cancel) | Cancel |
+| `declaration_privacy` | (none: iOS has no such link) | Privacy policy |
 | `declaration_purchases_count` | %lld read | %1$d read (same words; Android's own number mark) |
 
 ## Notes for the author
 
+- `declaration_googles_note` gained its lines on the billing library's reports on 2026-12-23. The author approved adding
+  them; the words come from the approved privacy page.
+- `declaration_privacy` is new on 2026-12-24, a draft: the link at the declaration's foot, which the author asked for.
 - The keys `declaration_googles` and `declaration_googles_note` stand where iOS has `declaration.apples`.
 - iOS words left out because the app has no such row yet: the widgets, the boarding pass, the Listen card, the
   Location card, the songs, runes you share, Siri.

@@ -1,5 +1,6 @@
 package com.rossgoodwin.glass
 
+import android.content.Intent
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +22,7 @@ import com.rossgoodwin.glass.core.declaration.Declaration
 import com.rossgoodwin.glass.core.declaration.Found
 import com.rossgoodwin.glass.core.declaration.Kind
 import com.rossgoodwin.glass.declaration.DeclarationScreen
+import com.rossgoodwin.glass.declaration.PrivacyPage
 import com.rossgoodwin.glass.risk.RiskAgain
 import com.rossgoodwin.glass.risk.RiskBook
 import com.rossgoodwin.glass.risk.RiskGate
@@ -154,6 +156,18 @@ class ScreensTest {
     }
 
     // ---------------------------------------------------------------- the declaration
+    @Test fun theDeclarationLeadsToThePrivacyPolicyInTheBrowser() {
+        show { DeclarationScreen(onClose = {}, found = Found.all, hasLines = true) }
+        val link = nodes().tagged("declaration.privacy")
+        assertEquals("Privacy policy", link.words())
+        assertNull("opened by a tap and nothing else", shadowOf(activity).nextStartedActivity)
+        link.config[SemanticsActions.OnClick].action!!.invoke(); settle()
+        val i = shadowOf(activity).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, i.action)
+        assertEquals(PrivacyPage.ADDRESS, i.dataString)
+        assertNull("nothing goes with it", i.extras)
+    }
+
     @Test fun theDeclarationListsEveryRowWithItsWordsAndSize() {
         book.put(Book.SKY, JSONObject().put("sky", "solarSystem"))
         show { DeclarationScreen(onClose = {}, found = Found.all, purchasesRead = 3, hasLines = true) }
